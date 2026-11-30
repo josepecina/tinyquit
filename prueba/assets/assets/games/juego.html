@@ -57,6 +57,8 @@ var __P=null; try{ if(window.parent!==window && window.parent.__tqCode) __P=wind
     Promise.all([chain,fontsOrTime]).then(function(){
       G=game==='torre'?window.TQTorre:(game==='rayos'?window.TQRayos:(game==='verdad'?window.TQVerdad:(game==='reloj'?window.TQReloj:(game==='pesca'?window.TQPesca:(game==='encuentra'?window.TQEncuentra:(game==='golf'?window.TQGolf:window.TQArco))))));
       try{ G.mount(el); }catch(e){} tell('ready');
+      // 9.0: «Menú» de la barra de arriba = la pantalla de inicio del juego, al instante (se desmonta y se vuelve a montar)
+      window.TQ_MENU=function(){ try{ G.unmount(); }catch(e){} el.innerHTML=''; try{ G.mount(el); }catch(e){} };
     });
   };
   // la app sabe que la página ya está lista (por si no le llega onPageFinished en algún móvil)

@@ -538,7 +538,11 @@
       if (good) { ok.push([i, v]); if (!D.hide || ok.length >= 8) break; }
     }
     if (!ok.length) return -1; ok.sort((a, b) => a[1].body - b[1].body); const [i, v] = ok[0]; // el más tapado de los que se ven bien
-    dressTiny(sc, i, o); sc.tinyVis = v; decoys(sc, i, o, R); sc._d = null; return i;
+    dressTiny(sc, i, o); sc.tinyVis = v; decoys(sc, i, o, R); sc._d = null;
+    /* 9.0 (Jose 30 nov): la tarjeta de «Busca a Tiny» lo enseña EXACTAMENTE como está en el mapa: con lo que lleva en la
+       mano (helado, cámara…) y en la misma postura (manos arriba o no). Si está tumbado o en el agua, de pie. */
+    { const c = sc.chars[i]; o.item = c.item || null; o.itemc = c.itemc; o.pose = (c.pose && !/^(lie|swim|float|dive|ride|skate)$/.test(c.pose)) ? c.pose : 'stand'; }
+    return i;
   }
   function buildWorld(scene, seed, diff) { const B = mkW(SC[scene] ? scene : 'playa', seed, diff); (SC[B.P.scene].layout)(B); return B.P; }
   function newRound(a, b, c) {
@@ -1715,7 +1719,7 @@
   function txt(ctx, s, x, y, size, color, weight, align) { ctx.font = `${weight || 600} ${size}px ${FD}`; ctx.fillStyle = color; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
   function vg(ctx, y0, y1, a, b) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
   function btn(ctx, b, label, c1, c2, edge, size, tc) { rr(ctx, b.x, b.y + 4, b.w, b.h, b.h / 2); ctx.fillStyle = edge; ctx.fill(); rr(ctx, b.x, b.y, b.w, b.h, b.h / 2); ctx.fillStyle = vg(ctx, b.y, b.y + b.h, c1, c2); ctx.fill(); rr(ctx, b.x + b.h * .3, b.y + 3, b.w - b.h * .6, b.h * .3, b.h * .15); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); txt(ctx, label, b.x + b.w / 2, b.y + b.h / 2 + 1, size || 18, tc || '#fff', 700); }
-  function portrait(ctx, o, x, y, s, face) { cloudChar(ctx, Object.assign({ x, y, s, pose: 'stand', tint: '#FFFFFF', cheeks: 'rgba(255,120,170,.95)', face: face || o.face || 'joy', dir: 1, seed: 0 }, { hat: o.hat, hatc: o.hatc, ring: o.ring, ringc: o.ringc, glasses: o.glasses, scarf: o.scarf }), 0); }
+  function portrait(ctx, o, x, y, s, face) { cloudChar(ctx, Object.assign({ x, y, s, pose: 'stand', tint: '#FFFFFF', cheeks: 'rgba(255,120,170,.95)', face: face || o.face || 'joy', dir: 1, seed: 0 }, { hat: o.hat, hatc: o.hatc, ring: o.ring, ringc: o.ringc, glasses: o.glasses, scarf: o.scarf, item: o.item || null, itemc: o.itemc, pose: o.pose || 'stand' }), 0); }
   function speakerIcon(ctx, x, y, on) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#22324F'; ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-4, -3); ctx.lineTo(1, -7.5); ctx.lineTo(1, 7.5); ctx.lineTo(-4, 3); ctx.lineTo(-8, 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#22324F'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); if (on) { ctx.arc(2, 0, 5, -.8, .8); ctx.moveTo(2 + Math.cos(-.85) * 8.5, Math.sin(-.85) * 8.5); ctx.arc(2, 0, 8.5, -.85, .85); } else { ctx.moveTo(4, -4); ctx.lineTo(10, 4); ctx.moveTo(10, -4); ctx.lineTo(4, 4); } ctx.stroke(); ctx.restore(); }
   function music(G, on) { G.mus = on; G.playing = on; saveS(G); try { if (root.TQ_MUSIC) root.TQ_MUSIC(on); } catch (e) { /* nada */ } send({ ev: 'music', on }); }
   function fitT(ctx, str, x, y, size, maxW, color, weight, align) { let f = size; ctx.font = `${weight || 600} ${f}px ${FD}`; while (ctx.measureText(str).width > maxW && f > 8.5) { f -= .5; ctx.font = `${weight || 600} ${f}px ${FD}`; } txt(ctx, str, x, y, f, color, weight, align); }

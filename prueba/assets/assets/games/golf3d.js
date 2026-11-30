@@ -233,7 +233,7 @@
       tee: { x: 0, z: 0 }, cup: { x: 1, z: -214 },
       green: { x: 0, z: -212, rx: 10, rz: 14, raise: 1.2, bank: 6, tilt: [0.006, -0.006], bumps: [[-3, -218, 0.1, 3.5], [4, -206, -0.07, 3]] },
       bunkers: [], seaZ: null, fair: [[0, -120, 10], [-2, -175, 12], [-1, -194, 9]],
-      bumps: [[0, 5, 3, 400, 400], [20, -140, -11, 260, 6500], [-15, -192, -1.8, 90, 140], [0, -235, 4, 1600, 300]], undul: [0.45, 0.35], bounds: [-120, 120, 30, -290],
+      bumps: [[0, 5, 3, 400, 400], [22, -150, -6, 420, 7000], [-15, -192, -1.8, 90, 140], [0, -235, 4, 1600, 300]], undul: [0.45, 0.35], bounds: [-120, 120, 30, -290],
       scenery: [],
     },
     {
@@ -1537,8 +1537,8 @@
     const P = (x, z) => [M.px(x) * sx, M.pz(z) * sx], bq = P(b.x, b.z), onG = CLUBS[st.club].id === 'putt' && (st.phase === 'aim' || st.phase === 'swing');
     let mc = big ? mapCenter(c) : [w / 2, hh / 2]; if (big) { st.map.cx = mc[0]; st.map.cz = mc[1]; }
     if (!big) { // se acerca según te acercas al hoyo: siempre encuadra la bola y el hoyo con margen
-      const cq = P(HOLE.cup.x, HOLE.cup.z), m = 14 * (w / (MAPB.x1 - MAPB.x0)), zt = Math.max(1, Math.min(7, Math.min((hh * 0.72) / (Math.abs(cq[1] - bq[1]) + m * 2), (w * 0.8) / (Math.abs(cq[0] - bq[0]) + m * 2))));
-      st.mmZ = st.mmZ ? st.mmZ + (zt - st.mmZ) * 0.25 : zt; zoom = st.mmZ; mc = [(bq[0] + cq[0]) / 2, (bq[1] + cq[1]) / 2];
+      const cq = P(HOLE.cup.x, HOLE.cup.z), m = 14 * (w / (MAPB.x1 - MAPB.x0)), zt = Math.max(1, Math.min(7, Math.min((hh * 0.6) / (Math.abs(cq[1] - bq[1]) + m * 2), (w * 0.8) / (Math.abs(cq[0] - bq[0]) + m * 2))));
+      st.mmZ = st.mmZ ? st.mmZ + (zt - st.mmZ) * 0.25 : zt; zoom = st.mmZ; mc = [(bq[0] + cq[0]) / 2, (bq[1] + cq[1]) / 2 - 14 / zoom]; /* 9.0: sitio para la bandera arriba (no se corta con el borde) */
     }
     const cx = mc[0], cz = mc[1];
     g.clearRect(0, 0, w, hh); g.save(); rrect(g, 0, 0, w, hh, big ? 34 : 16); g.clip(); g.fillStyle = '#5CCB6A'; g.fillRect(0, 0, w, hh);
@@ -1860,6 +1860,9 @@
     } else { el.g3nexth.textContent = T('Siguiente hoyo'); el.g3again.style.display = ''; el.g3again.textContent = T('Repetir este hoyo'); }
     if (!R || R.i === R.list.length - 1) { const cs = R ? R.cards : [{ s: st.strokes, p: HOLE.par }], tot = cs.reduce((a, c) => a + c.s, 0), tp = cs.reduce((a, c) => a + c.p, 0);
       post({ ev: 'end', game: 'golf3d', holes: cs.length, strokes: tot, par: tp, rel: tot - tp, hole: R ? '' : HOLE.id, aces: cs.filter((c) => c.s === 1).length, b3: cs.filter((c) => c.p === 3 && c.s <= 2).length }); }
+    /* 9.0 (Jose 30 nov): al acabar (un hoyo suelto o el último del recorrido) dentro de la app sale SOLO la tarjeta
+       común de la app (Otra vez · Menú · Compartir); la mini tarjeta del juego queda solo entre hoyos de un recorrido */
+    if ((!R || R.i === R.list.length - 1) && window.TQBridge) return;
     el.g3ecard.innerHTML = cardHTML(); el.g3end.style.display = 'block'; st.endT = 0; st.endHold = false; st.endLbl = el.g3nexth.textContent;
   }
   /* ------------------------------------------------------------------ 12b. menú de inicio, tarjeta de juego y récords */
