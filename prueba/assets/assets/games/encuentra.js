@@ -587,7 +587,7 @@
   // Ropa de Tiny en cada partida (lo que dice la tarjeta)
   const T_HATS = [{ hat: 'cap', hatc: '#E8543C', n: 'gorra roja' }, { hat: 'cap', hatc: '#3B8FD0', n: 'gorra azul' }, { hat: 'cap', hatc: '#17A89A', n: 'gorra verde' }, { hat: 'straw', hatc: '#E8543C', n: 'sombrero de paja' }, { hat: 'sun', hatc: '#FF8FB1', n: 'pamela rosa' }, { hat: 'bandana', hatc: '#F2C14E', n: 'pañuelo amarillo' }, { hat: 'flower', n: 'corona de flores' }];
   const T_ACC = [{ ring: 'duck', ringc: '#FFD45C', n: 'flotador de patito' }, { ring: 'ring', ringc: '#59C2E8', n: 'flotador azul' }, { glasses: 'sun', n: 'gafas de sol' }, { glasses: 'heart', n: 'gafas de corazón' }];
-  function tinyOutfit(R, scene) { const d = SC[scene], h = R.pick(d && d.tHats ? d.tHats : T_HATS), a = R.pick(d && d.tAcc ? d.tAcc : T_ACC), o = Object.assign({}, h, a); delete o.n; o.face = R.pick(['smile', 'joy', 'calm', 'oh']); o.text = h.n.charAt(0).toUpperCase() + h.n.slice(1) + ' y ' + a.n; o.hatN = h.n; o.accN = a.n; return o; }
+  function tinyOutfit(R, scene) { const d = SC[scene], h = R.pick(d && d.tHats ? d.tHats : T_HATS), a = R.pick(d && d.tAcc ? d.tAcc : T_ACC), o = Object.assign({}, h, a); delete o.n; o.face = R.pick(['smile', 'joy', 'calm', 'oh']); const hn = TQT(h.n); o.text = hn.charAt(0).toUpperCase() + hn.slice(1) + ' ' + TQT('y') + ' ' + TQT(a.n); o.hatN = h.n; o.accN = a.n; return o; }
   function playaWear(c, zone, R) {
     const P = R();
     if (zone === 'sea') { if (P < .35) { c.hat = 'swimcap'; c.hatc = R.pick(CAPC); } else if (P < .55) c.glasses = 'mask'; else if (P < .7) { c.hat = 'cap'; c.hatc = R.pick(CAPC); } }
@@ -1625,7 +1625,7 @@
     ctx.save(); ctx.translate(v.x0 - SW * ms * .075, v.y0 + oy); ctx.scale(ms, ms); draw(ctx, G.menuSc, G.t, { rect: { x0: 0, x1: G.menuSc.W, y0: -oy / ms, y1: (-oy + v.y1 - v.y0) / ms } }); ctx.restore();
     rr(ctx, 16, 22, 328, 608, 30); ctx.fillStyle = 'rgba(40,30,20,.18)'; ctx.fill(); rr(ctx, 16, 16, 328, 608, 30); ctx.fillStyle = vg(ctx, 16, 624, '#FFFFFF', '#FFF4E2'); ctx.fill(); // tarjeta OPACA
     portrait(ctx, { hat: 'cap', hatc: '#E8543C', glasses: 'sun', face: 'joy' }, 62, 82 + Math.sin(G.t * 2) * 2, 52);
-    txt(ctx, TQT('Encuentra a Tiny'), 100, 52, 22, '#22324F', 700, 'left'); txt(ctx, TQT('¿La encuentras antes que nadie?'), 100, 76, 12, '#8A90A2', 600, 'left');
+    txt(ctx, TQT('Encuentra a Tiny'), 100, 52, 22, '#22324F', 700, 'left'); txt(ctx, TQT('¿Lo encuentras antes que nadie?'), 100, 76, 12, '#8A90A2', 600, 'left');
     G.msB = { x: 302, y: 28, w: 34, h: 34 }; rr(ctx, 302, 28, 34, 34, 17); ctx.fillStyle = '#F2EEE6'; ctx.fill(); speakerIcon(ctx, 319, 45, !!G.playing);
     const scId = SCENES[G.scene || 0].id;
     DIFFS.forEach((d, i) => { const b = { x: 26 + i * 105, y: 108, w: 98, h: 58, d }, on = G.diff === d, open = diffOpen(G, scId, d), c = DCOL[d]; G.menuHits.push(b); rr(ctx, b.x, b.y + 4, b.w, b.h, 18); ctx.fillStyle = on ? c[2] : 'rgba(0,0,0,.06)'; ctx.fill(); rr(ctx, b.x, b.y, b.w, b.h, 18); ctx.fillStyle = on ? vg(ctx, b.y, b.y + b.h, c[0], c[1]) : open ? '#FFFFFF' : '#F1ECE3'; ctx.fill(); if (!on) { ctx.strokeStyle = c[1]; ctx.lineWidth = 2; rr(ctx, b.x + 1, b.y + 1, b.w - 2, b.h - 2, 17); ctx.stroke(); }
