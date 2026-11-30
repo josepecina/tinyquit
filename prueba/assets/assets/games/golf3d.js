@@ -212,6 +212,80 @@
       bumps: [[0, 8, 9, 1500, 2600], [8, -330, 2, 300, 900], [-6, -380, -1.4, 200, 600]], undul: [0.7, 0.55], bounds: [-90, 130, 40, -520],
       scenery: [['club', 75, -505, 46], ['jpine', -22, -120, 9], ['jpine', -24, -262, 9], ['jpine', -25, -362, 8], ['jpine', -20, -470, 8]],
     },
+    /* 9.0: seis hoyos nuevos (2 de cada par) → 21. Comprobados con el jugador simulado (golf_bot.py) antes de dárselos a Jose */
+    {
+      // Augusta National, hoyo 12 «Golden Bell»: par 3 de 155 yardas (~142 m) por encima del arroyo Rae hasta un green muy ancho y poco profundo;
+      // un búnker delante y dos detrás, el puente de Hogan a la izquierda y las azaleas y los pinos detrás. El viento gira y engaña.
+      id: 'augusta12', num: 12, par: 3, len: 142, name: 'La campana dorada', course: 'Augusta National', where: 'Augusta · Georgia', tag: 'HOYO DE LEYENDA · MASTERS',
+      info: 'Inspirado en el 12 de Augusta: un par 3 corto por encima del arroyo Rae hasta un green ancho y estrecho. El viento cambia en el último momento: quedarse corto es mojarse.', style: 'parkland', flag: 'us', trees: ['tallpine', 'tallpine', 'oak'], pano: 'augusta',
+      tee: { x: 0, z: 0 }, cup: { x: 3, z: -141 },
+      green: { x: 1, z: -141, rx: 14, rz: 6, tilt: [0.004, -0.008], bank: 4, bumps: [[-6, -142, 0.08, 3], [8, -140, -0.06, 3]] },
+      bunkers: [[0, -132.4, 3.5, 1.6, 0.8], [-8, -149, 3.2, 1.8, 0.8], [8, -149.5, 3, 1.8, 0.8]], seaZ: null, fair: [],
+      river: [[-70, -124, 2.4], [-30, -126, 2.5], [0, -127, 2.6], [30, -126.5, 2.6], [70, -124, 2.4]],
+      bumps: [[0, 4, 2.5, 600, 800], [2, -165, 4, 900, 300]], undul: [0.3, 0.25], bounds: [-110, 110, 30, -230],
+      scenery: [['bridge', -24, -126, 8], ...[...Array(9)].map((_, i) => ['azalea', -22 + i * 5.5, -158 - (i % 2) * 3, 6]), ['azalea', 30, -152, 6], ['azalea', -32, -150, 6]],
+    },
+    {
+      // Royal Portrush (Dunluce), hoyo 16 «Calamity Corner»: par 3 de 236 yardas (~216 m) por encima de una hondonada de unos 15 m a la derecha;
+      // sin búnkeres, y a la izquierda, corta, la «hondonada de Bobby Locke», el sitio bueno para fallar. Sede del Open de 2019 y 2025.
+      id: 'portrush16', num: 16, par: 3, len: 216, name: 'La esquina de la calamidad', course: 'Royal Portrush', where: 'Portrush · Irlanda del Norte', tag: 'HOYO DE LEYENDA · OPEN',
+      info: 'Inspirado en el 16 de Royal Portrush: un par 3 larguísimo con un barranco enorme a la derecha y sin un solo búnker. Si fallas, que sea a la izquierda.', style: 'links', flag: 'gb', pano: 'portrush',
+      tee: { x: 0, z: 0 }, cup: { x: 1, z: -214 },
+      green: { x: 0, z: -212, rx: 10, rz: 14, raise: 1.2, bank: 6, tilt: [0.006, -0.006], bumps: [[-3, -218, 0.1, 3.5], [4, -206, -0.07, 3]] },
+      bunkers: [], seaZ: null, fair: [[0, -120, 10], [-2, -175, 12], [-1, -194, 9]],
+      bumps: [[0, 5, 3, 400, 400], [20, -140, -11, 260, 6500], [-15, -192, -1.8, 90, 140], [0, -235, 4, 1600, 300]], undul: [0.45, 0.35], bounds: [-120, 120, 30, -290],
+      scenery: [],
+    },
+    {
+      // Old Course de St Andrews, hoyo 17 «Road Hole»: par 4 de 455 yardas (~416 m). Se sale por encima de los cobertizos del hotel (fuera de límites
+      // a la derecha), la calle gira a la derecha y el green, largo y en diagonal, tiene el búnker del Road Hole delante a la izquierda y la carretera detrás.
+      id: 'standrews17', num: 17, par: 4, len: 416, name: 'El Road Hole', course: 'Old Course, St Andrews', where: 'St Andrews · Escocia', tag: 'HOYO DE LEYENDA · OPEN',
+      info: 'Inspirado en el 17 del Old Course: se sale por encima del hotel, la calle gira a la derecha y el green tiene el temible búnker del Road Hole delante y la carretera detrás.', style: 'links', flag: 'sco', pano: 'standrews', club: { style: 'hotel', roof: 'flat', fl: 5, d: 22 },
+      tee: { x: 0, z: 0 }, cup: { x: 13, z: -412 },
+      green: { x: 16, z: -408, rx: 8, rz: 16, tilt: [0.008, -0.006], bank: 3, bumps: [[12, -414, 0.1, 3.5], [19, -401, -0.07, 3]] },
+      bunkers: [[4.5, -404, 2.6, 2.4, 2.0], [-6, -250, 2.5, 2, 1.0]], seaZ: null, ob: 36,
+      fair: [[6, -40, 16], [14, -180, 16], [18, -300, 13], [18, -370, 11], [16, -392, 8]],
+      bumps: [[0, 4, 1, 300, 200], [10, -250, 0.8, 900, 2500], [16, -430, 1.2, 300, 200]], undul: [0.3, 0.25], bounds: [-130, 140, 30, -480],
+      scenery: [['club', 52, -55, 60], ...[...Array(7)].map((_, i) => ['house', 46 + (i % 2) * 0.8, -330 - i * 21.5, 20.5])],
+    },
+    {
+      // Riviera, hoyo 10: par 4 cortísimo de 315 yardas (~288 m) que se puede alcanzar desde la salida; green estrecho y en diagonal que cae
+      // hacia atrás, búnkeres a los dos lados y uno en medio de la calle. Eucaliptos y las montañas de Santa Mónica detrás (Genesis Invitational).
+      id: 'riviera10', num: 10, par: 4, len: 288, name: 'El pequeño gran hoyo', course: 'Riviera', where: 'Los Ángeles · California', tag: 'HOYO DE LEYENDA · PGA TOUR',
+      info: 'Inspirado en el 10 de Riviera: un par 4 tan corto que tienta ir a green desde la salida, pero el green es estrecho, cae hacia atrás y está rodeado de búnkeres. ¿Arriesgas o vas con calma?', style: 'parkland', flag: 'us', trees: ['gum', 'gum', 'oak'], pano: 'riviera', dry: 0.35, club: { style: 'stucco', roof: 'hip', rc: 'terra', fl: 2, d: 18, pitch: 0.22, tower: true },
+      tee: { x: 0, z: 0 }, cup: { x: -8, z: -286 },
+      green: { x: -8, z: -283, rx: 6, rz: 15, tilt: [0.01, -0.012], bank: 4, bumps: [[-9, -290, 0.08, 2.6], [-6, -276, -0.06, 2.4]] },
+      bunkers: [[-17, -275, 3, 6, 1.0], [2, -290, 3, 5, 1.0], [-6, -302, 3.5, 1.8, 0.8], [6, -205, 4, 5, 0.9], [-20, -180, 3, 6, 0.8]], seaZ: null,
+      fair: [[0, -30, 13], [4, -140, 17], [2, -220, 16], [-4, -258, 11], [-7, -270, 7]],
+      bumps: [[0, 5, 1.5, 300, 300], [-8, -330, 6, 1500, 800], [-60, -150, 8, 1200, 8000], [60, -150, 6, 1200, 8000]], undul: [0.35, 0.3], bounds: [-120, 120, 30, -360],
+      scenery: [['club', 34, -360, 46], ['gum', -30, -90, 9], ['gum', 26, -120, 9], ['gum', -28, -240, 10], ['gum', 22, -300, 9]],
+    },
+    {
+      // TPC Sawgrass (Stadium), hoyo 16: par 5 de 523 yardas (~478 m), el gran riesgo-recompensa: agua a la derecha y detrás del green,
+      // un roble enorme a la derecha de la calle y búnkeres a la izquierda. Se puede llegar en dos… o acabar en el lago.
+      id: 'sawgrass16', num: 16, par: 5, len: 478, name: 'El roble y el lago', course: 'TPC Sawgrass', where: 'Ponte Vedra · Florida', tag: 'HOYO DE LEYENDA · THE PLAYERS',
+      info: 'Inspirado en el 16 de TPC Sawgrass: un par 5 al que se llega en dos si te atreves, con el lago a la derecha y detrás del green y un roble gigante que tapa la derecha.', style: 'parkland', flag: 'us', trees: ['palm', 'oak', 'palm'], pano: 'sawgrass', club: { style: 'cream', roof: 'hip', rc: 'terra', fl: 2, d: 22, pitch: 0.24, tower: true },
+      tee: { x: 0, z: 0 }, cup: { x: 13, z: -472 },
+      green: { x: 12, z: -470, rx: 11, rz: 10, tilt: [-0.01, 0.004], bank: 3, bumps: [[8, -474, 0.08, 3.2], [16, -466, -0.06, 3]] },
+      bunkers: [[-4, -470, 2.4, 5, 0.9], [6, -484, 4, 1.6, 0.8], [-22, -280, 4, 8, 0.8]], seaZ: null,
+      fair: [[0, -30, 13], [-2, -160, 17], [0, -300, 17], [6, -400, 14], [10, -446, 9]],
+      lakes: [[50, -470, 22, 30, 0.8], [52, -340, 15, 45, 0.8]],
+      bumps: [[0, 6, 1.2, 300, 200]], undul: [0.25, 0.2], bounds: [-130, 130, 30, -540],
+      scenery: [['oak', 18, -140, 12], ['palm', -30, -420, 7], ['palm', -34, -360, 7], ['palm', -26, -500, 7], ['club', -60, -540, 46]],
+    },
+    {
+      // Pebble Beach, hoyo 18: par 5 de 543 yardas (~497 m) con el Pacífico y el muro del mar a la izquierda en todo el hoyo, un ciprés en
+      // medio de la calle y fuera de límites a la derecha. Uno de los finales más famosos del mundo (US Open).
+      id: 'pebble18', num: 18, par: 5, len: 497, name: 'El muro del Pacífico', course: 'Pebble Beach', where: 'Pebble Beach · California', tag: 'HOYO DE LEYENDA · US OPEN',
+      info: 'Inspirado en el 18 de Pebble Beach: el Pacífico a la izquierda de principio a fin y un ciprés en medio de la calle. El final más bonito del golf… y el mar siempre esperando.', style: 'parkland', flag: 'us', trees: ['cypress', 'cypress', 'pine'], pano: 'pebble', ob: 34,
+      ocean: { z: 80, y: -3 }, land: { drop: 6, edge: 2.5, rock: '#8A8578', polys: [[[300, 40, 320], [295, -200, 320], [275, -400, 315], [265, -540, 313]]] } /* el borde izquierdo (el mar) queda igual; a la derecha, tierra hasta lejos */,
+      tee: { x: 0, z: 0 }, cup: { x: -25, z: -493 },
+      green: { x: -26, z: -490, rx: 10, rz: 13, tilt: [0.008, -0.004], bank: 3, bumps: [[-30, -495, 0.08, 3.2], [-21, -484, -0.06, 3]] },
+      bunkers: [[-37, -480, 2.5, 6, 1.0], [-12, -492, 2.4, 4, 1.0], [-14, -472, 3, 2, 0.8], [10, -280, 4, 8, 0.8]], seaZ: null,
+      fair: [[0, -30, 13], [-3, -150, 15], [-8, -260, 15], [-18, -370, 14], [-25, -450, 12], [-27, -478, 9]],
+      bumps: [[0, 6, 1.2, 300, 200]], undul: [0.3, 0.25], bounds: [-150, 140, 40, -600],
+      scenery: [['cypress', 4, -232, 11], ['cypress', -10, -508, 9], ['club', 0, -565, 50], ['house', 48, -150, 12], ['house', 50, -260, 12], ['house', 46, -360, 12]],
+    },
   ];
   let HOLE = HOLES[0], HI = 0;
   const BALL_R = 0.0214, CUP_R = 0.054, SEA_Y = -0.7; // el mar es un plano a -0,7 m: donde el suelo queda por debajo, hay agua
@@ -571,6 +645,7 @@
       if (c === 'bm') { const x = w * 0.75, y = hh * 0.5, sw = hh * 0.36; g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(x - sw / 2, y - sw * 0.6); g.lineTo(x + sw / 2, y - sw * 0.6); g.lineTo(x + sw / 2, y + sw * 0.1); g.quadraticCurveTo(x + sw / 2, y + sw * 0.55, x, y + sw * 0.7); g.quadraticCurveTo(x - sw / 2, y + sw * 0.55, x - sw / 2, y + sw * 0.1); g.closePath(); g.fill();
         g.fillStyle = '#2E7FB8'; g.fillRect(x - sw / 2 + 2, y + sw * 0.12, sw - 4, sw * 0.2); g.fillStyle = '#8A5A34'; g.fillRect(x - sw * 0.2, y - sw * 0.2, sw * 0.4, sw * 0.3); g.fillStyle = '#FFFFFF'; g.fillRect(x - 1, y - sw * 0.5, 2, sw * 0.32); } // escudo con el barco (simplificado)
       return; }
+    if (c === 'gb') { ujack(g, w, hh); g.restore(); return; } // 9.0: Reino Unido (Royal Portrush)
     if (c === 'es') { g.fillStyle = '#C60B1E'; g.fillRect(0, 0, w, hh); g.fillStyle = '#FFC400'; g.fillRect(0, hh / 4, w, hh / 2); return; }
     if (c === 'sco') { g.fillStyle = '#005EB8'; g.fillRect(0, 0, w, hh); g.strokeStyle = '#FFFFFF'; g.lineWidth = hh * 0.2; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, hh); g.moveTo(w, 0); g.lineTo(0, hh); g.stroke(); return; }
     if (c === 'us') { for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#FFFFFF' : '#B22234'; g.fillRect(0, (i * hh) / 7, w, hh / 7 + 1); } g.fillStyle = '#3C3B6E'; g.fillRect(0, 0, w * 0.42, hh * 0.57); g.fillStyle = '#FFFFFF'; for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(w * 0.05 + i * w * 0.08 + (j % 2) * w * 0.04, hh * 0.08 + j * hh * 0.13, 1.8, 0, 7); g.fill(); } return; }
@@ -999,6 +1074,20 @@
       mtn(haze('#7F95B6', 0.5), (a) => { const d = Math.abs(angD(a, 138)); return d < 26 ? Math.min(118, (26 - d) * 6.2) * (1 - 0.04 * Math.abs(sn(a, 60, 1))) : 0; }, 84); // el Fuji
       layer(haze('#6E9466', 0.35), (a) => (Math.abs(angD(a, 105)) < 75 ? 26 + 12 * Math.abs(sn(a, 6, 1)) + 6 * sn(a, 19, 2) : 0)); // montes de Izu
       forest(30, 180, 4, 12, [haze('#2F5E3C', 0.25), haze('#3A6E46', 0.25)], 'pine'); forest(-180, -170, 4, 12, [haze('#2F5E3C', 0.25)], 'pine');
+    } else if (kind === 'portrush') { // 9.0 · Portrush: el Atlántico Norte delante y a la izquierda, la isla de Islay y las colinas de Escocia muy lejos, el castillo de Dunluce en su acantilado, el pueblo y las colinas de Antrim detrás
+      lowLand(haze('#9AB88A', 0.45), haze('#86A676', 0.3)); sea(-130, 60, '#46809F');
+      layer(haze('#9AA9BA', 0.72), (a) => bump(a, -40, 16) * 10 + bump(a, -12, 9) * 7); // Islay y la costa escocesa
+      layer(haze('#9DB089', 0.32), (a) => (Math.abs(angD(a, 30)) < 30 ? 16 + 9 * Math.abs(sn(a, 9, 1)) : 0)); // acantilados de la costa
+      at(42, (x) => { g.fillStyle = haze('#8C8577', 0.35); g.fillRect(x - 9, HZ - 30, 18, 14); g.fillRect(x - 12, HZ - 24, 4, 10); g.fillRect(x + 7, HZ - 36, 5, 20); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x - 6, HZ - 27, 2.5, 4); g.fillRect(x + 1, HZ - 27, 2.5, 4); }); // Dunluce
+      mtn(haze('#7D9178', 0.5), (a) => (Math.abs(angD(a, 150)) < 70 ? 30 + 14 * Math.abs(sn(a, 5, 1)) + 6 * sn(a, 17, 2) : 0)); // colinas de Antrim
+      town(-175, -140, 4, 14, [haze('#E9E4D8', 0.35), haze('#D9D2C2', 0.35), haze('#C9C1B0', 0.35)], [haze('#5F6670', 0.3), haze('#6B6A70', 0.3)]);
+      layer(haze('#A8B57E', 0.3), (a) => (Math.abs(angD(a, 120)) < 80 ? 8 + 5 * Math.abs(sn(a, 21, 1)) : 0)); // dunas
+    } else if (kind === 'riviera') { // 9.0 · Riviera: las montañas de Santa Mónica detrás, casas blancas de Pacific Palisades en las lomas, eucaliptos y palmeras altas
+      lowLand(haze('#8FAE73', 0.45), haze('#7FA064', 0.3));
+      mtn(haze('#8A9A82', 0.5), (a) => (Math.abs(angD(a, 0)) < 110 ? 44 + 20 * Math.abs(sn(a, 4, 1)) + 10 * Math.abs(sn(a, 13, 0.3)) : 12)); // Santa Mónica
+      layer(haze('#9BAA7C', 0.35), (a) => 18 + 8 * Math.abs(sn(a, 7, 2)));
+      town(-60, 60, 14, 10, [haze('#F2EEE6', 0.3), haze('#E9E1D2', 0.3)], [haze('#B9714E', 0.3), haze('#A85F42', 0.3)]); town(140, 175, 6, 12, [haze('#F2EEE6', 0.3)], [haze('#B9714E', 0.3)]);
+      forest(-180, 180, 0, 18, [haze('#5E8A66', 0.22), haze('#6F9A72', 0.25), haze('#4E7C58', 0.2)]); forest(100, 260, 0, 22, [haze('#3E7F4A', 0.2)], 'palm');
     }
   }; }
   const PANOC = {};

@@ -1480,12 +1480,202 @@
     { const kx = W < 600 ? W * .15 : R.r(W * .05, W * .95); for (let i = 0; i < 9; i++) { const x = kx + R.r(-80, 80), y = bed + R.r(10, 120); if (!free(x, y, 16, 8)) continue; take(x, y, 16, 8); item({ k: 'weedM', x, y, h: R.r(240, 380), c: '#4E8A3A', n: 4 }); } }
   }
 
+  // =====================================================================
+  //  ESCENARIO 7 · LA SELVA
+  //  Lógica: arriba la cascada cae del acantilado y nace un río que baja
+  //  serpenteando por todo el mapa. En el río: canoas, gente nadando y
+  //  puentes colgantes. En las orillas: pescadores y cabañas sobre pilotes.
+  //  Entre medias: árboles gigantes, palmeras, helechos, flores enormes,
+  //  loros y grupos de exploradores con su guía.
+  // =====================================================================
+  const SL = { SKY: 120, CLIFF: 230 };
+  function selvaRiver(Z, y) { const u = y / 600; return [Z.rx0 + Math.sin(u * 2.2 + Z.rph) * Z.ramp + Math.sin(u * 5.1 + Z.rph * 2) * Z.ramp * .25, lerp(46, 88, clamp((y - SL.CLIFF) / 1600, 0, 1))]; }
+  function riverPoly(ctx, pts, add) { ctx.beginPath(); pts.forEach(([x, y, hw], i) => i ? ctx.lineTo(x - hw - add, y) : ctx.moveTo(x - hw - add, y)); for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i][0] + pts[i][2] + add, pts[i][1]); ctx.closePath(); }
+  function bgSelva(ctx, sc, t, r) {
+    const Z = sc.Z, W = sc.W, H = sc.H, x0 = Math.max(0, r.x0 - 10), x1 = Math.min(W, r.x1 + 10), w = x1 - x0;
+    const y0 = Math.max(SL.CLIFF - 20, r.y0 - 10), y1 = Math.min(H, r.y1 + 10);
+    ctx.fillStyle = gr(ctx, SL.CLIFF, H, '#5DA35A', '#3F8446'); ctx.fillRect(x0, y0, w, y1 - y0);
+    ctx.fillStyle = pattern(ctx, 'jleaf', 120, (q, S) => { const R = RNG(17); for (let i = 0; i < 60; i++) { q.fillStyle = R() < .5 ? 'rgba(30,80,30,.22)' : 'rgba(190,230,120,.16)'; q.save(); q.translate(R() * S, R() * S); q.rotate(R() * 6.28); q.beginPath(); q.ellipse(0, 0, R.r(3, 7), R.r(1.5, 3), 0, 0, 7); q.fill(); q.restore(); } }); ctx.fillRect(x0, y0, w, y1 - y0);
+    if (r.y0 < SL.CLIFF + 20) {
+      ctx.fillStyle = gr(ctx, 0, SL.SKY, '#8FD3F0', '#E6F7EE'); ctx.fillRect(x0, 0, w, SL.SKY + 40); skyClouds(ctx, Z.clouds, t);
+      for (const [base, amp, c, k] of [[SL.SKY - 6, 40, '#86BE8E', .011], [SL.SKY + 22, 30, '#5AA266', .017]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x0, SL.CLIFF); for (let x = x0; x <= x1 + 10; x += 10) ctx.lineTo(x, base - amp * (.5 + .5 * Math.sin(x * k + Z.rph)) - 6 * Math.sin(x * .07)); ctx.lineTo(x1 + 10, SL.CLIFF); ctx.fill(); }
+      for (const [cx, cy, rr2, c] of Z.crowns) { if (cx < x0 - 30 || cx > x1 + 30) continue; ell(ctx, cx, cy, rr2, rr2 * .8, c); ell(ctx, cx - rr2 * .3, cy - rr2 * .3, rr2 * .4, rr2 * .3, 'rgba(255,255,255,.12)'); }
+      const rock = (x) => SL.SKY + 52 + 8 * Math.sin(x * .05 + 1) + 5 * Math.sin(x * .13);
+      ctx.fillStyle = gr(ctx, SL.SKY + 40, SL.CLIFF, '#8C8577', '#5E594F'); ctx.beginPath(); ctx.moveTo(x0, SL.CLIFF + 4); for (let x = x0; x <= x1 + 12; x += 12) ctx.lineTo(x, rock(x)); ctx.lineTo(x1 + 12, SL.CLIFF + 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(40,36,30,.25)'; ctx.lineWidth = 1.2; for (let x = Math.floor(x0 / 46) * 46; x < x1; x += 46) { ctx.beginPath(); ctx.moveTo(x, rock(x) + 10); ctx.lineTo(x + 8, SL.CLIFF - 20); ctx.stroke(); }
+      for (let x = Math.floor(x0 / 14) * 14; x < x1 + 14; x += 14) ell(ctx, x, rock(x) + 2, 10, 6, x % 28 ? '#4E9A3E' : '#5FAA4E');
+      // la cascada: cae del acantilado al nacimiento del río
+      const [fx] = selvaRiver(Z, SL.CLIFF), fw = 36, top = rock(fx); ctx.fillStyle = gr(ctx, top, SL.CLIFF, '#BFEAF5', '#7FD0E8'); ctx.fillRect(fx - fw / 2, top, fw, SL.CLIFF - top + 6);
+      ctx.save(); ctx.beginPath(); ctx.rect(fx - fw / 2, top, fw, SL.CLIFF - top + 6); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 7; i++) { const xx = fx - fw / 2 + 4 + i * 5, off = (t * 70 + i * 23) % 30; for (let yy = top - 30 + off; yy < SL.CLIFF; yy += 30) { ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx, yy + 14); ctx.stroke(); } } ctx.restore();
+    }
+    // el río (orilla de arena + agua que corre hacia abajo)
+    const pts = Z.rpts.filter((p) => p[1] > r.y0 - 60 && p[1] < r.y1 + 60); if (pts.length > 1) {
+      riverPoly(ctx, pts, 10); ctx.fillStyle = '#C9B07A'; ctx.fill(); riverPoly(ctx, pts, 0); ctx.fillStyle = '#3FA7B8'; ctx.fill();
+      ctx.save(); riverPoly(ctx, pts, 0); ctx.clip(); ctx.fillStyle = 'rgba(20,90,110,.25)'; riverPoly(ctx, pts.map(([x, y, hw]) => [x, y, hw * .45]), 0); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.3; for (const [x, y, hw] of pts) for (let k = 0; k < 3; k++) { const yy = y + ((t * 24 + k * 8) % 24), xx = x + (k - 1) * hw * .5; ctx.beginPath(); ctx.moveTo(xx - 6, yy); ctx.quadraticCurveTo(xx, yy + 3, xx + 6, yy); ctx.stroke(); } ctx.restore();
+      if (r.y0 < SL.CLIFF + 60) { const [fx] = selvaRiver(Z, SL.CLIFF); for (let i = 0; i < 6; i++) ell(ctx, fx + Math.sin(t * 3 + i) * 16 + (i - 2.5) * 6, SL.CLIFF + 8 + (i % 2) * 4, 9, 4, 'rgba(255,255,255,.75)'); }
+    }
+  }
+  function overSelva(ctx, sc, t, r) { // hojas que caen y mariposas
+    for (let i = 0; i < 26; i++) { const x = r.x0 + ((i * 131.7 + t * 8) % (r.x1 - r.x0 + 40)) - 20 + Math.sin(t * 1.3 + i) * 14, y = r.y0 + ((i * 71.3 + t * 18 * (1 + (i % 3) * .3)) % (r.y1 - r.y0 + 40)) - 20; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2 + i) * 1.2);
+      if (i % 3) ell(ctx, 0, 0, 4, 2, i % 2 ? '#8CCB5E' : '#C9D85A'); else { const f = Math.abs(Math.sin(t * 9 + i)), c = ['#FFB13B', '#59C2E8', '#FF8FB1'][i % 3]; ell(ctx, -2.6 * f, 0, 3 * f + .5, 2.4, c); ell(ctx, 2.6 * f, 0, 3 * f + .5, 2.4, c); } ctx.restore(); } }
+  // ---- piezas de la selva
+  function palm(ctx, o, t) { const { x, y } = o, h = o.h || 120, lean = o.lean || .15, sw = Math.sin(t * .8 + x * .02) * 2; gshadow(ctx, x + h * .15, y, h * .25, .16);
+    const tx = x + h * lean + sw, ty = y - h; ctx.strokeStyle = '#8A6A44'; ctx.lineCap = 'round'; ctx.lineWidth = h * .07; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + h * lean * .15, y - h * .5, tx, ty); ctx.stroke();
+    ctx.strokeStyle = 'rgba(70,50,30,.35)'; ctx.lineWidth = 1; for (let i = 1; i < 9; i++) { const k = i / 9, px = lerp(x, tx, k * k), py = lerp(y, ty, k); ctx.beginPath(); ctx.moveTo(px - h * .03, py); ctx.lineTo(px + h * .03, py - 2); ctx.stroke(); }
+    ell(ctx, tx - 4, ty + 5, 4, 4, '#7A5634'); ell(ctx, tx + 4, ty + 6, 4, 4, '#6B4A2E');
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1 + (i + .5) / 7) + Math.sin(t * 1.1 + i + x) * .03, L = h * .42, ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * .5 + L * .45, mx = (tx + ex) / 2, my = (ty + ey) / 2 - L * .3;
+      ctx.fillStyle = i % 2 ? '#4E9A3E' : '#3E8A36'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my - 6, ex, ey); ctx.quadraticCurveTo(mx, my + 6, tx, ty); ctx.fill(); ctx.strokeStyle = 'rgba(30,70,20,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke(); } }
+  function fern(ctx, o, t) { const { x, y } = o, s = o.s || 1, c = o.c || '#4FA04A'; gshadow(ctx, x, y, 22 * s, .14);
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * .13) + Math.sin(t * 1.2 + x + i) * .03, L = (26 + (i % 2) * 6) * s, ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L * .8; ctx.strokeStyle = dark(c, .2); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + ex) / 2, (y + ey) / 2 - 8 * s, ex, ey); ctx.stroke();
+      for (let k = 1; k < 7; k++) { const u = k / 7, px = lerp(x, ex, u), py = lerp(y, ey, u) - Math.sin(u * Math.PI) * 4 * s; ell(ctx, px, py - 1, (1 - u) * 6 * s + 2, 2 * s, i % 2 ? c : light(c, .12), a + Math.PI / 2); } } }
+  function flowerJ(ctx, o, t) { const { x, y } = o, c = o.c || '#E8543C', s = o.s || 1; gshadow(ctx, x, y, 18 * s, .14);
+    for (const [dx, a] of [[-10, -.6], [10, .6], [0, 0]]) ell(ctx, x + dx * s, y - 14 * s, 7 * s, 16 * s, a ? '#3E8A36' : '#4E9A3E', a);
+    for (const [fx, fy] of [[-8, -30], [9, -26], [0, -38]]) { for (let p = 0; p < 5; p++) { const a = p / 5 * 6.28 + t * .2; ell(ctx, x + fx * s + Math.cos(a) * 4 * s, y + fy * s + Math.sin(a) * 4 * s, 4 * s, 3 * s, c, a); } ell(ctx, x + fx * s, y + fy * s, 2 * s, 2 * s, '#FFD45C'); } }
+  function parrot(ctx, o, t) { const c = o.c || '#E8543C', d = o.dir || 1; let px = o.x, py = o.y; if (o.fly) { const u = (t * .04 + o.ph) % 1; px = o.x + (u - .5) * 420 * d; py = o.y + Math.sin(u * 12) * 10; }
+    if (o.perch) { ctx.strokeStyle = '#6B4A2E'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - 16, py + 6); ctx.lineTo(px + 14, py + 4); ctx.stroke(); }
+    ctx.save(); ctx.translate(px, py); ctx.scale(d, 1); const wing = o.fly ? Math.sin(t * 14 + o.ph * 9) * 7 : 0; ctx.fillStyle = o.c3 || '#FFD45C'; ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(-17, o.fly ? 3 : 10); ctx.lineTo(-5, 4); ctx.fill();
+    ell(ctx, 0, 0, 7, 5, c); ell(ctx, 6, -4, 4, 4, c); ctx.fillStyle = '#FFE08A'; ctx.beginPath(); ctx.moveTo(9, -5); ctx.lineTo(13, -3); ctx.lineTo(9, -1); ctx.fill(); ell(ctx, 7, -5, 1.2, 1.2, '#1B2238');
+    ctx.fillStyle = o.c2 || '#3B8FD0'; ctx.beginPath(); ctx.moveTo(-2, -2); ctx.lineTo(-8, -2 - wing); ctx.lineTo(-10, 4); ctx.fill(); ctx.restore(); }
+  function ropeBridge(ctx, o) { const { x0, x1, y } = o, sag = (x1 - x0) * .06, P = (u) => [lerp(x0, x1, u), y + Math.sin(u * Math.PI) * sag];
+    ctx.fillStyle = 'rgba(10,50,60,.2)'; ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, y + sag + 10, (x1 - x0) * .45, 5, 0, 0, 7); ctx.fill();
+    for (const px of [x0, x1]) { ctx.fillStyle = '#6B4A2E'; ctx.fillRect(px - 3, y - 28, 6, 32); }
+    for (let i = 0; i <= 20; i++) { const [px, py] = P(i / 20); ctx.fillStyle = i % 2 ? '#B5874E' : '#A47A44'; ctx.fillRect(px - (x1 - x0) / 44, py - 4, (x1 - x0) / 22 - 1, 8); }
+    ctx.strokeStyle = '#8A6A44'; ctx.lineWidth = 1.6; for (const dy of [-4, -24]) { ctx.beginPath(); for (let i = 0; i <= 20; i++) { const [px, py] = P(i / 20), yy = py + dy + (dy < -10 ? Math.sin(i / 20 * Math.PI) * -sag * .4 : 0); i ? ctx.lineTo(px, yy) : ctx.moveTo(px, yy); } ctx.stroke(); }
+    ctx.lineWidth = 1; for (let i = 1; i < 10; i++) { const u = i / 10, [px, py] = P(u); ctx.beginPath(); ctx.moveTo(px, py - 4); ctx.lineTo(px, py - 24 - Math.sin(u * Math.PI) * sag * .4); ctx.stroke(); } }
+  function hutS(ctx, o) { const { x, y } = o, w = o.w || 70, R2 = x + w / 2; gshadow(ctx, x, y + 2, w * .6, .18); ctx.fillStyle = '#6B4A2E'; for (const dx of [-w * .4, -w * .13, w * .13, w * .4]) ctx.fillRect(x + dx - 2.5, y - 34, 5, 36);
+    ctx.fillStyle = gr(ctx, y - 40, y - 32, '#B5874E', '#8A6238'); ctx.fillRect(x - w / 2 - 6, y - 40, w + 12, 7);
+    ctx.fillStyle = gr(ctx, y - 78, y - 40, '#C9A26A', '#A47A44'); ctx.fillRect(x - w / 2 + 4, y - 76, w - 8, 36); ctx.strokeStyle = 'rgba(90,60,30,.35)'; ctx.lineWidth = 1; for (let xx = x - w / 2 + 10; xx < R2 - 4; xx += 7) { ctx.beginPath(); ctx.moveTo(xx, y - 76); ctx.lineTo(xx, y - 40); ctx.stroke(); }
+    ctx.fillStyle = '#4A3420'; rr(ctx, x - 7, y - 64, 14, 24, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,230,160,.85)'; ctx.fillRect(x + w * .2, y - 68, 10, 9);
+    ctx.fillStyle = gr(ctx, y - 114, y - 72, '#E2C27A', '#B8913F'); ctx.beginPath(); ctx.moveTo(x - w / 2 - 14, y - 72); ctx.lineTo(x, y - 114); ctx.lineTo(R2 + 14, y - 72); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(140,100,40,.45)'; for (let i = 1; i < 4; i++) { const yy = y - 72 - i * 10, hw = (w / 2 + 14) * (1 - i * 10 / 42); ctx.beginPath(); ctx.moveTo(x - hw, yy); ctx.lineTo(x + hw, yy); ctx.stroke(); }
+    ctx.strokeStyle = '#8A6238'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(R2 + 2, y - 38); ctx.lineTo(R2 + 14, y); ctx.moveTo(R2 + 9, y - 38); ctx.lineTo(R2 + 21, y); ctx.stroke(); for (let i = 1; i < 5; i++) { const k = i / 5; ctx.beginPath(); ctx.moveTo(R2 + 2 + 12 * k, y - 38 + 38 * k); ctx.lineTo(R2 + 9 + 12 * k, y - 38 + 38 * k); ctx.stroke(); } }
+  // ---- ropa de la selva: exploradores con sombrero de paja, gorras y pañuelos
+  function selvaWear(c, zone, R) { const P = R(); if (P < .32) { c.hat = 'straw'; c.hatc = R.pick(['#C99A62', '#E2C27A', '#8A6238']); } else if (P < .52) { c.hat = 'cap'; c.hatc = R.pick(CAPC); } else if (P < .64) { c.hat = 'bandana'; c.hatc = R.pick(['#E8543C', '#17A89A', '#FFD45C']); } else if (P < .72) { c.hat = 'sun'; c.hatc = R.pick(['#FFFFFF', '#FFD45C', '#7FD0C4']); } else if (P < .78) c.hat = 'flower';
+    if (R() < .25) c.glasses = 'sun'; return c; }
+  function selvaLayout(B) {
+    const { R, P: sc, W, H, N, K } = B, Z = sc.Z; Z.horizon = SL.SKY; B.sz = (y) => lerp(21, 32, clamp((y - SL.CLIFF) / 900, 0, 1));
+    const look = B.look, add = B.add, item = B.item, free = B.free, take = B.take, person = B.person, sz = B.sz;
+    Z.clouds = []; for (let x = 30; x < W; x += R.r(150, 240)) Z.clouds.push([x, R.r(18, 50), R.r(.7, 1)]);
+    Z.rph = R.r(0, 6); Z.rx0 = W * .5; Z.ramp = W * (W < 600 ? .2 : .28);
+    Z.rpts = []; for (let y = SL.CLIFF - 4; y <= H + 30; y += 24) { const [cx, hw] = selvaRiver(Z, y); Z.rpts.push([cx, y, hw]); }
+    Z.crowns = []; for (let x = 0; x < W + 20; x += R.r(18, 30)) Z.crowns.push([x, R.r(SL.SKY - 4, SL.SKY + 30), R.r(14, 24), R.pick(['#5FAA62', '#3F8A4E', '#6DB559'])]);
+    const riv = (y) => selvaRiver(Z, y), inRiver = (x, y, m) => { const [cx, hw] = riv(y); return Math.abs(x - cx) < hw + (m || 0); }, jcol = ['#E8833A', '#C0644A', '#E8543C', '#FFD45C', '#3B8FD0'];
+    // —— en el río: puentes colgantes con gente cruzando, canoas, nadadores y pescadores en la orilla
+    const nb = Math.max(2, Math.round(H / 700)); for (let i = 0; i < nb; i++) { const y = lerp(SL.CLIFF + 260, H - 160, (i + .5) / nb) + R.r(-60, 60), [cx, hw] = riv(y), x0 = cx - hw - 18, x1 = cx + hw + 18; item({ k: 'ropeBridge', x0, x1, y, x: cx, z: y - 6, cw: hw + 24 }); take(cx, y, hw * 2 + 50, 34);
+      for (let j = 0, nn = R.i(2, 4); j < nn; j++) { const u = (j + .5) / nn, px = lerp(x0 + 12, x1 - 12, u) + R.r(-6, 6), py = y + Math.sin(u * Math.PI) * (x1 - x0) * .06 + 2; person(px, py, { pose: R.pick(['walk', 'wave', 'hold', 'stand']), item: R.pick([null, 'camera', 'map']), face: R.pick(['joy', 'oh', 'smile']), z: y + 1 }); } }
+    for (let i = 0; i < Math.round(H / 240 * N); i++) { const y = R.r(SL.CLIFF + 140, H - 40), [cx, hw] = riv(y), x = cx + R.r(-hw * .45, hw * .45); if (!free(x, y, 52, 24)) continue; take(x, y, 52, 24); item({ k: 'rowboat', x, y, c: R.pick(jcol), two: 1, zb: 2, zf: 1, dir: R() < .5 ? -1 : 1 });
+      add(B.dress(look({ x: x - 9, y: y - 4, s: sz(y) * .82, pose: 'sit', dir: 1, face: R.pick(['joy', 'oh']), item: R() < .3 ? 'map' : null, z: y - .1 }))); if (R() < .65) add(B.dress(look({ x: x + 10, y: y - 4, s: sz(y) * .8, pose: R.pick(['sit', 'wave']), face: 'joy', z: y - .1 }))); }
+    for (let i = 0; i < Math.round(H / 170 * N); i++) { const y = R.r(SL.CLIFF + 30, H - 30), [cx, hw] = riv(y), x = cx + R.r(-hw * .7, hw * .7); if (!free(x, y, 24, 14)) continue; take(x, y, 24, 14); const fl = R() < .35; person(x, y, fl ? { pose: 'float', ring: 'ring', ringc: R.pick(['#FF8FB1', '#FFD45C', '#59C2E8']), water: .17, face: 'joy', keep: 1 } : { pose: 'swim', water: .42, face: R.pick(['joy', 'oh', 'smile']), keep: 1, dir: R() < .5 ? -1 : 1 }); }
+    for (let i = 0; i < Math.round(H / 280 * N); i++) { const y = R.r(SL.CLIFF + 90, H - 30), [cx, hw] = riv(y), side = R() < .5 ? -1 : 1, x = cx + side * (hw + 16); if (x < 20 || x > W - 20 || !free(x, y, 22, 12)) continue; take(x, y, 22, 12); person(x, y, { pose: 'sit', item: 'rod', dir: -side, face: 'calm' }); }
+    for (const [cx, y, hw] of Z.rpts) take(cx, y, hw * 2 + 22, 26);
+    // —— cabañas sobre pilotes junto al río
+    for (let i = 0; i < Math.max(2, Math.round(H / 420)); i++) { const y = R.r(SL.CLIFF + 220, H - 60), [cx, hw] = riv(y), side = R() < .5 ? -1 : 1, x = cx + side * (hw + 74); if (x < 60 || x > W - 60 || !free(x, y - 44, 120, 96)) continue; take(x, y - 44, 120, 96); item({ k: 'hutS', x, y, w: 70 });
+      person(x - 16, y - 40, { pose: R.pick(['wave', 'stand', 'hold']), z: y + 1 }); if (R() < .6) person(x + 12, y - 40, { pose: 'stand', item: R.pick([null, 'basket', 'fish']), z: y + 1 }); }
+    // —— grupos de exploradores siguiendo a su guía (que lleva el mapa)
+    for (let i = 0; i < Math.round(3 * K); i++) { const s2 = B.spot(50, W - 50, SL.CLIFF + 120, H - 40, 120, 40, 40); if (!s2 || inRiver(s2[0], s2[1], 60)) continue; take(s2[0], s2[1], 120, 40); const dir = R() < .5 ? -1 : 1;
+      for (let j = 0; j < 4; j++) person(s2[0] - (j - 1.5) * 26 * dir, s2[1] + (j % 2) * 6, j ? { pose: 'walk', item: R.pick([null, 'camera', 'net', 'basket']), dir, face: R.pick(['joy', 'oh', 'smile']) } : { pose: 'hold', item: 'map', dir, hat: 'straw', hatc: '#C99A62', keep: 1, face: 'smile' }); }
+    // —— árboles gigantes y palmeras (con loros en algunas copas)
+    for (let i = 0, tr = 0; i < Math.round(W * (H - SL.CLIFF) / 15000) && tr < 3000; tr++) { const x = R.r(10, W - 10), y = R.r(SL.CLIFF + 30, H - 10); if (inRiver(x, y, 30) || !free(x, y, 34, 18)) continue; take(x, y, 34, 18); i++;
+      if (R() < .55) { const h = R.r(130, 190); item({ k: 'tree', x, y, h, kind: 'round', seed: R() * 6, c1: R.pick(['#3F8A4E', '#4E9A3E', '#2F7A44', '#5FA24E']), two: 1, zb: 0, zf: 0 }); if (R() < .3) item({ k: 'parrot', x: x + R.r(-18, 18), y: y - h * .64, z: y + .5, perch: 1, dir: R() < .5 ? -1 : 1, c: R.pick(['#E8543C', '#3B8FD0', '#17A89A']), c2: R.pick(['#3B8FD0', '#FFD45C']), c3: R.pick(['#FFD45C', '#E8543C']) }); }
+      else item({ k: 'palm', x, y, h: R.r(100, 150), lean: R.r(-.25, .25) }); }
+    for (let i = 0; i < Math.round(3 * K); i++) item({ k: 'parrot', fly: 1, x: R.r(60, W - 60), y: R.r(SL.CLIFF + 60, H - 80), z: H + 50, dir: R() < .5 ? -1 : 1, ph: R(), c: R.pick(['#E8543C', '#3B8FD0', '#17A89A', '#FFD45C']), c2: R.pick(['#3B8FD0', '#FFD45C', '#17A89A']) });
+    // —— sotobosque: helechos, flores gigantes y arbustos
+    for (let i = 0; i < Math.round(W * (H - SL.CLIFF) / 5000); i++) { const s2 = B.spot(10, W - 10, SL.CLIFF + 20, H - 10, 30, 14, 20); if (!s2 || inRiver(s2[0], s2[1], 20)) continue; take(s2[0], s2[1], 30, 14); const k2 = R();
+      if (k2 < .45) item({ k: 'fern', x: s2[0], y: s2[1], s: R.r(.9, 1.5), c: R.pick(['#4FA04A', '#3E8A36', '#5FB25A']) }); else if (k2 < .7) item({ k: 'flowerJ', x: s2[0], y: s2[1], c: R.pick(['#E8543C', '#FF8FB1', '#FF9E57', '#B07CE8', '#FFD45C']), s: R.r(.9, 1.3) }); else item({ k: 'bush', x: s2[0], y: s2[1], w: R.r(34, 54), c: R.pick(['#3E8A36', '#4E9A3E', '#5FA24E']) }); }
+    B.fill(Math.round(W * (H - SL.CLIFF) / 7000 * N), 12, W - 12, SL.CLIFF + 30, H - 20, (x, y, s) => { if (!inRiver(x, y, 16)) add(B.dress(look({ x, y, s, pose: R.pick(['walk', 'walk', 'hold', 'stand', 'wave']), item: R.pick([null, null, 'camera', 'map', 'net', 'basket', 'apple', 'drink']), itemc: R.pick(FCOL), dir: R() < .5 ? -1 : 1 }))); });
+  }
+
+  // =====================================================================
+  //  ESCENARIO 8 · EL CAMPING
+  //  Lógica: arriba montañas y pinos; luego un lago grande con barcas,
+  //  nadadores, patos y el embarcadero con pescadores. En la orilla, gente
+  //  tomando el sol. Abajo el camping: un camino de tierra lo cruza y a los
+  //  lados las parcelas (tiendas de campaña, autocaravanas, hogueras con
+  //  troncos para sentarse, hamacas entre pinos), bicis, perros y tendederos.
+  // =====================================================================
+  const CP = { SKY: 100, LAKE: 160 };
+  function campShore(Z, x) { return Z.lakeY + Math.sin(x * .012 + Z.ph) * 18 + Math.sin(x * .031 + Z.ph * 2) * 8; }
+  function bgCamping(ctx, sc, t, r) {
+    const Z = sc.Z, W = sc.W, H = sc.H, x0 = Math.max(0, r.x0 - 10), x1 = Math.min(W, r.x1 + 10), w = x1 - x0;
+    const y0 = Math.max(CP.LAKE, r.y0 - 10), y1 = Math.min(H, r.y1 + 10);
+    ctx.fillStyle = gr(ctx, CP.LAKE, H, '#A9D57E', '#85BD5E'); ctx.fillRect(x0, y0, w, y1 - y0);
+    ctx.fillStyle = pattern(ctx, 'grassC', 96, (q, S) => { const R = RNG(9); for (let i = 0; i < 150; i++) { const x = R() * S, y = R() * S, h = R.r(2, 4.5); q.strokeStyle = R() < .5 ? 'rgba(50,110,40,.26)' : 'rgba(210,245,170,.3)'; q.lineWidth = .9; q.beginPath(); q.moveTo(x, y); q.lineTo(x + R.r(-1, 1), y - h); q.stroke(); } }); ctx.fillRect(x0, y0, w, y1 - y0);
+    for (const [px, py] of Z.pads) { if (py < r.y0 - 80 || py > r.y1 + 80) continue; ctx.fillStyle = 'rgba(255,255,210,.16)'; ctx.beginPath(); ctx.ellipse(px, py, 74, 46, 0, 0, 7); ctx.fill(); }
+    if (r.y0 < Z.lakeY + 60) {
+      ctx.fillStyle = gr(ctx, 0, CP.LAKE, '#86CBF2', '#E2F4FF'); ctx.fillRect(x0, 0, w, CP.LAKE + 2); skyClouds(ctx, Z.clouds, t);
+      const mt = (x) => CP.LAKE - 30 - 46 * Math.abs(Math.sin(x * .006 + Z.ph)) - 10 * Math.sin(x * .03);
+      ctx.fillStyle = '#A9BED0'; ctx.beginPath(); ctx.moveTo(x0, CP.LAKE + 2); for (let x = x0; x <= x1 + 10; x += 10) ctx.lineTo(x, mt(x)); ctx.lineTo(x1 + 10, CP.LAKE + 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); for (let x = x0; x <= x1 + 10; x += 10) { const yy = mt(x); if (yy < CP.LAKE - 66) { ctx.moveTo(x - 6, yy + 8); ctx.lineTo(x, yy); ctx.lineTo(x + 6, yy + 8); } } ctx.fill();
+      const hill = (x) => CP.LAKE - 14 - 12 * Math.sin(x * .013 + Z.ph * 3);
+      ctx.fillStyle = '#6E9F7A'; ctx.beginPath(); ctx.moveTo(x0, CP.LAKE + 2); for (let x = x0; x <= x1 + 10; x += 10) ctx.lineTo(x, hill(x)); ctx.lineTo(x1 + 10, CP.LAKE + 2); ctx.fill();
+      for (let x = Math.floor(x0 / 9) * 9; x < x1 + 9; x += 9) { const yy = hill(x) + 4, h = 14 + (x * 7 % 9); ctx.fillStyle = (x / 9) % 2 ? '#3E6E52' : '#4A7E5E'; ctx.beginPath(); ctx.moveTo(x - 5, yy + 4); ctx.lineTo(x, yy - h); ctx.lineTo(x + 5, yy + 4); ctx.fill(); }
+      // el lago: orilla de arena, agua con ondas y el reflejo del monte
+      const edge = (add) => { ctx.beginPath(); ctx.moveTo(x0, CP.LAKE); for (let x = x0; x <= x1 + 10; x += 10) ctx.lineTo(x, campShore(Z, x) + add); ctx.lineTo(x1 + 10, CP.LAKE); ctx.closePath(); };
+      edge(14); ctx.fillStyle = '#DCC89A'; ctx.fill(); edge(0); ctx.fillStyle = gr(ctx, CP.LAKE, Z.lakeY + 20, '#6CC0E2', '#3F93C2'); ctx.fill();
+      ctx.save(); edge(0); ctx.clip(); ctx.fillStyle = 'rgba(62,110,82,.28)'; ctx.fillRect(x0, CP.LAKE, w, 18); ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1.2; for (let yy = CP.LAKE + 24; yy < Z.lakeY + 30; yy += 20) { const off = (t * 6 + yy * 1.7) % 50; ctx.beginPath(); for (let xx = x0 - 50 + off; xx < x1; xx += 50) { ctx.moveTo(xx, yy); ctx.quadraticCurveTo(xx + 7, yy - 2, xx + 14, yy); } ctx.stroke(); } ctx.restore();
+      edge(0); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    // el camino de tierra
+    if (Z.road.length > 1) { ctx.lineJoin = ctx.lineCap = 'round'; strokePath(ctx, Z.road); ctx.strokeStyle = '#B99A6A'; ctx.lineWidth = 40; ctx.stroke(); strokePath(ctx, Z.road); ctx.strokeStyle = pattern(ctx, 'dirtC', 64, (q, S) => { q.fillStyle = '#D9BF8E'; q.fillRect(0, 0, S, S); grains(q, 110, S, ['rgba(150,115,70,.35)', 'rgba(255,255,255,.4)', 'rgba(185,150,100,.4)'], .6, 1.6, 21); }); ctx.lineWidth = 32; ctx.stroke(); }
+  }
+  // ---- piezas del camping
+  function tent(ctx, o) { const { x, y } = o, c = o.c || '#E8833A', w = o.w || 60, h = w * .62, d = o.dir || 1; gshadow(ctx, x + w * .1, y + 2, w * .7, .2); ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+    ctx.strokeStyle = 'rgba(80,80,80,.6)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-w * .15, -h); ctx.lineTo(-w * .78, 3); ctx.moveTo(w * .35, -h + 4); ctx.lineTo(w * .9, 0); ctx.stroke();
+    ctx.fillStyle = gr(ctx, -h, 0, dark(c, .05), dark(c, .3)); ctx.beginPath(); ctx.moveTo(-w * .15, -h); ctx.lineTo(w * .35, -h + 4); ctx.lineTo(w * .62, -2); ctx.lineTo(w * .2, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = gr(ctx, -h, 0, light(c, .12), c); ctx.beginPath(); ctx.moveTo(-w * .5, 0); ctx.lineTo(-w * .15, -h); ctx.lineTo(w * .2, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3A2A1E'; ctx.beginPath(); ctx.moveTo(-w * .29, 0); ctx.lineTo(-w * .15, -h * .64); ctx.lineTo(-w * .01, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = light(c, .3); ctx.beginPath(); ctx.moveTo(-w * .15, -h * .64); ctx.lineTo(-w * .01, 0); ctx.lineTo(w * .08, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = dark(c, .35); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-w * .15, -h); ctx.lineTo(w * .35, -h + 4); ctx.stroke(); ctx.restore(); }
+  function logS(ctx, o) { const { x, y } = o, w = o.w || 40; gshadow(ctx, x, y + 2, w * .55, .16); ctx.fillStyle = gr(ctx, y - 12, y, '#A47A44', '#6B4A2E'); rr(ctx, x - w / 2, y - 11, w, 11, 5); ctx.fill(); ell(ctx, x + w / 2 - 2, y - 5.5, 4, 5.5, '#D9B27A'); ctx.strokeStyle = '#A47A44'; ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(x + w / 2 - 2, y - 5.5, 2, 3, 0, 0, 7); ctx.stroke(); }
+  function hammock(ctx, o, t) { const { x, y } = o, c = o.c || '#E8543C', sw = Math.sin(t * 1.5 + x) * 2; ctx.strokeStyle = '#8A6238'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 38, y - 34); ctx.lineTo(x - 26, y - 22 + sw * .3); ctx.moveTo(x + 38, y - 34); ctx.lineTo(x + 26, y - 22 + sw * .3); ctx.stroke();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - 26, y - 22); ctx.quadraticCurveTo(x + sw, y - 4, x + 26, y - 22); ctx.quadraticCurveTo(x + sw, y - 12, x - 26, y - 22); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 20, y - 18); ctx.quadraticCurveTo(x + sw, y - 4, x + 20, y - 18); ctx.stroke(); }
+  function clothes(ctx, o, t) { const { x, y } = o; gshadow(ctx, x, y + 2, 34, .1); ctx.strokeStyle = '#8A6238'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 30, y); ctx.lineTo(x - 30, y - 34); ctx.moveTo(x + 30, y); ctx.lineTo(x + 30, y - 34); ctx.stroke(); ctx.strokeStyle = 'rgba(80,80,80,.7)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x - 30, y - 32); ctx.quadraticCurveTo(x, y - 26, x + 30, y - 32); ctx.stroke();
+    for (let i = 0; i < 4; i++) { const px = x - 20 + i * 13, py = y - 31 + Math.sin(i / 3 * Math.PI) * 2.5, sw = Math.sin(t * 2 + i) * 1.5; ctx.fillStyle = FCOL[(i + Math.floor(x)) % FCOL.length]; ctx.fillRect(px - 4 + sw, py, 8, 10 + (i % 2) * 3); } }
+  function campingWear(c, zone, R) { const P = R(); if (P < .3) { c.hat = 'cap'; c.hatc = R.pick(CAPC); } else if (P < .44) { c.hat = 'beanie'; c.hatc = R.pick(FCOL); } else if (P < .56) { c.hat = 'straw'; c.hatc = R.pick(['#C99A62', '#E2C27A']); } else if (P < .64) { c.hat = 'bandana'; c.hatc = R.pick(['#E8543C', '#3B8FD0', '#17A89A']); } else if (P < .7) { c.hat = 'sun'; c.hatc = R.pick(['#FFFFFF', '#FF8FB1', '#FFD45C']); }
+    if (R() < .28) c.glasses = 'sun'; if (R() < .1) c.scarf = R.pick(FCOL); return c; }
+  function campingLayout(B) {
+    const { R, P: sc, W, H, N, K } = B, Z = sc.Z; Z.horizon = CP.SKY; B.sz = (y) => lerp(20, 32, clamp((y - CP.LAKE) / 900, 0, 1));
+    const look = B.look, add = B.add, item = B.item, free = B.free, take = B.take, person = B.person, sz = B.sz;
+    Z.clouds = []; for (let x = 30; x < W; x += R.r(150, 240)) Z.clouds.push([x, R.r(16, 46), R.r(.7, 1)]);
+    Z.ph = R.r(0, 6); Z.lakeY = CP.LAKE + (W < 600 ? 190 : 250); Z.pads = []; Z.road = [];
+    const shore = (x) => campShore(Z, x), tcol = ['#E8833A', '#3B8FD0', '#17A89A', '#E8543C', '#FFD45C', '#B07CE8', '#7FC77A'];
+    // —— el lago: embarcadero con pescadores, barcas, nadadores y patos
+    { const px = W * R.r(.25, .75), py = shore(px); item({ k: 'pier', x: px, y: py + 16, L: 92, z: -1 }); take(px, py - 30, 44, 110); for (let j = 0; j < 3; j++) person(px + (j % 2 ? 9 : -9), py - 12 - j * 26, { pose: 'sit', item: 'rod', dir: j % 2 ? 1 : -1, face: 'calm' }); }
+    for (let i = 0; i < Math.round(3 * K); i++) { const x = R.r(40, W - 40), y = R.r(CP.LAKE + 50, shore(x) - 40); if (!free(x, y, 52, 24)) continue; take(x, y, 52, 24); item({ k: 'rowboat', x, y, c: R.pick(tcol), two: 1, zb: 2, zf: 1, dir: R() < .5 ? -1 : 1 });
+      add(B.dress(look({ x: x - 9, y: y - 4, s: sz(y) * .82, pose: 'sit', dir: 1, item: R() < .4 ? 'rod' : null, face: R.pick(['joy', 'calm']), z: y - .1 }))); if (R() < .6) add(B.dress(look({ x: x + 10, y: y - 4, s: sz(y) * .8, pose: R.pick(['sit', 'wave']), face: 'joy', z: y - .1 }))); }
+    for (let i = 0; i < Math.round(W / 34 * N); i++) { const x = R.r(20, W - 20), y = shore(x) - R.r(14, 70); if (!free(x, y, 24, 14)) continue; take(x, y, 24, 14); const fl = R() < .35; person(x, y, fl ? { pose: 'float', ring: R() < .3 ? 'duck' : 'ring', ringc: R.pick(['#FF8FB1', '#FFD45C', '#59C2E8']), water: .17, face: 'joy', keep: 1 } : { pose: 'swim', water: .42, face: R.pick(['joy', 'oh', 'smile']), keep: 1, dir: R() < .5 ? -1 : 1 }); }
+    for (let i = 0; i < Math.round(2 * K); i++) { const x = R.r(30, W - 60), y = R.r(CP.LAKE + 30, shore(x) - 30); if (!free(x + 13, y, 44, 16)) continue; take(x + 13, y, 44, 16); for (let j = 0; j < 3; j++) item({ k: 'duck', x: x + j * 13, y: y + (j % 2) * 4, dir: -1, head: '#2E8A5A', c: '#C9B08A', s: j ? .7 : 1 }); }
+    for (let x = 0; x < W + 40; x += 40) take(x, (CP.LAKE + shore(x)) / 2, 40, shore(x) - CP.LAKE);
+    // —— la orilla: toallas y gente al sol
+    for (let i = 0; i < Math.round(W / 80); i++) { const x = R.r(30, W - 30), y = shore(x) + R.r(18, 46); if (!free(x, y, 56, 26)) continue; take(x, y, 56, 26); item({ k: 'blanket', x, y, w: 48, h: 22, c: R.pick(tcol), z: -1 }); person(x, y + 2, { pose: R.pick(['lie', 'sit', 'sit']), item: R.pick([null, 'book', 'drink', 'icecream']), face: R.pick(['calm', 'smile', 'joy']) }); }
+    // —— el camino de tierra que cruza el camping
+    for (let y = Z.lakeY + 40; y <= H + 140; y += 140) Z.road.push([W * .5 + Math.sin(y / 380 + Z.ph) * W * (W < 600 ? .18 : .25), y]);
+    for (let i = 0; i < Z.road.length - 1; i++) { const [ax, ay] = Z.road[i], [bx, by] = Z.road[i + 1]; for (let k = 0; k < 5; k++) take(lerp(ax, bx, k / 5), lerp(ay, by, k / 5), 46, 32); }
+    // —— las parcelas: tiendas en familia, autocaravanas, hogueras y hamacas
+    const top = Z.lakeY + 80;
+    for (let i = 0, tr = 0; i < Math.round(W * (H - top) / 26000) && tr < 600; tr++) { const s2 = B.spot(80, W - 80, top + 40, H - 50, 150, 96, 6); if (!s2) continue; i++; const [x, y] = s2; take(x, y, 150, 96); Z.pads.push([x, y]); const k2 = R(), d = R() < .5 ? -1 : 1;
+      if (k2 < .38) { item({ k: 'tent', x: x - 26 * d, y: y - 8, c: R.pick(tcol), w: R.r(54, 66), dir: d }); if (R() < .5) item({ k: 'tent', x: x + 34 * d, y: y - 22, c: R.pick(tcol), w: 40, dir: -d }); item({ k: 'blanket', x: x + 22 * d, y: y + 24, w: 50, h: 24, c: R.pick(tcol), z: -1 }); item({ k: 'basketI', x: x + 30 * d, y: y + 22 });
+        person(x + 12 * d, y + 26, { pose: 'sit', item: R.pick(['sandwich', 'drink', 'book']), dir: d }); person(x - 50 * d, y + 18, { pose: R.pick(['wave', 'hold', 'stand']), item: R.pick([null, 'frisbee', 'kite', 'balloon']), face: 'joy' }); if (R() < .6) person(x + 50 * d, y + 30, { pose: 'up', face: 'joy', s: sz(y) * .8 }); }
+      else if (k2 < .6) { item({ k: 'van', x: x - 14 * d, y: y - 4, c: R.pick(['#FFFFFF', '#FFD45C', '#7FD0C4', '#FF9E57']), dir: d }); for (let j = 0; j < 2; j++) { const cx = x + (40 + j * 22) * d, cy = y + 30; item({ k: 'chair', x: cx, y: cy + 4, c: R.pick(['#3B8FD0', '#17A89A', '#E8543C']) }); person(cx, cy, { pose: 'sit', item: R.pick(['drink', 'book', 'cocoa', null]), dir: -d }); } }
+      else if (k2 < .82) { item({ k: 'fire', x, y: y + 6 }); for (let j = 0; j < 3; j++) { const a = (j / 3) * 6.28 + .5; item({ k: 'logS', x: x + Math.cos(a) * 42, y: y + 6 + Math.sin(a) * 22, w: 34 }); }
+        for (let j = 0; j < 5; j++) { const a = (j / 5) * 6.28 + .2, px = x + Math.cos(a) * 40, py = y + 6 + Math.sin(a) * 22; person(px, py - 2, { pose: 'sit', item: R.pick(['guitar', 'hotdog', 'cocoa', null, 'hotdog']), dir: Math.cos(a) > 0 ? -1 : 1, face: R.pick(['joy', 'smile', 'calm']) }); } }
+      else { for (const s of [-1, 1]) item({ k: 'tree', kind: 'pine', x: x + s * 40, y: y, h: R.r(90, 120), c1: '#3E7A5A', two: 1, zb: 0, zf: 0 }); item({ k: 'hammock', x, y, c: R.pick(tcol), z: y + .2 }); person(x, y - 14, { pose: 'lie', face: 'calm', item: R() < .5 ? 'book' : null, z: y + .3 }); person(x + 20 * d, y + 34, { pose: 'sit', item: 'book', dir: -d }); } }
+    // —— pinos: bosque en los bordes y sueltos por el camping
+    for (let i = 0, tr = 0; i < Math.round(W * (H - top) / 11000) && tr < 3000; tr++) { const edgeSide = R() < .6, x = edgeSide ? (R() < .5 ? R.r(8, 60) : R.r(W - 60, W - 8)) : R.r(10, W - 10), y = R.r(top, H - 10); if (!free(x, y, 26, 14)) continue; take(x, y, 26, 14); i++; item({ k: 'tree', kind: R() < .8 ? 'pine' : 'round', x, y, h: R.r(90, 140), c1: R() < .5 ? '#3E7A5A' : '#4F8A60', seed: R() * 6, two: 1, zb: 0, zf: 0 }); }
+    // —— extras: bicis, tendederos, perros y gente jugando
+    for (let i = 0; i < Math.round(2 * K); i++) { const s2 = B.spot(40, W - 90, top, H - 30, 80, 22, 30); if (!s2) continue; take(s2[0] + 24, s2[1], 80, 22); item({ k: 'bikes', x: s2[0], y: s2[1], n: R.i(2, 4) }); }
+    for (let i = 0; i < Math.round(1.5 * K); i++) { const s2 = B.spot(40, W - 40, top, H - 30, 70, 20, 30); if (!s2) continue; take(s2[0], s2[1], 70, 20); item({ k: 'clothes', x: s2[0], y: s2[1] }); }
+    for (let i = 0; i < Math.round(2 * K); i++) { const s2 = B.spot(60, W - 60, top, H - 30, 110, 30, 30); if (!s2) continue; take(s2[0], s2[1], 110, 30); person(s2[0] - 44, s2[1], { pose: 'hold', item: 'frisbee', dir: 1 }); item({ k: 'dog', x: s2[0] + 8, y: s2[1] + 4, c: R.pick(['#C98A4E', '#FFFFFF', '#3A3F4B', '#E9C58A']), run: 1, dir: -1, ph: R() * 6 }); person(s2[0] + 44, s2[1], { pose: 'up', face: 'joy', dir: -1 }); }
+    B.fill(Math.round(W * (H - top) / 7500 * N), 12, W - 12, top - 20, H - 20, (x, y, s) => add(B.dress(look({ x, y, s, pose: R.pick(['walk', 'walk', 'hold', 'stand', 'wave']), item: R.pick([null, null, 'bag', 'drink', 'bike', 'rod', 'camera', 'icecream']), itemc: R.pick(FCOL), dir: R() < .5 ? -1 : 1 }))));
+  }
+
   // ---- tabla de escenarios (cada uno: fondo, construcción, ropa, ropa de Tiny y miniatura)
   Object.assign(DRAW, { tree, bush, hedge: hedgeRow, bench, lamp, bin, bed: flowerBed, statue, dog, stroller, fountain, table: cafeTable, cart: foodCart, duck, bubbles, blanket, basketI, easel: easel2,
     floor: playFloor, sandpit, slide: slideP, swing: swingP, seesaw, dome, spring, band: bandstand2, chair: foldChair, kiosk, rowboat, reeds, lily, pier, puppet, chessT, pingpong, pitch, court, hoop, fence: fenceBox, barrow, cake, pigeons2, deckF,
     wheel: wheelF, carousel: carouselF, bumper: bumperF, rope: ropeQ, coaster: coasterF, swingride: swingRide, pirate: pirateF, drop: dropTower, cups: cupsF, train: trainF, tramp: trampF, haunt: hauntF, mirror: mirrorF, booth: boothF, striker: strikerF, tableF, ticket: ticketB, gate: gateF, bikes: bikeRack, stilts, pad: padF, castle2, shoes, stage: stageF, planter,
     stall, van, trike, crates, trolley, treePot, living: livingStatue, cari: caricature,
     pylon: liftPylon, liftSeg, station: liftStation, lodge: lodge2, chalet, rink: rink2, rinkWall, snowman: snowman2, fort: fort2, igloo, fire, sledRun, skiRack, deckC, flagP, snowmobile,
+    palm, fern, flowerJ, parrot, ropeBridge, hutS, tent, logS, hammock, clothes,
     boatTop, school: school2, bigFish, turtle: turtle2, jelly: jelly2, weedM: seaweed, coral: coral2, rockM, cave, wreck: wreck2, chest: chest2, sub: subM, amphora, octopus, clam, starfish, crab2, urchin, seahorse, anchorM, scooterU });
   const SC = {
     playa: { layout: playaLayout, wear: playaWear, thumbV: { x: 0, y: 380, w: 440, h: 280 } },
@@ -1504,12 +1694,18 @@
     mar: { layout: marLayout, bg: bgMar, over: overMar, wear: marWear, thumbV: { x: 0, y: 1300, w: 440, h: 280 }, tinyOk: (c) => c.zone === 'deep',
       tHats: [{ hat: 'swimcap', hatc: '#E8543C', n: 'gorro de baño rojo' }, { hat: 'swimcap', hatc: '#FFD45C', n: 'gorro de baño amarillo' }, { hat: 'swimcap', hatc: '#FF8FB1', n: 'gorro de baño rosa' }, { hat: 'snorkel', hatc: '#17A89A', n: 'tubo verde' }],
       tAcc: [{ glasses: 'mask', n: 'gafas de bucear' }, { glasses: 'goggles', n: 'gafas naranjas' }, { glasses: 'heart', n: 'gafas de corazón' }] },
+    selva: { layout: selvaLayout, bg: bgSelva, over: overSelva, wear: selvaWear, thumbV: { x: 0, y: 150, w: 440, h: 280 },
+      tHats: [{ hat: 'straw', hatc: '#C99A62', n: 'sombrero de paja' }, { hat: 'cap', hatc: '#E8543C', n: 'gorra roja' }, { hat: 'cap', hatc: '#3B8FD0', n: 'gorra azul' }, { hat: 'bandana', hatc: '#17A89A', n: 'pañuelo verde' }, { hat: 'bandana', hatc: '#FFD45C', n: 'pañuelo amarillo' }, { hat: 'sun', hatc: '#FFFFFF', n: 'pamela blanca' }],
+      tAcc: [{ glasses: 'sun', n: 'gafas de sol' }, { glasses: 'heart', n: 'gafas de corazón' }, { scarf: '#E8543C', n: 'bufanda roja' }, { scarf: '#17A89A', n: 'bufanda verde' }] },
+    camping: { layout: campingLayout, bg: bgCamping, wear: campingWear, thumbV: { x: 0, y: 200, w: 440, h: 280 },
+      tHats: [{ hat: 'cap', hatc: '#E8543C', n: 'gorra roja' }, { hat: 'cap', hatc: '#17A89A', n: 'gorra verde' }, { hat: 'beanie', hatc: '#FFD45C', n: 'gorro amarillo' }, { hat: 'beanie', hatc: '#B07CE8', n: 'gorro morado' }, { hat: 'straw', hatc: '#C99A62', n: 'sombrero de paja' }, { hat: 'bandana', hatc: '#3B8FD0', n: 'pañuelo azul' }],
+      tAcc: [{ glasses: 'sun', n: 'gafas de sol' }, { glasses: 'heart', n: 'gafas de corazón' }, { scarf: '#3B8FD0', n: 'bufanda azul' }, { scarf: '#E8543C', n: 'bufanda roja' }] }
   };
 
   // ------------------------------------------------------------------ EL JUEGO (WebView): menú → partida → encontrado
   const W = 360, LH = 640, KEY = 'tq.encuentra', FD = '"Fredoka","Trebuchet MS",sans-serif';
   const DN = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' }, DIFFS = ['facil', 'medio', 'dificil'];
-  const SCENES = [{ id: 'playa', name: 'La playa' }, { id: 'parque', name: 'El parque' }, { id: 'feria', name: 'La feria' }, { id: 'mercado', name: 'El mercado' }, { id: 'nieve', name: 'La nieve' }, { id: 'mar', name: 'El fondo del mar' }];
+  const SCENES = [{ id: 'playa', name: 'La playa' }, { id: 'parque', name: 'El parque' }, { id: 'feria', name: 'La feria' }, { id: 'mercado', name: 'El mercado' }, { id: 'nieve', name: 'La nieve' }, { id: 'mar', name: 'El fondo del mar' }, { id: 'selva', name: 'La selva' }, { id: 'camping', name: 'El camping' }];
   function TQT(s) { try { const d = root.TQ_TR; return (d && typeof d[s] === 'string' && d[s]) || s; } catch (e) { return s; } }
   function send(o) { try { if (root.TQBridge && root.TQBridge.postMessage) root.TQBridge.postMessage(JSON.stringify(o)); } catch (e) { /* sin app */ } }
   function loadS() { try { return JSON.parse(root.localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }

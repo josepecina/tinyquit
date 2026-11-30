@@ -44,7 +44,8 @@
     { id: 'maiz', name: 'Maíz', need: ['trucha', 30] },
     { id: 'grillo', name: 'Grillo', need: ['carpa', 40] },
     { id: 'gamba', name: 'Gamba', need: ['perca', 50] },
-    { id: 'cuchara', name: 'Cucharilla', need: ['bass', 25] }];
+    { id: 'cuchara', name: 'Cucharilla', need: ['bass', 25] },
+    { id: 'mosca', name: 'Mosca', need: ['arroyo', 5] }]; // 9.0: la cascada (se pesca recogiendo)
   // lugares: se abren con especies del lugar anterior; cada uno pelea más fuerte
   const PLACES = [
     { id: 'lago', name: 'El lago', need: 0, str: 1 },
@@ -52,7 +53,11 @@
     { id: 'mar', name: 'El muelle', need: 7, from: 'rio', str: 1.3 },
     { id: 'tropical', name: 'La laguna', need: 7, from: 'mar', str: 1.4 },
     { id: 'helado', name: 'El lago helado', need: 4, from: 'tropical', str: 1.5 },
-    { id: 'pantano', name: 'El pantano', need: 4, from: 'helado', str: 1.65 }];
+    { id: 'pantano', name: 'El pantano', need: 4, from: 'helado', str: 1.65 },
+    // 9.0: tres lugares nuevos (hoja de ruta: +3 por versión)
+    { id: 'cascada', name: 'La cascada', need: 4, from: 'pantano', str: 1.8 },
+    { id: 'fiordo', name: 'El fiordo', need: 4, from: 'cascada', str: 1.95 },
+    { id: 'arrecife', name: 'El arrecife', need: 4, from: 'fiordo', str: 2.1 }];
   // cañas: más lejos, aguantan más tensión y peces más grandes
   const RODS = [
     { id: 'bambu', name: 'Bambú', dist: 1, tens: 1, kg: 12, c: '#C9A35E', c2: '#8E6A34', need: 0 },
@@ -139,9 +144,36 @@
     { id: 'pejelagarto', p: 'pantano', name: 'Pejelagarto', r: 'r', b: { cuchara: 3, gamba: 2 }, kg: [3, 40], st: 'dash', sh: 'long', pat: 'spots', c: ['#7A7A58', '#E8E1C2', '#3E3A2A', '#8A7A50'], t: 'any',
       cur: 'Su familia es tan antigua que ya existía con los dinosaurios.' },
     { id: 'arapaima', p: 'pantano', name: 'Arapaima', r: 'l', b: { gamba: .6, cuchara: .5, lombriz: .2 }, kg: [50, 200], st: 'dive', sh: 'long', pat: 'scales', c: ['#4E5C4E', '#E8C9A8', '#C9503A', '#B84A36'], t: 'noche',
-      cur: 'Sube a respirar aire cada pocos minutos y puede pasar de los dos metros.' }];
+      cur: 'Sube a respirar aire cada pocos minutos y puede pasar de los dos metros.' },
+    // —— 9.0 · La cascada (cebo nuevo: mosca)
+    { id: 'arroyo', p: 'cascada', name: 'Trucha de arroyo', r: 'c', b: { lombriz: 4, grillo: 4, mosca: 6 }, kg: [.2, 2.5], st: 'dash', sh: 'fus', pat: 'redspots', c: ['#5E6E4A', '#F2C08A', '#E8E2C2', '#D2553A'], t: 'crep',
+      cur: 'En realidad es un salvelino: un pariente de la trucha que necesita agua muy fría y limpia.' },
+    { id: 'degollada', p: 'cascada', name: 'Trucha degollada', r: 'u', b: { grillo: 3, mosca: 5, cuchara: 2 }, kg: [.5, 4], st: 'zig', sh: 'fus', pat: 'dots', c: ['#7A8A5E', '#F1E3C2', '#3E4A2E', '#E04A3A'], t: 'dia',
+      cur: 'Debe su nombre a la raya roja que tiene bajo la mandíbula.' },
+    { id: 'huchen', p: 'cascada', name: 'Salmón del Danubio', r: 'r', b: { cuchara: 4, mosca: 2, gamba: 1 }, kg: [3, 30], st: 'dive', sh: 'long', pat: 'xdots', c: ['#7B6A5C', '#EADBC8', '#4A3E36', '#C46A4A'], t: 'noche',
+      cur: 'Solo vive en ríos de montaña de Europa central y puede pasar de metro y medio.' },
+    { id: 'steelhead', p: 'cascada', name: 'Trucha steelhead', r: 'l', b: { mosca: .8, cuchara: .6 }, kg: [4, 20], st: 'jump', sh: 'fus', pat: 'band', c: ['#7FA0AE', '#EEF2F0', '#F08AA0', '#8FAAB8'], t: 'crep',
+      cur: 'Es una trucha arcoíris que baja al mar y vuelve a su río para poner los huevos.' },
+    // —— 9.0 · El fiordo
+    { id: 'bacalao', p: 'fiordo', name: 'Bacalao', r: 'c', b: { gamba: 5, lombriz: 2, cuchara: 2 }, kg: [1, 15], st: 'dive', sh: 'barbel', pat: 'marble', c: ['#8C7E5A', '#EFE6CC', '#5E553C', '#A89A70'], t: 'any',
+      cur: 'Tiene un bigote en la barbilla que le sirve para buscar comida en el fondo.' },
+    { id: 'carbonero', p: 'fiordo', name: 'Carbonero', r: 'u', b: { cuchara: 4, gamba: 3 }, kg: [1, 12], st: 'dash', sh: 'fus', pat: 'none', c: ['#3E4E5A', '#DDE3E6', '#22303A', '#6A7A86'], t: 'dia',
+      cur: 'Va en bancos enormes que persiguen a los pececillos por la costa de Noruega.' },
+    { id: 'rape', p: 'fiordo', name: 'Rape', r: 'r', b: { gamba: 4, lombriz: 1 }, kg: [2, 30], st: 'calm', sh: 'flat', pat: 'blotch', c: ['#6A5A46', '#D8C8A8', '#3E3428', '#8A7860'], t: 'noche',
+      cur: 'Lleva una «caña de pescar» en la cabeza con la que atrae a sus presas.' },
+    { id: 'fletan', p: 'fiordo', name: 'Fletán', r: 'l', b: { gamba: .7, cuchara: .4 }, kg: [20, 140], st: 'dive', sh: 'flat', pat: 'marble', c: ['#5E5646', '#F2EEE2', '#3A3428', '#7A705C'], t: 'any',
+      cur: 'Es el pez plano más grande del mundo y tiene los dos ojos en el mismo lado.' },
+    // —— 9.0 · El arrecife (agua cristalina: se ven los peces de colores)
+    { id: 'ballesta', p: 'arrecife', name: 'Pez ballesta', r: 'c', b: { gamba: 5, lombriz: 2 }, kg: [.3, 3], st: 'zig', sh: 'round', pat: 'dots', c: ['#2F6FB0', '#F2D24A', '#1E3E6E', '#E8823A'], t: 'dia',
+      cur: 'Puede bloquear la espina de su lomo para quedarse encajado en una grieta.' },
+    { id: 'pargo', p: 'arrecife', name: 'Pargo rojo', r: 'u', b: { gamba: 4, cuchara: 2 }, kg: [1, 12], st: 'dash', sh: 'deep', pat: 'scales', c: ['#D9504A', '#F6D2C2', '#A8322E', '#E8786A'], t: 'crep',
+      cur: 'Puede vivir más de 50 años entre arrecifes y fondos de roca.' },
+    { id: 'peto', p: 'arrecife', name: 'Peto', r: 'r', b: { cuchara: 5 }, kg: [5, 40], st: 'dash', sh: 'long', pat: 'vstripes', c: ['#2E5E8E', '#E6EEF4', '#18385A', '#6FA6D6'], t: 'dia',
+      cur: 'Es uno de los peces más rápidos del mar: puede pasar de 70 km/h.' },
+    { id: 'jurel', p: 'arrecife', name: 'Jurel gigante', r: 'l', b: { cuchara: .8, gamba: .4 }, kg: [10, 70], st: 'dash', sh: 'deep', pat: 'none', c: ['#5E6E7A', '#E2E8EC', '#2E3A44', '#8A9AA6'], t: 'any',
+      cur: 'Caza en grupo y es tan fuerte que es de los peces más buscados por los pescadores.' }];
   const FBY = {}; FISH.forEach((f) => { FBY[f.id] = f; });
-  const TAIL = { gato: 'round', arapaima: 'round', lota: 'round', serpiente: 'round', cirujano: 'fork', tenca: 'round', gobio: 'round', siluro: 'round', rodaballo: 'round', globo: 'round', mola: 'trunc', anguila: 'none', esturion: 'shark', atun: 'lunate', caballa: 'lunate', lucio: 'round', bass: 'round', sol: 'round' };
+  const TAIL = { rape: 'round', fletan: 'trunc', gato: 'round', arapaima: 'round', lota: 'round', serpiente: 'round', cirujano: 'fork', tenca: 'round', gobio: 'round', siluro: 'round', rodaballo: 'round', globo: 'round', mola: 'trunc', anguila: 'none', esturion: 'shark', atun: 'lunate', caballa: 'lunate', lucio: 'round', bass: 'round', sol: 'round' };
   const STYLE = { calm: { str: .6, burst: .2 }, dash: { str: .75, burst: .6 }, zig: { str: .65, burst: .4 }, dive: { str: 1, burst: .3 }, jump: { str: .75, burst: .4, jump: 1 } };
   const TIMEN = { dia: 'Pica de día', noche: 'Pica de noche', crep: 'Pica al amanecer y al atardecer', any: 'Pica a cualquier hora' };
   const HH = { fus: .27, deep: .44, long: .16, eel: .11, round: .52, barbel: .27, cat: .24, tuna: .3, puffer: .62, flat: .5, mola: .55 };
@@ -220,7 +252,7 @@
   }
   function vib(p) { try { if (root.TQBridge) tqSend({ ev: 'vib', p }); else if (root.navigator && root.navigator.vibrate) root.navigator.vibrate(p); } catch (e) { /* nada */ } }
   // técnica de cada pez: 'fondo' (quieto) o 'recogida' (pica mientras recoges: le atrae el movimiento)
-  const RECOGIDA = { lucio: 1, bass: 1, lucioperca: 1, salmon: 1, caballa: 1, lubina: 1, atun: 1, barracuda: 1, vela: 1, taimen: 1, pejelagarto: 1, serpiente: 1 };
+  const RECOGIDA = { lucio: 1, bass: 1, lucioperca: 1, salmon: 1, caballa: 1, lubina: 1, atun: 1, barracuda: 1, vela: 1, taimen: 1, pejelagarto: 1, serpiente: 1, degollada: 1, huchen: 1, steelhead: 1, carbonero: 1, peto: 1, jurel: 1 };
   const tec = (f) => RECOGIDA[f.id] ? 'recogida' : 'fondo';
   const SFX = {
     plop: (far) => { tone(520, 180, .16, .1 * (1 - far * .6)); noise(.18, .06 * (1 - far * .6), 1400); },
@@ -376,6 +408,7 @@
     else if (id === 'maiz') { for (let i = 0; i < 3; i++) { const g = ctx.createRadialGradient(-8 + i * 7, i === 1 ? -4 : 0, 0, -7 + i * 7, i === 1 ? -2 : 2, 5); g.addColorStop(0, '#FFE58A'); g.addColorStop(1, '#F0B52C'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-7 + i * 7, i === 1 ? -2 : 2, 4.2, 5, 0, 0, 7); ctx.fill(); } }
     else if (id === 'grillo') { ctx.fillStyle = '#7A5A35'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 4.5, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(9, -1, 3.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#5A3F22'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-2, 2); ctx.lineTo(-8, -7); ctx.lineTo(-13, 5); ctx.moveTo(11, -3); ctx.quadraticCurveTo(16, -10, 19, -8); ctx.stroke(); }
     else if (id === 'gamba') { ctx.strokeStyle = '#F28466'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 7, -2.6, 1.2); ctx.stroke(); ctx.strokeStyle = '#D9654A'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-14, -9); ctx.moveTo(-6, -3); ctx.lineTo(-13, -4); ctx.stroke(); ctx.fillStyle = '#F28466'; ctx.beginPath(); ctx.moveTo(3, 7); ctx.lineTo(9, 11); ctx.lineTo(9, 4); ctx.fill(); }
+    else if (id === 'mosca') { ctx.strokeStyle = '#8A8F96'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(3, 3, 5, .2, 2.6); ctx.stroke(); ctx.fillStyle = '#5A3E28'; ctx.beginPath(); ctx.ellipse(-2, -1, 6, 2.6, -.3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(230,236,240,.9)'; ctx.beginPath(); ctx.ellipse(-3, -5, 5, 2.2, -.9, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(1, -5.5, 4.5, 2, -.5, 0, 7); ctx.fill(); ctx.fillStyle = '#E8B84A'; ctx.fillRect(-8, -2, 2.5, 2.5); } // 9.0
     else if (id === 'cuchara') { const g = ctx.createLinearGradient(-8, -8, 8, 8); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.5, '#B9C3CC'); g.addColorStop(1, '#E8EDF1'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-2, 0, 9, 5.5, -.3, 0, 7); ctx.fill(); ctx.strokeStyle = '#8B97A2'; ctx.lineWidth = 1; ctx.stroke(); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(12, -6); ctx.stroke(); ctx.fillStyle = '#E8603C'; ctx.beginPath(); ctx.arc(-4, 1, 1.8, 0, 7); ctx.fill(); }
     ctx.restore();
   }
@@ -609,7 +642,7 @@
     // tierra lejana + reflejo
     land(ctx, s, C, v, false);
     // agua: degradado lejos → cerca
-    const WT = { tropical: ['#5FD6D0', '#138C9A', .55], helado: ['#B9CFE2', '#2E5070', .4], pantano: ['#6F8A5A', '#21361F', .6] }[s.place], wf = WT ? mixc(C.wf, shade(WT[0], C), WT[2]) : C.wf, wn = WT ? mixc(C.wn, shade(WT[1], C), WT[2]) : C.wn;
+    const WT = { tropical: ['#5FD6D0', '#138C9A', .55], helado: ['#B9CFE2', '#2E5070', .4], pantano: ['#6F8A5A', '#21361F', .6], cascada: ['#86CBD9', '#1F5E70', .5], fiordo: ['#4F7F9E', '#14324A', .55], arrecife: ['#58E6E2', '#0E8FA8', .65] }[s.place], wf = WT ? mixc(C.wf, shade(WT[0], C), WT[2]) : C.wf, wn = WT ? mixc(C.wn, shade(WT[1], C), WT[2]) : C.wn;
     ctx.fillStyle = vgrad(ctx, HY, v.y1 + 200, [[0, mixc(wf, C.hor, .35)], [.18, wf], [.6, mixc(wf, wn, .7)], [1, wn]]); ctx.fillRect(x0, HY, x1 - x0, v.y1 + 400 - HY);
     ctx.save(); ctx.beginPath(); ctx.rect(x0, HY, x1 - x0, 400); ctx.clip(); ctx.translate(0, 2 * HY); ctx.scale(1, -1); ctx.globalAlpha = .28; land(ctx, s, C, v, true); ctx.restore(); ctx.globalAlpha = 1;
     ctx.fillStyle = vgrad(ctx, HY - 6, HY + 14, [[0, rgba(C.haze, 0)], [.5, rgba(C.haze, .55)], [1, rgba(C.haze, 0)]]); ctx.fillRect(x0, HY - 6, x1 - x0, 20); // bruma en el horizonte
@@ -620,7 +653,7 @@
       const step = 260 / (1 + Z * .08) + 20, off = ((s.t * (s.place === 'rio' ? 1.6 : .35) * p.k) + i * 47) % step; ctx.beginPath(); for (let x = x0 - step + off; x < x1; x += step) { const L2 = Math.max(4, p.k * .5); ctx.moveTo(x, p.y); ctx.quadraticCurveTo(x + L2 / 2, p.y - p.k * .02, x + L2, p.y); } ctx.stroke(); }
     places(ctx, s, C, v);
     // sombras de peces bajo la superficie
-    for (const sp of s.spots) { const a = clamp(Math.min(sp.t / 3, (sp.life + 3 - sp.t) / 3), 0, 1); if (a <= 0) continue; ctx.globalAlpha = a; for (const m of sp.m) { const X = sp.X + m.dx + Math.sin(m.ph * .3) * .5, Z = sp.Z + m.dz + Math.cos(m.ph * .25) * .4, q = proj(X, -.25, Z); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, .3); drawFish(ctx, sp.f, 0, 0, Math.max(5, sp.len * q.k), Math.sin(m.ph * .3) > 0 ? 1 : -1, m.ph, 'shadow'); ctx.restore(); } ctx.globalAlpha = 1; }
+    for (const sp of s.spots) { const a = clamp(Math.min(sp.t / 3, (sp.life + 3 - sp.t) / 3), 0, 1); if (a <= 0) continue; ctx.globalAlpha = a; for (const m of sp.m) { const X = sp.X + m.dx + Math.sin(m.ph * .3) * .5, Z = sp.Z + m.dz + Math.cos(m.ph * .25) * .4, q = proj(X, -.25, Z); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, .3); drawFish(ctx, sp.f, 0, 0, Math.max(5, sp.len * q.k), Math.sin(m.ph * .3) > 0 ? 1 : -1, m.ph, s.place === 'arrecife' ? 'full' : 'shadow'); ctx.restore(); } ctx.globalAlpha = 1; }
     for (const j of s.jumpers) { if (j.t > .55) continue; const u = j.t / .55, p = proj(j.X, Math.sin(u * Math.PI) * .45, j.Z), L2 = .35 * p.k; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(lerp(-.9, .9, u)); drawFish(ctx, j.f, 0, 0, L2, 1, 0, 'full'); ctx.restore(); }
     // anillos
     for (const r of s.rings) { const p = proj(r.X, 0, r.Z); ctx.strokeStyle = `rgba(255,255,255,${r.a})`; ctx.lineWidth = Math.max(.7, p.k * .012); ctx.beginPath(); ctx.ellipse(p.x, p.y, r.r * p.k, r.r * p.k * EYE / r.Z * 1.0 + .5, 0, 0, 7); ctx.stroke(); }
@@ -723,6 +756,22 @@
       ctx.fillStyle = vgrad(ctx, HY - 50, HY, [[0, rgba(C.haze, 0)], [1, rgba(C.haze, .5)]]); ctx.fillRect(x0, HY - 50, x1 - x0, 50);
       for (let k = -2; k < 11; k++) { const x = k * 44 + n1(k * 2.2) * 16, h = 54 + n1(k * 1.7) * 34; willow(ctx, x, HY + 1, h, atm(k % 2 ? '#7E9A5E' : '#6E8C52', .25), atm('#2F4426', .25), s.t); }
       for (const [x, h] of [[70, 40], [250, 52]]) { ctx.strokeStyle = atm('#4A3E32', .3); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, HY + 1); ctx.lineTo(x + 2, HY - h); ctx.moveTo(x + 1, HY - h * .6); ctx.lineTo(x + 12, HY - h * .8); ctx.moveTo(x + 2, HY - h * .8); ctx.lineTo(x - 9, HY - h); ctx.stroke(); } // tocones secos
+    } else if (s.place === 'cascada') { // 9.0: valle de montaña con bosque de pinos y una cascada alta que cae al lago (espuma que se mueve)
+      ridge(ctx, x0, x1, HY - 10, [[30, 150, 120], [180, 120, 120], [320, 160, 130]], 16, atm('#8EA2C0', .3), atm('#ABBCD6', .45), .45, 21, C);
+      ridge(ctx, x0, x1, HY - 3, [[-30, 96, 110], [120, 118, 90], [260, 92, 110], [400, 104, 110]], 12, atm('#5E7E66', .18), atm('#6E8E72', .25), 0, 22, C);
+      const fx = 182, ft = HY - 112, fb = HY - 2; ctx.fillStyle = vgrad(ctx, ft, fb, [[0, atm('#E8F4FA', .1)], [1, atm('#CDE6F0', .12)]]); ctx.beginPath(); ctx.moveTo(fx - 6, ft); ctx.lineTo(fx + 6, ft); ctx.lineTo(fx + 11, fb); ctx.lineTo(fx - 11, fb); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2; for (let k = 0; k < 7; k++) { const xx = fx - 7 + k * 2.3, off = (s.t * 60 + k * 37) % 40; ctx.beginPath(); ctx.moveTo(xx, ft + off); ctx.lineTo(xx + (k - 3) * .6, Math.min(fb, ft + off + 22)); ctx.stroke(); }
+      if (!refl) { ctx.fillStyle = 'rgba(255,255,255,.55)'; for (let k = 0; k < 9; k++) { const a = s.t * 2 + k; ctx.beginPath(); ctx.ellipse(fx + Math.sin(a) * 14, fb - 2 - Math.abs(Math.sin(a * 1.3)) * 4, 6 + (k % 3) * 2, 3, 0, 0, 7); ctx.fill(); } } // espuma
+      for (let k = -8; k < 52; k++) { const x = k * 8 + n1(k * 1.3) * 5, h = 13 + n1(k * 2.9) * 12; if (Math.abs(x - fx) < 16) continue; pineT(ctx, x, HY + 1, h, atm(k % 3 ? '#3F7458' : '#4A805E', .12), atm('#24493A', .12), 0); }
+    } else if (s.place === 'fiordo') { // 9.0: paredes de roca enormes a los dos lados que caen al agua, nieve arriba y casitas rojas en la orilla
+      ridge(ctx, x0, x1, HY - 4, [[-60, 230, 90], [70, 120, 60], [290, 120, 60], [420, 240, 90]], 18, atm('#6E7A86', .2), atm('#8A96A2', .3), .55, 31, C);
+      ridge(ctx, x0, x1, HY - 2, [[180, 70, 120]], 10, atm('#8FA0B4', .45), atm('#A9B8CA', .55), .3, 32, C);
+      for (const [hx, hw] of [[62, 9], [76, 7], [300, 8], [312, 10]]) { ctx.fillStyle = atm('#B8402E', .2); ctx.fillRect(hx, HY - 7, hw, 6); ctx.fillStyle = atm('#3E3A3A', .2); ctx.beginPath(); ctx.moveTo(hx - 1, HY - 7); ctx.lineTo(hx + hw / 2, HY - 11); ctx.lineTo(hx + hw + 1, HY - 7); ctx.fill(); }
+      if (!refl) { const bx = ((s.t * 2) % 520) - 80; ctx.fillStyle = atm('#E8EEF2', .1); ctx.fillRect(bx, HY - 6, 26, 4); ctx.fillStyle = atm('#B8402E', .15); ctx.fillRect(bx + 8, HY - 10, 9, 4); } // barco
+    } else if (s.place === 'arrecife') { // 9.0: mar abierto turquesa, una isla de arena con palmeras y la barrera de coral rompiendo olas a lo lejos
+      ctx.fillStyle = vgrad(ctx, HY - 4, HY + 1, [[0, atm('#FFF2CF', .1)], [1, atm('#F0DBA8', .15)]]); ctx.beginPath(); ctx.moveTo(220, HY + 1); ctx.quadraticCurveTo(280, HY - 6, 350, HY + 1); ctx.fill();
+      for (const [px, h, d] of [[262, 26, 1], [284, 34, -1], [306, 28, 1]]) palmT(ctx, px, HY - 2, h, d, atm('#58B060', .15), atm('#2F7A44', .18), atm('#9C7A50', .2));
+      if (!refl) { ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let k = 0; k < 14; k++) { const xx = -20 + k * 32 + Math.sin(s.t * .8 + k) * 6; ctx.fillRect(xx, HY + 3, 14 + (k % 3) * 5, 1.6); } } // olas en la barrera
     }
     else {
       ctx.fillStyle = vgrad(ctx, HY - 60, HY, [[0, atm('#B9A985', .3)], [1, atm('#8F9C80', .45)]]); ctx.beginPath(); ctx.moveTo(x0, HY + 1); ctx.lineTo(x0, HY - 40); ctx.quadraticCurveTo(40, HY - 64, 110, HY - 30); ctx.quadraticCurveTo(130, HY - 8, 160, HY + 1); ctx.fill();
@@ -828,13 +877,13 @@
       ctx.strokeStyle = '#E3A21A'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 8, y0 + hh * (1 - CH.P1), 16, hh * (CH.P1 - CH.P0)); txt(ctx, Math.round((5 + pw * 43) * ROD(s).dist) + ' m', x, y0 - 16, 12.5, '#fff', 700); }
     if (s.bob && (s.phase === 'wait' || s.phase === 'bite') && (s.idleT < 2.2 || s.holding) && s.bobP) { const p = s.zw(s.bobP); ctx.globalAlpha = s.holding ? 1 : clamp(2.2 - s.idleT, 0, 1); ctx.font = `700 14px ${FD}`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(34,50,79,.7)'; ctx.textAlign = 'center'; ctx.strokeText(Math.round(s.bob.Z) + ' m', p.x, p.y - 22); txt(ctx, Math.round(s.bob.Z) + ' m', p.x, p.y - 22, 14, '#FFFFFF', 700); ctx.globalAlpha = 1; }
     // abajo: caña + cebos, todos del mismo tamaño
-    const by = Math.min(v.y1, 700) - 74, bw = 50, gap = 5; let bx = 16; UI.baits = [];
+    const by = Math.min(v.y1, 700) - 74, gap = 5, bw = Math.min(50, Math.floor((338 - 77 - gap * (BAITS.length - 1)) / BAITS.length)); let bx = 16; UI.baits = []; // 9.0: el ancho se reparte entre todos los cebos (con la mosca ya no cabían)
     rr(ctx, 10, by - 5, 340, 60, 22); ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fill();
     const rod = ROD(s); UI.rodB = { x: bx, y: by, w: 54, h: 50 }; rr(ctx, bx, by, 54, 50, 16); ctx.fillStyle = vgrad(ctx, by, by + 50, [[0, '#FFF6E4'], [1, '#FCE6C0']]); ctx.fill(); rodIcon(ctx, rod, bx + 27, by + 18, false); txt(ctx, TQT(rod.name), bx + 27, by + 40, 10, INK, 700); bx += 54 + gap + 2;
     ctx.fillStyle = 'rgba(34,50,79,.12)'; ctx.fillRect(bx - 4, by + 8, 1.5, 34);
     BAITS.forEach((b) => { const open = baitOpen(s, b), on = b.id === s.bait, r = { x: bx, y: by, w: bw, h: 50, b }; UI.baits.push(r);
       if (on) { rr(ctx, r.x, r.y, r.w, r.h, 16); ctx.fillStyle = vgrad(ctx, r.y, r.y + r.h, [[0, '#E6F8F2'], [1, '#C9EFE2']]); ctx.fill(); }
-      baitIcon(ctx, b.id, r.x + bw / 2, r.y + 18, 1, !open); txt(ctx, open ? TQT(b.name) : `${s.n[b.need[0]] || 0}/${b.need[1]}`, r.x + bw / 2, r.y + 40, open ? 10 : 10.5, open ? INK : MUTED, on ? 700 : 600); bx += bw + gap; });
+      baitIcon(ctx, b.id, r.x + bw / 2, r.y + 18, 1, !open); fitTxt(ctx, open ? TQT(b.name) : `${s.n[b.need[0]] || 0}/${b.need[1]}`, r.x + bw / 2, r.y + 40, open ? 10 : 10.5, bw - 2, open ? INK : MUTED, on ? 700 : 600); bx += bw + gap; });
     if (s.flash > 0) { ctx.fillStyle = `rgba(255,230,150,${s.flash * .35})`; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); }
     for (const q of s.pops) { const u = q.t / 1.6, a = Math.min(1, q.t * 6, (1.6 - q.t) * 2), sc = 1 + Math.max(0, .3 - q.t) * 2; ctx.save(); ctx.globalAlpha = a; ctx.translate(q.x, q.y - u * 50); ctx.scale(sc, sc); ctx.font = `700 22px ${FD}`; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(34,50,79,.6)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(q.text, 0, 0); ctx.fillStyle = q.col; ctx.fillText(q.text, 0, 0); ctx.restore(); }
     s.toasts.forEach((t, i) => { const a = Math.min(1, t.t * 4, (2.8 - t.t) * 2), y = v.y0 + 150 + i * 44; ctx.globalAlpha = a; ctx.font = `700 15px ${FD}`; const w = ctx.measureText(t.text).width + 40; fillRR(ctx, 180 - w / 2, y, w, 36, 18, t.col); txt(ctx, t.text, 180, y + 18.5, 15, '#fff', 700); ctx.globalAlpha = 1; });
@@ -880,14 +929,15 @@
     txt(ctx, TQT('Libro de peces'), 180, top + 26, 21, INK, 700); txt(ctx, tf('{a} especies', `${species(s)}/${FISH.length}`), 180, top + 48, 12.5, MUTED, 600);
     bk.close = { x: 304, y: top + 9, w: 36, h: 36 }; fillRR(ctx, 304, top + 9, 36, 36, 18, '#F0E6D4'); txt(ctx, '✕', 322, top + 28, 17, INK, 700);
     bk.tabs = []; [{ id: 'equipo', name: 'Equipo' }].concat(PLACES).forEach((p, i) => { const on = bk.place === p.id, w = 75, tx = 21 + (i % 4) * (w + 4), ty = top + 60 + Math.floor(i / 4) * 32; bk.tabs.push({ x: tx, y: ty, w, h: 28, p }); rr(ctx, tx, ty, w, 28, 14); ctx.fillStyle = on ? vgrad(ctx, ty, ty + 28, [[0, '#4FD1C1'], [1, '#17A89A']]) : '#F0E6D4'; ctx.fill(); ctx.font = `700 12px ${FD}`; const nm = TQT(p.name); const nm2 = ctx.measureText(nm).width > w - 10 ? nm.replace(/^(El|La) /, '') : nm; const lk = p.need && !placeOpen(s, p); if (lk) padlock(ctx, tx + 12, ty + 14, .72, on ? '#fff' : MUTED); fitTxt(ctx, nm2.charAt(0).toUpperCase() + nm2.slice(1), tx + w / 2 + (lk ? 7 : 0), ty + 14.5, 12, w - (lk ? 26 : 10), on ? '#fff' : lk ? MUTED : INK, 700); });
-    if (bk.place === 'equipo') { bk.cells = []; let y = top + 134; txt(ctx, TQT('Cañas'), 30, y, 14, INK, 700, 'left'); y += 14;
-      RODS.forEach((r) => { const open = rodOpen(s, r); rr(ctx, 22, y, 316, 50, 14); ctx.fillStyle = '#FFFFFF'; ctx.fill(); rodIcon(ctx, r, 48, y + 25, !open); txt(ctx, TQT(r.name), 76, y + 17, 14, open ? INK : MUTED, 700, 'left'); fitTxt(ctx, open ? `${TQT('Hasta')} ${Math.round(48 * r.dist)} m · ${TQT('aguanta')} ${r.kg} kg` : rodNeed(r), 76, y + 35, 11.5, open ? 250 : 222, open ? '#17A89A' : '#E8833A', open ? 600 : 700, 'left'); if (!open) padlock(ctx, 316, y + 25, 1, MUTED); y += 56; });
+    const TR = Math.max(0, Math.ceil((PLACES.length + 1) / 4) - 2) * 32; // 9.0: con más lugares, las pestañas ocupan 3 filas
+    if (bk.place === 'equipo') { bk.cells = []; let y = top + 134 + TR; txt(ctx, TQT('Cañas'), 30, y, 14, INK, 700, 'left'); y += 14;
+      RODS.forEach((r) => { const open = rodOpen(s, r); rr(ctx, 22, y, 316, 46, 14); ctx.fillStyle = '#FFFFFF'; ctx.fill(); rodIcon(ctx, r, 48, y + 23, !open); txt(ctx, TQT(r.name), 76, y + 16, 14, open ? INK : MUTED, 700, 'left'); fitTxt(ctx, open ? `${TQT('Hasta')} ${Math.round(48 * r.dist)} m · ${TQT('aguanta')} ${r.kg} kg` : rodNeed(r), 76, y + 33, 11.5, open ? 250 : 222, open ? '#17A89A' : '#E8833A', open ? 600 : 700, 'left'); if (!open) padlock(ctx, 316, y + 23, 1, MUTED); y += 52; });
       y += 8; txt(ctx, TQT('Cebos'), 30, y, 14, INK, 700, 'left'); y += 14;
-      const BD = { lombriz: 'Gusta a casi todos los peces de agua dulce.', maiz: 'Dulce y vistoso: carpas, bogas y koi.', grillo: 'Salta en la superficie: percas y black bass.', gamba: 'El cebo del mar y de los peces grandes.', cuchara: 'Brilla al recogerla: para los cazadores.' };
-      BAITS.forEach((b) => { const open = baitOpen(s, b); rr(ctx, 22, y, 316, 44, 14); ctx.fillStyle = '#FFFFFF'; ctx.fill(); baitIcon(ctx, b.id, 48, y + 22, 1, !open); txt(ctx, TQT(b.name), 76, y + 15, 13.5, open ? INK : MUTED, 700, 'left'); fitTxt(ctx, open ? TQT(BD[b.id]) : baitNeed(s, b), 76, y + 31, 11, open ? 252 : 222, open ? '#4A5068' : '#E8833A', open ? 500 : 700, 'left'); if (!open) padlock(ctx, 316, y + 22, 1, MUTED); y += 48; });
+      const BD = { lombriz: 'Gusta a casi todos los peces de agua dulce.', maiz: 'Dulce y vistoso: carpas, bogas y koi.', grillo: 'Salta en la superficie: percas y black bass.', gamba: 'El cebo del mar y de los peces grandes.', cuchara: 'Brilla al recogerla: para los cazadores.', mosca: 'Se pesca recogiendo: truchas y salmones de río.' };
+      BAITS.forEach((b) => { const open = baitOpen(s, b); rr(ctx, 22, y, 316, 38, 14); ctx.fillStyle = '#FFFFFF'; ctx.fill(); baitIcon(ctx, b.id, 48, y + 19, 1, !open); txt(ctx, TQT(b.name), 76, y + 14, 13.5, open ? INK : MUTED, 700, 'left'); fitTxt(ctx, open ? TQT(BD[b.id]) : baitNeed(s, b), 76, y + 29, 11, open ? 252 : 222, open ? '#4A5068' : '#E8833A', open ? 500 : 700, 'left'); if (!open) padlock(ctx, 316, y + 19, 1, MUTED); y += 42; });
       ctx.restore(); ctx.globalAlpha = 1; return; }
     const list = FISH.filter((f) => f.p === bk.place), ch = chances(s, bk.place); bk.cells = [];
-    const cw = 101, chh = 80, gx = 23, gy = top + 130;
+    const cw = 101, chh = 80, gx = 23, gy = top + 130 + TR;
     list.forEach((f, i) => { const x = gx + (i % 3) * (cw + 6), y = gy + Math.floor(i / 3) * (chh + 5), got = s.n[f.id] > 0, sel = bk.sel === f.id, an = bk.anim && bk.anim.id === f.id ? clamp((bk.t - .5) / .9, 0, 1) : 1; bk.cells.push({ x, y, w: cw, h: chh, f });
       rr(ctx, x, y, cw, chh, 15); ctx.fillStyle = sel ? '#DDF3EC' : '#FFFFFF'; ctx.fill(); if (got) fillRR(ctx, x + 8, y + 8, 8, 8, 4, RAR[f.r].col);
       ctx.save(); rr(ctx, x + 2, y + 2, cw - 4, 50, 13); ctx.clip(); const L = fitLen(f, cw - 22, 40);
@@ -919,7 +969,7 @@
     ctx.restore(); ctx.globalAlpha = 1;
   }
   function pickerDraw(ctx, s, v) { // elegir lugar
-    ctx.fillStyle = 'rgba(12,22,42,.5)'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); const y0 = 120; rr(ctx, 20, y0, 320, 330, 26); ctx.fillStyle = vgrad(ctx, y0, y0 + 330, [[0, '#FFFFFF'], [1, '#FFF4E4']]); ctx.fill();
+    ctx.fillStyle = 'rgba(12,22,42,.5)'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); const rowsP = Math.ceil(PLACES.length / 2), hP = 70 + rowsP * 86, y0 = Math.max(16, Math.round((640 - hP) / 2)); rr(ctx, 20, y0, 320, hP, 26); ctx.fillStyle = vgrad(ctx, y0, y0 + hP, [[0, '#FFFFFF'], [1, '#FFF4E4']]); ctx.fill();
     txt(ctx, TQT('¿Dónde pescamos?'), 180, y0 + 30, 19, INK, 700); s.pickHits = [];
     PLACES.forEach((p, i) => { const x = 34 + (i % 2) * 150, y = y0 + 56 + Math.floor(i / 2) * 86, open = placeOpen(s, p), on = p.id === s.place, b = { x, y, w: 142, h: 78, p }; s.pickHits.push(b);
       rr(ctx, x, y, 142, 78, 18); ctx.fillStyle = on ? vgrad(ctx, y, y + 78, [[0, '#4FD1C1'], [1, '#17A89A']]) : open ? '#FFFFFF' : '#F1ECE3'; ctx.fill();
@@ -928,7 +978,7 @@
   }
   function placeThumb(ctx, id, x, y, w, h, night) {
     ctx.save(); rr(ctx, x, y, w, h, 16); ctx.clip(); const hy = y + h * .55, g = (y0, y1, st) => vgrad(ctx, y0, y1, st);
-    const pal = { lago: ['#6FB6EE', '#E8F6FF', '#4FA7C7', '#1E5A7E'], rio: ['#7DB7E8', '#E6F4FF', '#5FA9C4', '#2A6A6E'], mar: ['#4E78B0', '#FFB98A', '#5C8CB8', '#1E3A5E'], tropical: ['#58B4F0', '#E2F6FF', '#5FD6D0', '#138C9A'], helado: ['#8FB8E6', '#F2F8FF', '#B9CFE2', '#3E6080'], pantano: ['#9DB6A0', '#F3E2C2', '#6F8A5A', '#2C4426'] }[id] || ['#6FB6EE', '#E8F6FF', '#4FA7C7', '#1E5A7E'];
+    const pal = { lago: ['#6FB6EE', '#E8F6FF', '#4FA7C7', '#1E5A7E'], rio: ['#7DB7E8', '#E6F4FF', '#5FA9C4', '#2A6A6E'], mar: ['#4E78B0', '#FFB98A', '#5C8CB8', '#1E3A5E'], tropical: ['#58B4F0', '#E2F6FF', '#5FD6D0', '#138C9A'], helado: ['#8FB8E6', '#F2F8FF', '#B9CFE2', '#3E6080'], pantano: ['#9DB6A0', '#F3E2C2', '#6F8A5A', '#2C4426'], cascada: ['#7FB8E8', '#EAF6FF', '#86CBD9', '#1F5E70'], fiordo: ['#7F9CC0', '#E4EEF8', '#4F7F9E', '#14324A'], arrecife: ['#4FB8F2', '#E2F8FF', '#58E6E2', '#0E8FA8'] }[id] || ['#6FB6EE', '#E8F6FF', '#4FA7C7', '#1E5A7E'];
     ctx.fillStyle = g(y, hy, [[0, pal[0]], [1, pal[1]]]); ctx.fillRect(x, y, w, h); ctx.fillStyle = g(hy, y + h, [[0, pal[2]], [1, pal[3]]]); ctx.fillRect(x, hy, w, h);
     const mt = (cx, mh, mw, c, snow) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx - mw, hy); ctx.lineTo(cx, hy - mh); ctx.lineTo(cx + mw, hy); ctx.fill(); if (snow) { ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(cx - mw * .28, hy - mh * .72); ctx.lineTo(cx, hy - mh); ctx.lineTo(cx + mw * .28, hy - mh * .72); ctx.lineTo(cx + mw * .1, hy - mh * .78); ctx.lineTo(cx - mw * .1, hy - mh * .74); ctx.fill(); } };
     if (id === 'lago' || id === 'helado') { mt(x + w * .3, h * .38, w * .3, id === 'helado' ? '#9FB4D2' : '#8EA2C8', true); mt(x + w * .7, h * .3, w * .28, id === 'helado' ? '#B4C6DE' : '#9AAED0', true); for (let k = 0; k < 14; k++) { const tx = x + k * w / 13, th = 6 + (k % 3) * 2; ctx.fillStyle = id === 'helado' ? '#3E5E5E' : '#3F6E55'; ctx.beginPath(); ctx.moveTo(tx, hy - th); ctx.lineTo(tx + 3, hy); ctx.lineTo(tx - 3, hy); ctx.fill(); if (id === 'helado') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(tx, hy - th); ctx.lineTo(tx + 1.4, hy - th * .55); ctx.lineTo(tx - 1.4, hy - th * .55); ctx.fill(); } } }
@@ -936,6 +986,9 @@
     else if (id === 'mar') { ctx.fillStyle = '#C8B48C'; ctx.beginPath(); ctx.moveTo(x, hy); ctx.quadraticCurveTo(x + w * .2, hy - h * .2, x + w * .45, hy); ctx.fill(); ctx.fillStyle = '#F4F1E8'; ctx.fillRect(x + w * .18, hy - h * .4, 6, h * .22); ctx.fillStyle = '#E2574C'; ctx.fillRect(x + w * .18, hy - h * .33, 6, 4); ell(ctx, x + w * .75, hy - h * .3, 9, 9, '#FFC27A'); }
     else if (id === 'tropical') { ctx.fillStyle = '#7BBF8A'; ctx.beginPath(); ctx.moveTo(x + w * .3, hy); ctx.quadraticCurveTo(x + w * .65, hy - h * .25, x + w, hy - h * .05); ctx.lineTo(x + w, hy); ctx.fill(); for (const tx of [.5, .62, .78]) { ctx.strokeStyle = '#8A6A44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + w * tx, hy); ctx.quadraticCurveTo(x + w * tx + 3, hy - 14, x + w * tx + 2, hy - 22); ctx.stroke(); ctx.fillStyle = '#3F8A52'; for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * .65; ctx.beginPath(); ctx.moveTo(x + w * tx + 2, hy - 22); ctx.lineTo(x + w * tx + 2 + Math.cos(a) * 11, hy - 22 + Math.sin(a) * 11 + 6); ctx.lineTo(x + w * tx + 2, hy - 20); ctx.fill(); } } }
     else if (id === 'pantano') { for (let k = 0; k < 5; k++) { const tx = x + 10 + k * w / 4.5; ctx.fillStyle = '#3F5A3A'; ctx.fillRect(tx - 1.5, hy - 14, 3, 14); ell(ctx, tx, hy - 20, 13, 8, k % 2 ? '#6E8C52' : '#7E9A5E'); ctx.strokeStyle = 'rgba(110,140,80,.8)'; ctx.lineWidth = 1; for (let q = -3; q <= 3; q++) { ctx.beginPath(); ctx.moveTo(tx + q * 3, hy - 16); ctx.lineTo(tx + q * 3.4, hy - 4); ctx.stroke(); } } }
+    else if (id === 'cascada') { mt(x + w * .25, h * .42, w * .28, '#7F95B4', true); mt(x + w * .75, h * .38, w * .3, '#8EA2C0', true); ctx.fillStyle = '#EAF6FC'; ctx.fillRect(x + w * .48, hy - h * .36, w * .06, h * .36); for (let k = 0; k < 10; k++) { const tx = x + k * w / 9; if (Math.abs(tx - (x + w * .51)) < 10) continue; ctx.fillStyle = '#3F7458'; ctx.beginPath(); ctx.moveTo(tx - 4, hy); ctx.lineTo(tx, hy - 12); ctx.lineTo(tx + 4, hy); ctx.fill(); } }
+    else if (id === 'fiordo') { ctx.fillStyle = '#6E7A86'; ctx.beginPath(); ctx.moveTo(x, hy); ctx.lineTo(x, y + h * .1); ctx.lineTo(x + w * .3, hy); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + w, hy); ctx.lineTo(x + w, y + h * .12); ctx.lineTo(x + w * .7, hy); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(x, y + h * .1); ctx.lineTo(x + w * .08, y + h * .22); ctx.lineTo(x, y + h * .24); ctx.fill(); ctx.fillStyle = '#B8402E'; ctx.fillRect(x + w * .3, hy - 6, 7, 5); }
+    else if (id === 'arrecife') { ctx.fillStyle = '#F0DBA8'; ctx.beginPath(); ctx.moveTo(x + w * .55, hy); ctx.quadraticCurveTo(x + w * .72, hy - 8, x + w * .9, hy); ctx.fill(); ctx.strokeStyle = '#9C7A50'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + w * .7, hy - 3); ctx.lineTo(x + w * .72, hy - 18); ctx.stroke(); ell(ctx, x + w * .72, hy - 19, 9, 3, '#58B060'); for (const [fx, fy, c] of [[.25, .75, '#F2D24A'], [.4, .85, '#E8823A'], [.6, .8, '#2F6FB0']]) ell(ctx, x + w * fx, y + h * fy, 5, 2.5, c); }
     if (night) { ctx.fillStyle = 'rgba(10,22,58,.45)'; ctx.fillRect(x, y, w, h); }
     ctx.restore();
   }

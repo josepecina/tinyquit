@@ -2,14 +2,21 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
-@font-face{font-family:'Fredoka';src:url('../fonts/Fredoka.ttf') format('truetype');font-weight:300 700}
-@font-face{font-family:'Nunito';src:url('../fonts/Nunito.ttf') format('truetype');font-weight:200 1000}
 html,body{margin:0;height:100%;overflow:hidden;background:#BEE9FF;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 #g{position:fixed;inset:0}
 #g canvas{display:block;width:100%;height:100%}
 </style></head>
 <body><div id="g"></div>
 <script>
+// 9.0 (Jose 30 nov: los juegos tienen que abrir al instante): en la web app, la app ya tiene en MEMORIA el código de todos
+// los juegos y las fuentes (window.parent.__tqCode / __tqFont): se montan desde ahí, sin pedir nada a internet.
+// En el móvil (o si la memoria aún no está) se cargan como siempre, de archivo.
+var __P=null; try{ if(window.parent!==window && window.parent.__tqCode) __P=window.parent; }catch(e){}
+(function(){
+  var done=false;
+  try{ if(__P && __P.__tqFont && window.FontFace){ [['Fredoka',__P.__tqFont.f,'300 700'],['Nunito',__P.__tqFont.n,'200 1000']].forEach(function(x){ if(x[1]){ var ff=new FontFace(x[0],x[1],{weight:x[2]}); document.fonts.add(ff); ff.load(); } }); done=true; } }catch(e){}
+  if(!done){ var st=document.createElement('style'); st.textContent="@font-face{font-family:'Fredoka';src:url('../fonts/Fredoka.ttf') format('truetype');font-weight:300 700}@font-face{font-family:'Nunito';src:url('../fonts/Nunito.ttf') format('truetype');font-weight:200 1000}"; document.head.appendChild(st); }
+})();
 (function(){
   var started=false;
   // 7.3: en la web app el juego va dentro de la app (iframe): el puente con la app es la página de arriba
@@ -17,13 +24,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BEE9FF;-webkit-user-s
   function tell(ev){ try{ if(window.TQBridge&&window.TQBridge.postMessage) window.TQBridge.postMessage(JSON.stringify({ev:ev})); }catch(e){} }
   // La app llama a TQ_START('arco'|'torre'|'rayos') cuando ha puesto los textos (TQ_TR) y el récord (TQ_BEST).
   // 9.0: cada archivo se carga UNA vez (la precarga y el arranque comparten la misma promesa)
-  var __ld={}; var load=function(src){ if(__ld[src]) return __ld[src]; return __ld[src]=new Promise(function(r){var s=document.createElement('script');s.src=src;s.onload=r;s.onerror=r;document.body.appendChild(s);});};
+  var __ld={}; var load=function(src){ if(__ld[src]) return __ld[src]; return __ld[src]=new Promise(function(r){
+    var c=null; try{ c=__P&&__P.__tqCode[src]; }catch(e){}
+    if(c){ var t=document.createElement(/\.css$/.test(src)?'style':'script'); t.textContent=c; (/\.css$/.test(src)?document.head:document.body).appendChild(t); r(); return; } // desde la memoria de la app: al instante
+    if(/\.css$/.test(src)){ var ln=document.createElement('link'); ln.rel='stylesheet'; ln.href=src; ln.onload=r; ln.onerror=r; document.head.appendChild(ln); return; }
+    var s=document.createElement('script');s.src=src;s.onload=r;s.onerror=r;document.body.appendChild(s);});};
   var FILES={torre:['torre.js'],rayos:['rayos.js'],verdad:['verdad.js'],reloj:['reloj.js'],pesca:['pesca.js'],encuentra:['encuentra.js'],golf:['bolas.js','golf_fisica.js','golf_hoyos.js','golf.js'],arco:['arco.js']};
   // v8: precarga del golf 3D (la app la pide al abrir la lista de juegos): se leen three.js y el juego sin montarlo
-  var g3files=function(){ if(window.__g3load) return window.__g3load; var ln=document.createElement('link'); ln.rel='stylesheet'; ln.href='golf3d.css'; document.head.appendChild(ln);
-    window.__g3load=load('three.min.js').then(function(){return load('golf3d_tr.js');}).then(function(){return load('bolas.js');}).then(function(){return load('golf3d.js');}); return window.__g3load; };
+  var g3files=function(){ if(window.__g3load) return window.__g3load; window.__g3load=load('golf3d.css').then(function(){return load('three.min.js');}).then(function(){return load('golf3d_tr.js');}).then(function(){return load('bolas.js');}).then(function(){return load('golf3d.js');}); return window.__g3load; };
   // 9.0: precarga inteligente de CUALQUIER juego (el último jugado): se leen sus archivos sin montarlo
-  window.TQ_PRELOAD=function(game){ if(started) return; if(game==='golf3d'){ g3files(); return; } var c=Promise.resolve(); (FILES[game]||[]).forEach(function(f){ c=c.then(function(){return load(f);}); }); };
+  // 9.0: «all» = TODOS los juegos leídos por detrás desde que se abre la app (Jose 30 nov: tienen que abrir al instante)
+  window.TQ_PRELOAD=function(game){ if(started) return; if(game==='golf3d'){ g3files(); return; } var c=Promise.resolve(); var L=game==='all'?['encuentra','pesca','golf','torre','arco','rayos','verdad','reloj']:[game]; L.forEach(function(g){ (FILES[g]||[]).forEach(function(f){ c=c.then(function(){return load(f);}); }); }); if(game==='all') c.then(function(){ return g3files(); }); };
   window.TQ_START=function(game){
     if(started) return; started=true;
     if(game==='golf3d'){
