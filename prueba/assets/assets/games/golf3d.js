@@ -444,7 +444,11 @@
   const puttDec = () => Math.max(0.3, SURF.green.f * WEATHERS[W.kind].fric);
   // 7.3 v3 (Jose 9 nov): el putt se simula UNA vez con las caídas y baches del green; la línea que ves es ese camino
   // y la bola lo sigue exactamente. Si el gesto no es perfecto, se simula otra vez con el error (más largo/corto, más a un lado).
-  const puttV0 = (charge) => Math.sqrt(2 * puttDec() * puttMax() * Math.max(0, charge));
+  /* 9.0 (F3, Jose «el putt, más sensible y realista»): como un putt de verdad, la distancia crece con el CUADRADO de lo que
+     cargas (v0 ∝ largo del gesto); así los putts cortos tienen mucho más recorrido de dedo y se afinan mejor, y el hoyo
+     queda hacia el 75 % de la carga (antes al 62 %). */
+  const puttD = (charge) => puttMax() * Math.pow(Math.max(0, charge), 2);
+  const puttV0 = (charge) => Math.sqrt(2 * puttDec() * puttD(charge));
   function puttSim(v0, yaw, noCup) { // noCup: la línea de apuntar no «ve» el hoyo (como en la 7.2): apuntas igual hacia cualquier lado; el golpe real sí cae
     st.pinHit = false; st.lipSim = false; let ov = false, zc = 0, vzc = 0, pin = false; const Wk = WEATHERS[W.kind], dt = 1 / 120, c = HOLE.cup; let x = st.b.x, z = st.b.z, vx = -Math.sin(yaw) * v0, vz = -Math.cos(yaw) * v0, end = 'rest'; const pts = [{ x, z }];
     for (let i = 0; i < 2400; i++) {
@@ -466,7 +470,7 @@
     if (end === 'rest' && !noCup) { const L = pts[pts.length - 1], dl = Math.hypot(L.x - c.x, L.z - c.z); if (dl < CUP_R + 0.006) end = 'cup'; else if (dl < CUP_R + BALL_R * 0.6) { const wTo = ((c.x - L.x) * (W.x || 0) + (c.z - L.z) * (W.z || 0)) / dl; if (wTo > 6) end = 'cup'; } } // colgando del borde: el viento fuerte la mete
     return { pts, end, lip: st.lipSim };
   }
-  const puttMax = () => Math.max(3, Math.min(40, cupD() * 1.6 + 1));
+  const puttMax = () => Math.max(3, Math.min(40, cupD() * 1.8 + 1));
   function shotVel(power, acc, yawExtra) {
     const c = CLUBS[st.club], s = lie();
     if (c.id === 'putt') { const P = st.puttShot || { v0: puttV0(power), yaw: st.yaw }; return { vx: -Math.sin(P.yaw) * P.v0, vz: -Math.cos(P.yaw) * P.v0, vy: 0 }; } // 7.3: putt por la línea marcada, distancia exacta
@@ -595,7 +599,7 @@
   const fmtM = (d) => (d < 10 ? d.toFixed(1).replace('.', window.TQ_DEC || ',') : Math.round(d)) + ' m';
   function predict(p, ex) {
     const c = CLUBS[st.club], b0 = st.b, pts = [];
-    if (c.id === 'putt') { const d = puttMax() * p; for (let k = 0; k <= 30; k++) { const t = k / 30, x = b0.x - Math.sin(st.yaw) * d * t, z = b0.z - Math.cos(st.yaw) * d * t; pts.push({ x, y: h(x, z) + 0.01, z }); } return pts; }
+    if (c.id === 'putt') { const d = puttD(p); for (let k = 0; k <= 30; k++) { const t = k / 30, x = b0.x - Math.sin(st.yaw) * d * t, z = b0.z - Math.cos(st.yaw) * d * t; pts.push({ x, y: h(x, z) + 0.01, z }); } return pts; }
     const v = shotVel(p, 0), b = { x: b0.x, y: b0.y + 0.01, z: b0.z, vx: v.vx, vy: v.vy, vz: v.vz, spin: c.spin, noWind: true, side: ex ? sideOf(ex) : 0 }; // la previsión no cuenta el viento: eso lo lees tú
     for (let i = 0; i < 2400; i++) { airStep(b, 1 / 120); if (i % 4 === 0) pts.push({ x: b.x, y: b.y, z: b.z }); if (b.y < h(b.x, b.z) && i > 5) break; }
     pts.push({ x: b.x, y: h(b.x, b.z), z: b.z }); return pts;
@@ -1541,7 +1545,7 @@
       st.mmZ = st.mmZ ? st.mmZ + (zt - st.mmZ) * 0.25 : zt; zoom = st.mmZ; mc = [(bq[0] + cq[0]) / 2, (bq[1] + cq[1]) / 2 - 14 / zoom]; /* 9.0: sitio para la bandera arriba (no se corta con el borde) */
     }
     const cx = mc[0], cz = mc[1];
-    g.clearRect(0, 0, w, hh); g.save(); rrect(g, 0, 0, w, hh, big ? 34 : 16); g.clip(); g.fillStyle = '#5CCB6A'; g.fillRect(0, 0, w, hh);
+    /* 9.0 (Jose 7 dic): el radio dibujado = el border-radius de CSS pasado a píxeles del lienzo; si no, el borde blanco se corta en las esquinas */ const RR = (() => { try { const bb = c.getBoundingClientRect(), k = Math.min(bb.width / w, bb.height / hh), cr = parseFloat(getComputedStyle(c).borderTopLeftRadius) || (big ? 18 : 14); return k > 0 ? cr / k : (big ? 34 : 30); } catch (e) { return big ? 34 : 30; } })(); g.clearRect(0, 0, w, hh); g.save(); rrect(g, 0, 0, w, hh, RR); g.clip(); g.fillStyle = '#5CCB6A'; g.fillRect(0, 0, w, hh);
     g.translate(w / 2, hh / 2); g.scale(zoom, zoom); g.translate(-cx, -cz); g.drawImage(M.c, 0, 0, w, hh);
     if (zoom > 1.6 && st.gTile) { const T2 = st.gTile, a = P(T2.x0, T2.za), b2 = P(T2.x1, T2.zb); g.save(); g.imageSmoothingEnabled = true; g.drawImage(T2.c, Math.min(a[0], b2[0]), Math.min(a[1], b2[1]), Math.abs(b2[0] - a[0]), Math.abs(b2[1] - a[1])); g.restore(); }
     const u = (big ? 2.4 : 1) / zoom;
@@ -1568,7 +1572,7 @@
       let tw = 24; for (const [, t] of items) tw += 30 + g.measureText(t).width + 16; g.fillStyle = 'rgba(255,255,255,.94)'; rrect(g, w / 2 - tw / 2, hh - 146, tw, 50, 25); g.fill();
       let xx = w / 2 - tw / 2 + 18; for (const [c2, t] of items) { g.fillStyle = c2; g.beginPath(); g.arc(xx + 11, hh - 121, 11, 0, 7); g.fill(); g.fillStyle = '#22324F'; g.fillText(t, xx + 28, hh - 120); xx += 30 + g.measureText(t).width + 16; } }
     if (big) { const t = TF('A {d} del hoyo · {c}', { d: fmtM(cupD()), c: T(CLUBS[st.club].name) }); g.font = '600 30px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(t).width + 36; g.fillStyle = 'rgba(255,255,255,.94)'; rrect(g, w / 2 - tw / 2, hh - 78, tw, 54, 27); g.fill(); g.fillStyle = '#22324F'; g.fillText(t, w / 2, hh - 50); }
-    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = big ? 6 : 3; rrect(g, 1.5, 1.5, w - 3, hh - 3, big ? 34 : 16); g.stroke();
+    { const lw = big ? 6 : Math.max(3, w / 84 * 2); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = lw; rrect(g, lw / 2, lw / 2, w - lw, hh - lw, Math.max(0, RR - lw / 2)); g.stroke(); } /* el trazo entero por DENTRO del recorte */
   }
   function say(t) { st.msg = t; st.msgT = 2.2; }
   function toast(t) { st.toast = t; st.toastT = 1.8; }
@@ -1752,7 +1756,7 @@
   function simPutt(p) { return puttSim(puttV0(p), st.yaw, true); } // 7.3 (F4): lo que marca = lo que hace
   function drawPutt(g, k) {
     const sw = st.swing; if (!sw || sw.charge < 0.03) { st.pp = null; st.ps = null; aimMark(g, k); return; }
-    const p = Math.max(0.02, sw.charge), D = puttMax() * p, b = st.b, fx2 = -Math.sin(st.yaw), fz2 = -Math.cos(st.yaw), key = [b.x, b.z, st.yaw.toFixed(4), p.toFixed(3)].join();
+    const p = Math.max(0.02, sw.charge), D = puttD(p), b = st.b, fx2 = -Math.sin(st.yaw), fz2 = -Math.cos(st.yaw), key = [b.x, b.z, st.yaw.toFixed(4), p.toFixed(3)].join();
     const nowT = performance.now(); if (st.pk !== key) { // 7.3: se recalcula en cada fotograma (antes cada 45 ms: iba a saltos)
       st.pk = key; st.pkT = nowT; st.ps = simPutt(p); const sp2 = []; let acc = 0; st.ps.pts.forEach((q, i) => { if (i) acc += Math.hypot(q.x - st.ps.pts[i - 1].x, q.z - st.ps.pts[i - 1].z); if (!i || acc >= 0.18) { sp2.push(q); acc = 0; } }); const Lq = st.ps.pts[st.ps.pts.length - 1]; if (sp2[sp2.length - 1] !== Lq) sp2.push(Lq); st.pp = sp2; }
     // lo que hará la bola con un gesto normal: el camino de verdad (con la caída) y dónde se para

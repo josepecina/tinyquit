@@ -83,7 +83,7 @@
     s.total = total; s.phase = 'over'; s.t = 0; s.last = total;
     s.newBest = s.best === 0 || total < s.best; if (s.newBest) s.best = total;
     save({ best: s.best, last: s.last });
-    tqSend({ game: 'reloj', ms: total, errs: s.errs.map((e) => Math.round(Math.abs(e))) });
+    tqSend({ game: 'reloj', wait: 1, ms: total, errs: s.errs.map((e) => Math.round(Math.abs(e))) });
   }
   function update(s, dt) {
     s.t += dt;
@@ -186,7 +186,7 @@
         ctx.textAlign = 'right'; ctx.font = `600 14px ${FB}`; ctx.fillStyle = Math.abs(e) < 150 ? COL.good : COL.coralD; ctx.fillText((e > 0 ? '+' : (e < 0 ? '−' : '')) + sec(Math.abs(e)), 266, y);
       });
       ctx.textAlign = 'center'; ctx.font = `600 13px ${FB}`; ctx.fillStyle = COL.muted; ctx.fillText(TQT('Récord: ') + sec(s.best), cx, 376);
-      button(ctx, BTN, TQT('Otra vez'), s.ui.pressed === 'btn');
+      button(ctx, BTN, root.TQBridge ? TQT('Siguiente') : TQT('Otra vez'), s.ui.pressed === 'btn'); /* 9.0 (Jose 7 dic): en la app, la pantalla de resultados del juego lleva «Siguiente» y SOLO entonces sale la tarjeta común */
       return;
     }
     // jugando: arriba, tu récord y la última partida (más adelante: récord mundial)
@@ -232,8 +232,8 @@
     if (s.phase === 'start' || s.phase === 'over') { if (hit(BTN, p)) s.ui.pressed = 'btn'; return; }
     tap(s); // al tocar (no al soltar): así el tiempo es exacto
   }
-  function onUp(e) { if (!H) return; const s = H.s, p = toL(e), pr = s.ui.pressed; s.ui.pressed = null; if (pr === 'btn' && hit(BTN, p)) begin(s); }
-  function onKey(e) { if (!H) return; if (e.key === ' ' || e.key === 'Enter') { const s = H.s; if (s.phase === 'start' || s.phase === 'over') begin(s); else tap(s); } }
+  function onUp(e) { if (!H) return; const s = H.s, p = toL(e), pr = s.ui.pressed; s.ui.pressed = null; if (pr === 'btn' && hit(BTN, p)) { if (s.phase === 'over' && root.TQBridge) tqSend({ ev: 'next' }); else begin(s); } }
+  function onKey(e) { if (!H) return; if (e.key === ' ' || e.key === 'Enter') { const s = H.s; if (s.phase === 'over' && root.TQBridge) tqSend({ ev: 'next' }); else if (s.phase === 'start' || s.phase === 'over') begin(s); else tap(s); } }
   function resize() {
     if (!H) return; const c = H.container, cw = c.clientWidth || CFG.W; H.canvas.style.height = '0px';
     let ch = c.clientHeight; if (ch < 50) ch = (cw * CFG.H) / CFG.W; const dpr = Math.min(3, root.devicePixelRatio || 1);

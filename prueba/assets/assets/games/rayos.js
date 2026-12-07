@@ -34,7 +34,7 @@
     RAY_SPEED: 620,         // px/s
     LIVES: 3,
     STORM_Y: 104,           // (ya no se usa: las nubes van a alturas distintas)
-    UMB: 8, BEAM: 5, TRIPLE: 6, SLOWT: 6,   // segundos de cada regalo
+    UMB: 8, BEAM: 5, TRIPLE: 6, SLOWT: 6, DBL: 8,   // segundos de cada regalo (9.0: puntos dobles)
     STORAGE_KEY: 'tq.rayos.best',
   };
   const COL = {
@@ -93,7 +93,7 @@
     return {
       phase: 'start', t: 0, playT: 0, overT: 0, best, newBest: false,
       score: 0, hits: 0, hail: 0, bigs: 0, rainbows: 0, combo: 0, bestCombo: 0,
-      lives: CFG.LIVES, aim: 0, aimTo: 0, pressing: false, fireT: 0, triple: 0, slow: 0, umb: 0, beam: 0, rainbowFx: 0,
+      lives: CFG.LIVES, aim: 0, aimTo: 0, pressing: false, fireT: 0, triple: 0, slow: 0, umb: 0, beam: 0, dbl: 0, rainbowFx: 0,
       nextGift: rnd(12, 18), storms: [], stormT: 0.3,
       rays: [], foes: [], freed: [], pops: [], splats: [], shake: 0, flash: 0, ui: { pressed: null },
     };
@@ -107,15 +107,20 @@
 
   /* ============================ 4. LÓGICA ============================ */
   /** Cuántas nubes de tormenta puede haber a la vez: al principio una, luego cada vez más. */
-  const maxStorms = (t) => (t < 15 ? 1 : t < 35 ? 2 : t < 60 ? 3 : t < 95 ? 4 : 5);
+  /* 9.0 (F3, Jose): dificultad PROGRESIVA de verdad. Antes subía a saltos (nubes 1→5 en tramos, granizo de golpe a los
+     28 s, gotas cada vez más rápidas sin tope) y hacia los 170 puntos se volvía imposible de repente. Ahora todo cuelga de
+     una sola curva suave L(t) = 1 − e^(−t/110) (0 al empezar, ~0,6 al minuto y medio, ~0,85 a los 3 min, nunca pasa de 1):
+     velocidad, frecuencia, nubes a la vez y granizo/gotas grandes crecen poco a poco desde el principio. */
+  const lvl = (t) => 1 - Math.exp(-t / 110);
+  const maxStorms = (t) => 1 + Math.floor(lvl(t) * 4.4 + 0.15);
   /** Una nube de tormenta entra por un lado (al azar) y sale por el otro, a su altura y su velocidad. */
   function newStorm(s) {
     const lv = s.playT, dir = Math.random() < 0.5 ? 1 : -1, w = rnd(96, 124);
-    const sp = rnd(28, 52) + Math.min(55, lv * 0.45);
+    const sp = rnd(28, 52) + 48 * lvl(lv);
     // a una altura libre (que no se monten unas sobre otras)
     const lanes = [66, 108, 150].filter((ly) => !s.storms.some((o) => Math.abs(o.y - ly) < 30 && (dir > 0 ? o.x < 140 : o.x > 190)));
     const y = (lanes.length ? lanes[Math.floor(Math.random() * lanes.length)] : 66 + Math.random() * 84) + rnd(-6, 6);
-    s.storms.push({ x: dir > 0 ? -w * 0.6 : CFG.W + w * 0.6, y, dir, sp, w, dark: Math.min(1, lv / 90) * rnd(0.6, 1), dropT: rnd(0.4, 1.2), t: rnd(0, 6) });
+    s.storms.push({ x: dir > 0 ? -w * 0.6 : CFG.W + w * 0.6, y, dir, sp, w, dark: Math.min(1, lvl(lv) * 1.4) * rnd(0.6, 1), dropT: rnd(0.4, 1.2), t: rnd(0, 6) });
   }
   /** Lo que suelta una nube: gota pequeña, gota grande (más adelante), granizo (más adelante) o un regalo. */
   function drop(s, st) {
@@ -124,13 +129,15 @@
     if (s.nextGift <= 0) {
       const opts = ['gold', 'clock', 'umb', 'beam'];
       if (lv > 25) opts.push('rainbow');
+      if (lv > 18) opts.push('x2');
       if (s.lives < CFG.LIVES) opts.push('life', 'life');
       f = { kind: opts[Math.floor(Math.random() * opts.length)], r: 15, hp: 1, pts: 1, vy: 62 };
       s.nextGift = rnd(13, 20);
     }
-    else if (lv > 28 && r < 0.22) f = { kind: 'hail', r: 8, hp: 1, pts: 2, vy: 170 + lv * 1.3 };
-    else if (lv > 14 && r < 0.42) f = { kind: 'big', r: 14, hp: 2, pts: 3, vy: 44 + lv * 0.4 };
-    else f = { kind: 'drop', r: 9, hp: 1, pts: 1, vy: 62 + lv * 0.75 };
+    else { const L = lvl(lv), ph = lv > 8 ? 0.03 + 0.17 * L : 0, pb = lv > 4 ? 0.07 + 0.22 * L : 0; // granizo y gotas grandes casi desde el principio, cada vez más
+      if (r < ph) f = { kind: 'hail', r: 8, hp: 1, pts: 2, vy: 150 + 120 * L };
+      else if (r < ph + pb) f = { kind: 'big', r: 14, hp: 2, pts: 3, vy: 44 + 40 * L };
+      else f = { kind: 'drop', r: 9, hp: 1, pts: 1, vy: 62 + 70 * L }; }
     f.x = clamp(st.x + rnd(-st.w * 0.25, st.w * 0.25), 16, CFG.W - 16); f.y = st.y + st.w * 0.22; f.t = rnd(0, 6); f.hitT = 0;
     s.foes.push(f);
   }
@@ -148,12 +155,12 @@
   function clear(s, f) {
     const good = f.kind === 'drop' || f.kind === 'big' || f.kind === 'hail';
     if (good) { s.combo++; s.bestCombo = Math.max(s.bestCombo, s.combo); }
-    const bonus = good && s.combo >= 10 ? 1 : 0;
-    s.score += f.pts + bonus; s.hits++; vib(f.kind === 'big' ? 40 : 14);
+    const bonus = good && s.combo >= 10 ? 1 : 0, mul = good && s.dbl > 0 ? 2 : 1;
+    s.score += (f.pts + bonus) * mul; s.hits++; vib(f.kind === 'big' ? 40 : 14);
     if (f.kind === 'hail') s.hail++;
     if (f.kind === 'big') s.bigs++;
     s.freed.push({ x: f.x, y: f.y, w: f.kind === 'big' ? 40 : 28, vx: rnd(-20, 20), a: 1 });
-    s.pops.push({ x: f.x, y: f.y - 14, txt: '+' + (f.pts + bonus), a: 1 });
+    s.pops.push({ x: f.x, y: f.y - 14, txt: '+' + (f.pts + bonus) * mul, a: 1 });
     if (good && s.combo > 0 && s.combo % 10 === 0) s.pops.push({ x: f.x, y: f.y - 38, txt: TQT('¡Combo!') + ' ×' + s.combo, a: 1.4 });
     const say = (t) => s.pops.push({ x: f.x, y: f.y - 36, txt: TQT(t), a: 1.4 });
     if (f.kind === 'gold') { s.triple = CFG.TRIPLE; say('¡Triple rayo!'); }
@@ -161,10 +168,11 @@
     if (f.kind === 'life') { s.lives = Math.min(CFG.LIVES, s.lives + 1); say('¡Una vida más!'); }
     if (f.kind === 'umb') { s.umb = CFG.UMB; say('¡Paraguas!'); }
     if (f.kind === 'beam') { s.beam = CFG.BEAM; say('¡Rayo gordo!'); }
+    if (f.kind === 'x2') { s.dbl = CFG.DBL; say('¡Puntos dobles!'); vib([20, 30, 40]); }
     if (f.kind === 'rainbow') {
       // arcoíris: limpia toda la pantalla (y cuenta todo como acertado)
       s.rainbows++; s.rainbowFx = 1.4; vib([30, 40, 30, 40, 60]); say('¡Arcoíris!');
-      for (const g of s.foes) if (g !== f && g.hp > 0 && !g.bounce && g.kind !== 'gold' && g.kind !== 'clock' && g.kind !== 'life' && g.kind !== 'umb' && g.kind !== 'beam' && g.kind !== 'rainbow') { g.hp = 0; clear(s, g); }
+      for (const g of s.foes) if (g !== f && g.hp > 0 && !g.bounce && g.kind !== 'gold' && g.kind !== 'clock' && g.kind !== 'life' && g.kind !== 'umb' && g.kind !== 'beam' && g.kind !== 'rainbow' && g.kind !== 'x2') { g.hp = 0; clear(s, g); }
     }
   }
   function update(s, dt) {
@@ -191,6 +199,7 @@
     if (s.slow > 0) s.slow -= dt;
     if (s.umb > 0) s.umb -= dt;
     if (s.beam > 0) s.beam -= dt;
+    if (s.dbl > 0) s.dbl -= dt;
     if (s.rainbowFx > 0) s.rainbowFx -= dt;
     const fdt = s.slow > 0 ? dt * CFG.SLOW : dt; // el humo (y lo que cae) va a cámara lenta
     s.nextGift -= dt;
@@ -199,11 +208,11 @@
     if (s.pressing && s.fireT <= 0) { fire(s); s.fireT = CFG.FIRE_EVERY; }
     // entran nubes nuevas (cada vez más a la vez) y sueltan cosas mientras están en pantalla
     s.stormT -= fdt;
-    if (s.stormT <= 0 && s.storms.length < maxStorms(s.playT)) { newStorm(s); s.stormT = rnd(1.5, 4) * Math.max(0.5, 1 - s.playT / 200); }
+    if (s.stormT <= 0 && s.storms.length < maxStorms(s.playT)) { newStorm(s); s.stormT = rnd(1.5, 4) * (1 - 0.5 * lvl(s.playT)); }
     for (const st of s.storms) {
       if (st.x < 18 || st.x > CFG.W - 18) continue;
       st.dropT -= fdt;
-      if (st.dropT <= 0) { drop(s, st); st.dropT = Math.max(0.55, 2.1 - s.playT * 0.014) * rnd(0.7, 1.3); }
+      if (st.dropT <= 0) { drop(s, st); st.dropT = (2.1 - 1.4 * lvl(s.playT)) * rnd(0.7, 1.3); }
     }
     for (const r of s.rays) { r.x += r.dx * CFG.RAY_SPEED * dt; r.y += r.dy * CFG.RAY_SPEED * dt; r.life -= dt; }
     for (const f of s.foes) {
@@ -243,7 +252,7 @@
       s.phase = 'over'; s.overT = 0; s.pressing = false;
       s.newBest = s.score > s.best;
       if (s.newBest) { s.best = s.score; try { root.localStorage.setItem(CFG.STORAGE_KEY, String(s.best)); } catch (e) { /* sin almacenamiento */ } }
-      tqSend({ game: 'rayos', score: s.score, hits: s.hits, hail: s.hail, bigs: s.bigs, rainbows: s.rainbows, combo: s.bestCombo, ms: Date.now() - (s.ms0 || Date.now()) });
+      tqSend({ game: 'rayos', wait: 1, score: s.score, hits: s.hits, hail: s.hail, bigs: s.bigs, rainbows: s.rainbows, combo: s.bestCombo, ms: Date.now() - (s.ms0 || Date.now()) });
     }
   }
 
@@ -305,6 +314,10 @@
       ctx.strokeStyle = COL.ink; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y + 1); ctx.lineTo(x, y + 8); ctx.quadraticCurveTo(x, y + 11, x - 3, y + 10); ctx.stroke();
     } else if (f.kind === 'beam') {
       bubble(ctx, f, '#FFD9A8'); rr(ctx, x - 4, y - 10, 8, 20, 4, '#FFB000'); rr(ctx, x - 2, y - 10, 4, 20, 2, '#FFF1A8');
+    } else if (f.kind === 'x2') { // 9.0: puntos dobles (estrella rosa con ×2)
+      bubble(ctx, f, '#FFD6E8');
+      ctx.fillStyle = '#FF5A9C'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? 4.6 : 10.5; ctx.lineTo(x + Math.cos(a) * rr2, y + 1 + Math.sin(a) * rr2); } ctx.closePath(); ctx.fill();
+      ctx.font = `700 9px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFFFFF'; ctx.fillText('×2', x, y + 2);
     } else if (f.kind === 'rainbow') {
       bubble(ctx, f, '#E3F9E6');
       [['#FF5A7A', 9], ['#FFD23F', 6.8], ['#4CD964', 4.6], ['#5B8FD9', 2.4]].forEach(([c, r]) => { ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(x, y + 4, r, Math.PI, 0); ctx.stroke(); });
@@ -349,6 +362,7 @@
     if (s.slow > 0) tag('¡Cámara lenta!', s.slow, 'rgba(214,236,255,.95)', '#1F5FA8');
     if (s.umb > 0) tag('¡Paraguas!', s.umb, 'rgba(233,226,255,.95)', '#5237C9');
     if (s.beam > 0) tag('¡Rayo gordo!', s.beam, 'rgba(255,226,190,.95)', '#A15C00');
+    if (s.dbl > 0) tag('¡Puntos dobles!', s.dbl, 'rgba(255,214,232,.95)', '#B8326E');
     if (s.combo >= 5) { ctx.font = `600 13px ${FD}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = COL.ink; ctx.fillText('×' + s.combo, 116, 30); }
     for (const p of s.pops) {
       ctx.globalAlpha = clamp(p.a, 0, 1);
@@ -396,7 +410,7 @@
     ctx.font = `600 13px ${FB}`; ctx.textAlign = 'center'; ctx.fillStyle = COL.muted;
     ctx.fillText(TQT('Nubes salvadas') + ': ' + s.hits, CFG.W / 2, 254);
     ctx.fillText(TQT('Récord: ') + s.best, CFG.W / 2, 276);
-    drawButton(ctx, OVER_BTN, TQT('Otra vez'), s.ui.pressed === 'over');
+    drawButton(ctx, OVER_BTN, root.TQBridge ? TQT('Siguiente') : TQT('Otra vez'), s.ui.pressed === 'over'); /* 9.0 (Jose 7 dic): en la app, la pantalla de resultados del juego lleva «Siguiente» y SOLO entonces sale la tarjeta común */
     ctx.globalAlpha = 1;
   }
   function draw(ctx, s) {
@@ -458,7 +472,7 @@
     const p = toLogical(e), s = H.s, pr = s.ui.pressed;
     s.ui.pressed = null; s.pressing = false;
     if (pr === 'start' && hit(START_BTN, p, 20)) startPlay(s);
-    else if (pr === 'over' && hit(OVER_BTN, p, 20)) { memBest = Math.max(memBest, s.best); startPlay(s); }
+    else if (pr === 'over' && hit(OVER_BTN, p, 20)) { memBest = Math.max(memBest, s.best); if (root.TQBridge) tqSend({ ev: 'next' }); else startPlay(s); }
   }
   function onCancel() { if (H) { H.s.ui.pressed = null; H.s.pressing = false; } }
   function resize() {

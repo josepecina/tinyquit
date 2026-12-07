@@ -617,7 +617,7 @@
       const settled = s.bodies.every((b) => b.state === 'rest');
       if (s.phase === 'collapse' && ((settled && s.cam.y < 25 && s.phaseT > 1.1) || s.phaseT > 4.5)) {
         s.phase = 'over'; s.overT = 0; s.phaseT = 0;
-        tqSend({ game: 'torre', score: s.score, perfects: s.perfects, bestCombo: s.bestCombo });
+        tqSend({ game: 'torre', wait: 1, score: s.score, perfects: s.perfects, bestCombo: s.bestCombo });
         try { root.localStorage && root.localStorage.setItem(CFG.STORAGE_KEY, String(s.best)); } catch (e) { /* storage unavailable */ }
       }
       if (s.phase === 'over') s.overT += dt;
@@ -1085,7 +1085,7 @@
     };
     chip(CFG.W / 2 - 110, TQT('Perfectos'), s.perfects);
     chip(CFG.W / 2 + 6, TQT('Mejor'), s.best);
-    drawButton(ctx, OVER_BTN, TQT('Otra vez'), s.ui.pressed === 'over');
+    drawButton(ctx, OVER_BTN, root.TQBridge ? TQT('Siguiente') : TQT('Otra vez'), s.ui.pressed === 'over'); /* 9.0 (Jose 7 dic): en la app, la pantalla de resultados del juego lleva «Siguiente» y SOLO entonces sale la tarjeta común */
     ctx.restore();
   }
 
@@ -1141,7 +1141,7 @@
     const p = toLogical(e), s = H.s, pr = s.ui.pressed;
     s.ui.pressed = null;
     if (pr === 'start' && hit(START_BTN, p, 20)) startPlay(s);
-    else if (pr === 'over' && hit(OVER_BTN, p, 20)) { memBest = Math.max(memBest, s.best); restart(); }
+    else if (pr === 'over' && hit(OVER_BTN, p, 20)) { memBest = Math.max(memBest, s.best); if (root.TQBridge) tqSend({ ev: 'next' }); else restart(); }
   }
   function onCancel() { if (H) H.s.ui.pressed = null; }
   function toLogical(e) {

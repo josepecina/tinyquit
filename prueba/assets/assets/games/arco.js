@@ -328,7 +328,7 @@
     st.arrowIdx++;
     if (st.arrowIdx >= CFG.ARROWS) {
       if (st.total > st.best) { st.best = st.total; st.newBest = true; saveBest(st.total); }
-      tqSend({ game: 'arco', score: st.total, hits: st.results.filter((r) => r && r.score > 0).length, bulls: st.results.filter((r) => r && r.kind === 'x').length });
+      tqSend({ game: 'arco', wait: 1, score: st.total, hits: st.results.filter((r) => r && r.score > 0).length, bulls: st.results.filter((r) => r && r.kind === 'x').length });
       const stars = starsFor(st.total);
       tinySay(st, stars >= 2 ? 'wow' : stars === 1 ? 'happy' : 'sad', '', 99);
       setPhase(st, 'end'); st.endT = 0;
@@ -1388,7 +1388,7 @@
       ctx.font = font(700, 15, FONT_D); ctx.fillStyle = c.fg; ctx.fillText(r.kind === 'x' ? 'X' : String(r.score), cx, cy + 1);
       ctx.font = font(600, 10, FONT_B); ctx.fillStyle = COL.muted; ctx.fillText(r.dist + ' m', cx, cy + 28);
     }
-    purpleButton(ctx, END_BTN, TQT('Otra vez'), st.pressedBtn === 'again');
+    purpleButton(ctx, END_BTN, global.TQBridge ? TQT('Siguiente') : TQT('Otra vez'), st.pressedBtn === 'again'); /* 9.0 (Jose 7 dic): en la app, la pantalla de resultados del juego lleva «Siguiente» y SOLO entonces sale la tarjeta común */
     ctx.restore();
   }
 
@@ -1426,7 +1426,7 @@
   function onMove(st, x, y) { st.pointer.x = x; st.pointer.y = y; }
   function onUp(st, x, y) {
     if (st.phase === 'start' && st.pressedBtn === 'start') { st.pressedBtn = null; if (inRect(START_BTN, x, y)) newGame(st); return; }
-    if (st.phase === 'end' && st.pressedBtn === 'again') { st.pressedBtn = null; if (inRect(END_BTN, x, y)) newGame(st); return; }
+    if (st.phase === 'end' && st.pressedBtn === 'again') { st.pressedBtn = null; if (inRect(END_BTN, x, y)) { if (global.TQBridge) tqSend({ ev: 'next' }); else newGame(st); } return; }
     st.pressedBtn = null;
     if (st.phase === 'drawing') {
       st.pointer.x = x; st.pointer.y = y;

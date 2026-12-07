@@ -1720,11 +1720,28 @@
   function vg(ctx, y0, y1, a, b) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
   function btn(ctx, b, label, c1, c2, edge, size, tc) { rr(ctx, b.x, b.y + 4, b.w, b.h, b.h / 2); ctx.fillStyle = edge; ctx.fill(); rr(ctx, b.x, b.y, b.w, b.h, b.h / 2); ctx.fillStyle = vg(ctx, b.y, b.y + b.h, c1, c2); ctx.fill(); rr(ctx, b.x + b.h * .3, b.y + 3, b.w - b.h * .6, b.h * .3, b.h * .15); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); txt(ctx, label, b.x + b.w / 2, b.y + b.h / 2 + 1, size || 18, tc || '#fff', 700); }
   function portrait(ctx, o, x, y, s, face) { cloudChar(ctx, Object.assign({ x, y, s, pose: 'stand', tint: '#FFFFFF', cheeks: 'rgba(255,120,170,.95)', face: face || o.face || 'joy', dir: 1, seed: 0 }, { hat: o.hat, hatc: o.hatc, ring: o.ring, ringc: o.ringc, glasses: o.glasses, scarf: o.scarf, item: o.item || null, itemc: o.itemc, pose: o.pose || 'stand' }), 0); }
+  /* 9.0 (Jose 7 dic): Tiny SIEMPRE centrado en su recuadro según lo que de verdad ocupa (gorro, lo que lleva en la mano,
+     postura): se dibuja una vez aparte, se mide la caja de píxeles y se centra (como Savy en TinySave). */
+  const PBOX = {};
+  function pbox(o, face) {
+    const k = JSON.stringify([o.hat, o.hatc, o.ring, o.glasses, o.scarf, o.item, o.pose, face || o.face]);
+    if (PBOX[k]) return PBOX[k];
+    let b = { l: -.75, r: .75, t: -1.35, b: .08 };
+    try { const S = 100, cv = document.createElement('canvas'); cv.width = 420; cv.height = 420; const c2 = cv.getContext('2d'); portrait(c2, o, 210, 300, S, face);
+      const d = c2.getImageData(0, 0, 420, 420).data; let x0 = 420, x1 = -1, y0 = 420, y1 = -1;
+      for (let y = 0; y < 420; y++) for (let x = 0; x < 420; x++) if (d[(y * 420 + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 > x0) b = { l: (x0 - 210) / S, r: (x1 + 1 - 210) / S, t: (y0 - 300) / S, b: (y1 + 1 - 300) / S }; } catch (e) { /* sin lienzo aparte: caja aproximada */ }
+    return (PBOX[k] = b);
+  }
+  function portraitFit(ctx, o, bx, by, bw, bh, pad, maxS, bob, face) {
+    const b = pbox(o, face), s = Math.min((bw - 2 * pad) / (b.r - b.l), (bh - 2 * pad) / (b.b - b.t), maxS || 999);
+    portrait(ctx, o, bx + bw / 2 - (b.l + b.r) / 2 * s, by + bh / 2 - (b.t + b.b) / 2 * s + (bob || 0), s, face);
+  }
   function speakerIcon(ctx, x, y, on) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#22324F'; ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-4, -3); ctx.lineTo(1, -7.5); ctx.lineTo(1, 7.5); ctx.lineTo(-4, 3); ctx.lineTo(-8, 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#22324F'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); if (on) { ctx.arc(2, 0, 5, -.8, .8); ctx.moveTo(2 + Math.cos(-.85) * 8.5, Math.sin(-.85) * 8.5); ctx.arc(2, 0, 8.5, -.85, .85); } else { ctx.moveTo(4, -4); ctx.lineTo(10, 4); ctx.moveTo(10, -4); ctx.lineTo(4, 4); } ctx.stroke(); ctx.restore(); }
   function music(G, on) { G.mus = on; G.playing = on; saveS(G); try { if (root.TQ_MUSIC) root.TQ_MUSIC(on); } catch (e) { /* nada */ } send({ ev: 'music', on }); }
   function fitT(ctx, str, x, y, size, maxW, color, weight, align) { let f = size; ctx.font = `${weight || 600} ${f}px ${FD}`; while (ctx.measureText(str).width > maxW && f > 8.5) { f -= .5; ctx.font = `${weight || 600} ${f}px ${FD}`; } txt(ctx, str, x, y, f, color, weight, align); }
   let GH = null;
-  function newGame(G) { const seed = (Date.now() % 100000) + Math.floor(Math.random() * 1000); G.sc = newRound(SCENES[G.scene || 0].id, seed, G.diff); G.phase = 'brief'; G.t0 = 0; G.ms = 0; G.pen = 0; G.hints = 0; G.wrong = 0; G.hint = null; G.pops = []; G.fx = []; fitCam(G, true); send({ ev: 'play' }); }
+  function newGame(G) { G.fz = null; const seed = (Date.now() % 100000) + Math.floor(Math.random() * 1000); G.sc = newRound(SCENES[G.scene || 0].id, seed, G.diff); G.phase = 'brief'; G.t0 = 0; G.ms = 0; G.pen = 0; G.hints = 0; G.wrong = 0; G.hint = null; G.pops = []; G.fx = []; fitCam(G, true); send({ ev: 'play' }); }
   function fitCam(G, top) { const v = G.view, vw = v.x1 - v.x0, s = vw / SW; G.cam = { s, x: -(G.sc.W * s - vw) / 2, y: top ? 0 : G.cam ? G.cam.y : 0 }; G.cvel = null; clampCam(G); } // empieza en el centro: hay mapa a los dos lados
   function viewArea(G) { const v = G.view; return { x0: v.x0, y0: v.y0 + 96, x1: v.x1, y1: v.y1 - 84 }; }
   function clampCam(G) { const a = viewArea(G), c = G.cam, sc = G.sc, W = sc.W || SW; c.s = clamp(c.s, (a.x1 - a.x0) / Math.min(W, SW * 2.2), (a.x1 - a.x0) / SW * 3.2); const w = W * c.s, h = sc.H * c.s; c.x = w > a.x1 - a.x0 ? clamp(c.x, a.x1 - w - a.x0, 0) : (a.x1 - a.x0 - w) / 2; c.y = h > a.y1 - a.y0 ? clamp(c.y, a.y1 - h - a.y0, 0) : (a.y1 - a.y0 - h) / 2; }
@@ -1739,12 +1756,16 @@
     const sid = SCENES[G.scene || 0].id; G.phase = 'found'; G.ft = 0; G.ms = G.ms + G.pen; const key = sid + ':' + G.diff, rec = !G.best[key] || G.ms < G.best[key]; G.isRec = rec; if (rec) G.best[key] = G.ms; G.done[key] = true; saveS(G);
     const T = tinyOf(G.sc), c = T.c; c.pose = c.water ? c.pose : 'up'; T.P._d = null;
     for (let i = 0; i < 70; i++) G.fx.push({ x: T.x, y: c.y - c.s * .5, vx: (Math.random() - .5) * 220, vy: -Math.random() * 260 - 60, t: 0, c: ['#FF8FB1', '#FFD45C', '#7FD0C4', '#3B8FD0', '#FF9E57'][i % 5], r: Math.random() * 6 });
-    G.zoomTo = { x: T.x, y: c.y - c.s * .4, s: Math.max(G.cam.s, (viewArea(G).x1 - viewArea(G).x0) / SW * 2.2) };
+    /* 9.0 (Jose 7 dic): zoom GRANDE y RECTO hacia Tiny (antes la escala y la posición iban cada una a su ritmo y la cámara
+       «se perdía y volvía»): Tiny va en línea recta de donde está al centro mientras la escala crece, con curva suave. */
+    { const A = viewArea(G), q = { x: T.x, y: c.y - c.s * .4 }, cam = G.cam, s0 = cam.s, s1 = (A.x1 - A.x0) / SW * 3.2, p0 = toScreen(G, q), keep = { x: cam.x, y: cam.y, s: cam.s };
+      cam.s = s1; cam.x = (A.x1 - A.x0) / 2 - q.x * s1; cam.y = (A.y1 - A.y0) / 2 - q.y * s1; clampCam(G); const p1 = toScreen(G, q); Object.assign(cam, keep);
+      G.zoomTo = null; G.cvel = null; G.fz = { t: 0, q, s0, s1: Math.max(s0, s1), p0, p1 }; }
     send({ ev: 'vib', p: [30, 40, 90] });
     send({ game: 'encuentra', ev: 'found', scene: sid, diff: G.diff, ms: G.ms, hints: G.hints, wrong: G.wrong, record: rec });
   }
   function useHint(G) {
-    const sc = G.sc, T = tinyOf(sc), W = sc.W || SW, n = G.hints; G.hints++; G.pen += 15000; G.pops.push({ x: 180, y: G.view.y1 - 120, t: 0, text: '+15 s', col: '#F5B92E' });
+    const sc = G.sc, T = tinyOf(sc), W = sc.W || SW, n = G.hints; G.hints++; G.pen += 30000; G.pops.push({ x: 180, y: G.view.y1 - 120, t: 0, text: '+30 s', col: '#F5B92E' });
     const tx = T.x, ty = T.y - T.s * .4, A = viewArea(G), base = (A.x1 - A.x0) / SW, top = sc.Z.horizon || 0;
     if (n < 2) { let x0 = 0, x1 = W, y0 = top, y1 = sc.H; for (let q = 0; q <= n; q++) { if (x1 - x0 > (y1 - y0) * .8) { const m = (x0 + x1) / 2; if (tx < m) x1 = m; else x0 = m; } else { const m = (y0 + y1) / 2; if (ty < m) y1 = m; else y0 = m; } } G.hint = { rect: true, x0, x1, y0, y1, t: 0 };
     } else { const r = Math.max(170 / Math.pow(1.45, n - 2), T.s * 1.8), a = Math.random() * 6.28, off = r * (.5 + Math.random() * .3); G.hint = { x: tx + Math.cos(a) * off, y: ty + Math.sin(a) * off, r, t: 0 }; }
@@ -1759,6 +1780,8 @@
     if (G.cvel && !GH.ptr[GH.dragId]) { G.cam.x += G.cvel.x * dt; G.cam.y += G.cvel.y * dt; const f = Math.exp(-dt * 3.2); G.cvel.x *= f; G.cvel.y *= f; clampCam(G); if (Math.hypot(G.cvel.x, G.cvel.y) < 8) G.cvel = null; }
     if (G.mvel && G.phase === 'menu' && !GH.ptr[GH.dragId]) { G.mscroll = (G.mscroll || 0) - G.mvel * dt; G.mvel *= Math.exp(-dt * 3.2); if (G.mscroll < 0 || G.mscroll > (G.mmax || 0)) { G.mscroll = clamp(G.mscroll, 0, G.mmax || 0); G.mvel = 0; } if (Math.abs(G.mvel) < 6) G.mvel = 0; }
     if (G.zoomTo) { const z = G.zoomTo, A = viewArea(G), c = G.cam; c.s = lerp(c.s, z.s, dt * 4); const tx = (A.x1 - A.x0) / 2 - z.x * c.s, ty = (A.y1 - A.y0) / 2 - z.y * c.s; c.x = lerp(c.x, tx, dt * 4); c.y = lerp(c.y, ty, dt * 4); clampCam(G); if (Math.abs(c.s - z.s) < .01 && Math.abs(c.x - tx) < 2 && Math.abs(c.y - ty) < 2) G.zoomTo = null; }
+    if (G.fz) { const z = G.fz, A = viewArea(G), c = G.cam; z.t = Math.min(1, z.t + dt / 1.15); const e = z.t < .5 ? 4 * z.t * z.t * z.t : 1 - Math.pow(-2 * z.t + 2, 3) / 2;
+      c.s = z.s0 * Math.pow(z.s1 / z.s0, e); const px = z.p0.x + (z.p1.x - z.p0.x) * e, py = z.p0.y + (z.p1.y - z.p0.y) * e; c.x = px - A.x0 - z.q.x * c.s; c.y = py - A.y0 - z.q.y * c.s; clampCam(G); if (z.t >= 1) G.fz = null; }
     if (G.phase === 'found') { G.ft += dt; if (G.ft > 1.6 && !G.res) G.res = { t: 0 }; if (G.res) G.res.t += dt; }
   }
   function gDraw(ctx, G) {
@@ -1775,7 +1798,7 @@
     // barra de arriba: tarjeta de Tiny + tiempo
     const o = sc.outfit, ty = v.y0 + 8;
     rr(ctx, 10, ty + 4, 222, 80, 22); ctx.fillStyle = 'rgba(30,50,80,.12)'; ctx.fill(); rr(ctx, 10, ty, 222, 80, 22); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    rr(ctx, 17, ty + 7, 66, 66, 18); ctx.fillStyle = vg(ctx, ty + 7, ty + 73, '#FFF6E4', '#FFE1B5'); ctx.fill(); portrait(ctx, o, 50, ty + 66, 50);
+    rr(ctx, 17, ty + 7, 66, 66, 18); ctx.fillStyle = vg(ctx, ty + 7, ty + 73, '#FFF6E4', '#FFE1B5'); ctx.fill(); portraitFit(ctx, o, 17, ty + 7, 66, 66, 6, 50);
     txt(ctx, TQT('Busca a Tiny'), 92, ty + 20, 15.5, '#22324F', 700, 'left'); ctx.font = `500 12.5px ${FD}`; const words = TQT(o.text).split(' '); let l1 = '', l2 = ''; for (const w of words) { if (!l2 && ctx.measureText(l1 + ' ' + w).width < 130) l1 = (l1 + ' ' + w).trim(); else l2 = (l2 + ' ' + w).trim(); } txt(ctx, l1, 92, ty + 42, 12.5, '#5B6478', 500, 'left'); txt(ctx, l2, 92, ty + 59, 12.5, '#5B6478', 500, 'left');
     rr(ctx, 240, ty + 4, 110, 80, 22); ctx.fillStyle = 'rgba(30,50,80,.12)'; ctx.fill(); rr(ctx, 240, ty, 110, 80, 22); ctx.fillStyle = '#FFFFFF'; ctx.fill();
     ctx.strokeStyle = '#17A89A'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(260, ty + 28, 8, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(260, ty + 28); ctx.lineTo(260, ty + 23); ctx.moveTo(260, ty + 28); ctx.lineTo(264, ty + 30); ctx.stroke();
@@ -1785,7 +1808,7 @@
     { const nm = TQT(SCENES[G.scene || 0].name).replace(/^(El|La) /, ''); fitT(ctx, nm.charAt(0).toUpperCase() + nm.slice(1), 16, by + 26, 15, 68, '#22324F', 700, 'left'); } rr(ctx, 16, by + 42, 62, 22, 11); ctx.fillStyle = '#FFF3D6'; ctx.fill(); txt(ctx, TQT(DN[G.diff]), 47, by + 53.5, 11.5, '#B07A12', 700);
     G.soundB = { x: 88, y: by + 14, w: 44, h: 48 }; rr(ctx, 88, by + 14, 44, 48, 24); ctx.fillStyle = '#EEF3F7'; ctx.fill(); speakerIcon(ctx, 110, by + 38, !!G.playing);
     G.hintB = { x: 140, y: by + 14, w: 116, h: 48 }; btn(ctx, G.hintB, '', '#FFD45C', '#F5B92E', '#D9A21A');
-    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(162, by + 34, 7.5, 0, 7); ctx.fill(); ctx.fillRect(158.8, by + 40.5, 6.4, 5); txt(ctx, TQT('Pista'), 210, by + 31, 16, '#5A3E00', 700); txt(ctx, '+15 s', 210, by + 48, 11.5, '#8A6510', 700);
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(162, by + 34, 7.5, 0, 7); ctx.fill(); ctx.fillRect(158.8, by + 40.5, 6.4, 5); txt(ctx, TQT('Pista'), 210, by + 31, 16, '#5A3E00', 700); txt(ctx, '+30 s', 210, by + 48, 11.5, '#8A6510', 700);
     G.zoomB = { x: 264, y: by + 14, w: 84, h: 48 }; rr(ctx, 264, by + 14, 84, 48, 24); ctx.fillStyle = '#EEF3F7'; ctx.fill(); ctx.strokeStyle = '#22324F'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(286, by + 36, 7.5, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(291.5, by + 41.5); ctx.lineTo(297, by + 47); ctx.stroke();
     const zs = c.s / ((A.x1 - A.x0) / SW); txt(ctx, zs > 1.15 ? '−' : '+', 286, by + 36, 12, '#22324F', 700); txt(ctx, zs.toFixed(1).replace('.0', '') + '×', 322, by + 38, 14, '#22324F', 700);
     for (const p of G.pops) { const a = 1 - p.t / 1.2; ctx.globalAlpha = a; ctx.font = `700 20px ${FD}`; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(34,50,79,.6)'; ctx.textAlign = 'center'; ctx.strokeText(p.text, p.x, p.y - p.t * 40); txt(ctx, p.text, p.x, p.y - p.t * 40, 20, p.col, 700); ctx.globalAlpha = 1; }
@@ -1795,16 +1818,16 @@
   function briefDraw(ctx, G) {
     const o = G.sc.outfit, y = 150; card(ctx, y, 330, 1);
     txt(ctx, TQT('Hoy Tiny lleva…'), 180, y + 34, 20, '#22324F', 700);
-    rr(ctx, 120, y + 56, 120, 112, 30); ctx.fillStyle = vg(ctx, y + 56, y + 168, '#FFF6E4', '#FFDCA8'); ctx.fill(); portrait(ctx, o, 180, y + 156 + Math.sin(G.t * 3) * 2, 86);
+    rr(ctx, 120, y + 56, 120, 112, 30); ctx.fillStyle = vg(ctx, y + 56, y + 168, '#FFF6E4', '#FFDCA8'); ctx.fill(); portraitFit(ctx, o, 120, y + 56, 120, 112, 10, 86, Math.sin(G.t * 3) * 2);
     txt(ctx, TQT(o.text), 180, y + 192, 17, '#E8833A', 700);
     txt(ctx, G.diff === 'facil' ? TQT('Toca a Tiny cuando lo veas') : TQT('Arrastra y pellizca para moverte'), 180, y + 220, 13.5, '#5B6478', 500);
-    txt(ctx, TQT('Fallar suma 3 s · Pista suma 15 s'), 180, y + 240, 12.5, '#8A90A2', 500);
+    txt(ctx, TQT('Fallar suma 3 s · Pista suma 30 s'), 180, y + 240, 12.5, '#8A90A2', 500);
     G.goB = { x: 80, y: y + 262, w: 200, h: 50 }; btn(ctx, G.goB, TQT('¡A buscar!'), '#4FD1C1', '#17A89A', '#0F7F74', 19);
   }
   function resDraw(ctx, G) {
     const a = Math.min(1, G.res.t * 3), y = 140 + (1 - a) * 30; card(ctx, y, 350, a);
     if (G.isRec) { ctx.save(); ctx.translate(286, y + 26); ctx.rotate(.22 - (1 - Math.min(1, G.res.t * 2)) * .8); const s = 1 + Math.max(0, .4 - G.res.t) * 1.2; ctx.scale(s, s); rr(ctx, -42, -14, 84, 28, 14); ctx.fillStyle = vg(ctx, -14, 14, '#FF9A72', '#F2643F'); ctx.fill(); txt(ctx, TQT('¡Récord!'), 0, 1, 13.5, '#fff', 700); ctx.restore(); }
-    txt(ctx, TQT('¡Encontrado!'), 180, y + 40, 24, '#22324F', 700); portrait(ctx, G.sc.outfit, 180, y + 140, 80);
+    txt(ctx, TQT('¡Encontrado!'), 180, y + 40, 24, '#22324F', 700); portraitFit(ctx, G.sc.outfit, 110, y + 56, 140, 100, 4, 80);
     txt(ctx, mmss(G.ms), 180, y + 176, 34, '#17A89A', 700);
     txt(ctx, `${TQT(DN[G.diff])} · ${G.hints} ${TQT(G.hints === 1 ? 'pista' : 'pistas')} · ${G.wrong} ${TQT(G.wrong === 1 ? 'fallo' : 'fallos')}`, 180, y + 208, 13.5, '#5B6478', 600);
     const bk = G.best[SCENES[G.scene || 0].id + ':' + G.diff]; txt(ctx, TQT('Tu récord') + ': ' + mmss(bk), 180, y + 230, 13.5, '#E8833A', 700);

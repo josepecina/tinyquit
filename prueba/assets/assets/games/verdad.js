@@ -140,7 +140,7 @@
     if (s.newBest) { s.best = s.ok; s.bestMs = s.ms; }
     s.round++;
     save({ best: s.best, bestMs: s.bestMs, round: s.round });
-    tqSend({ game: 'verdad', score: s.ok, ms: Math.round(s.ms) });
+    tqSend({ game: 'verdad', wait: 1, score: s.ok, ms: Math.round(s.ms) });
   }
   function update(s, dt) {
     s.t += dt;
@@ -237,7 +237,7 @@
     ctx.font = `600 14px ${FB}`; ctx.fillStyle = COL.muted;
     ctx.fillText(TQT('aciertos') + ' · ' + fmtT(s.ms), CFG.W / 2, 284);
     ctx.fillText(TQT('Récord: ') + s.best + '/10 · ' + fmtT(s.bestMs), CFG.W / 2, 310);
-    button(ctx, BTN_AGAIN, TQT('Otra vez'), COL.purpleHi, COL.purple, COL.purpleEdge, s.ui.pressed === 'again', 22);
+    button(ctx, BTN_AGAIN, root.TQBridge ? TQT('Siguiente') : TQT('Otra vez'), COL.purpleHi, COL.purple, COL.purpleEdge, s.ui.pressed === 'again', 22);
   }
   function draw(ctx, s) {
     const v = s.view || { x0: 0, y0: 0, x1: CFG.W, y1: CFG.H };
@@ -279,7 +279,7 @@
       return;
     }
     if (pr === 'start' && hit(BTN_START, p, 20)) startPlay(s);
-    else if (pr === 'again' && hit(BTN_AGAIN, p, 20)) startPlay(s);
+    else if (pr === 'again' && hit(BTN_AGAIN, p, 20)) { if (root.TQBridge) tqSend({ ev: 'next' }); else startPlay(s); } /* 9.0 (Jose 7 dic): en la app, la pantalla de resultados del juego lleva «Siguiente» y SOLO entonces sale la tarjeta común */
     else if (pr === 'mito' && hit(BTN_MITO, p, 14)) { s.dx = -1; answer(s, false); }
     else if (pr === 'verdad' && hit(BTN_VERDAD, p, 14)) { s.dx = 1; answer(s, true); }
     else if (pr === 'next' || pr === 'nextAny') next(s);
