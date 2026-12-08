@@ -1,98 +1,126 @@
 /* =====================================================================
  * TinyQuit · Carrera de canicas · DATOS (canicas, temas y recorridos)
  * ---------------------------------------------------------------------
- * Un recorrido = una lista de TRAMOS (SEC) ya probados + el tramo PROPIO de su mundo (Jose 8 dic: «pruebas comunes
- * y una única de cada nivel, inspirada en su mundo») + su tema (colores, piezas dibujadas y fondo en canicas.js).
- * Unidades: metros, y hacia ABAJO. Ancho útil: x 0.3 … 7.3 (ancho 7.6). `m` = espejo (izquierda ↔ derecha).
- * Estándares que tiene que pasar cada recorrido: canicas_bot.js → CANICAS_OK (hoja-de-ruta-juegos § Canicas).
+ * REGLA (Jose 8 dic, «tipo Fall Guys»): cada recorrido se siente COMPLETAMENTE distinto: su propio recorrido (orden,
+ * forma y final), sus pruebas propias inspiradas en su mundo y su fondo. Una prueba se repite como mucho en 2 mundos
+ * de cada 10 y nunca con el mismo dibujo. Nada de «siempre embudo + piruleta al final».
+ * Unidades: metros, y hacia ABAJO. Ancho útil: x 0.3 … 7.3 (ancho 7.6). Estándares: canicas_bot.js → CANICAS_OK.
  * ===================================================================== */
 (function (root) {
   'use strict';
-  // 10 canicas: cada una con un DIBUJO distinto (Jose 8 dic: Lava y Océano eran las dos espirales)
+  // 10 canicas, cada una con un DIBUJO distinto (no hay dos patrones iguales)
   const CANICAS = [
-    { id: 'lava', name: 'Lava', c: ['#5A3A33', '#3A2420', '#1E1210'], pat: 'grietas', p: '#FF7A1F' },
-    { id: 'oceano', name: 'Océano', c: ['#7FD8FF', '#2A7FE0', '#123E8C'], pat: 'olas', p: '#EFFCFF' },
-    { id: 'menta', name: 'Menta', c: ['#B8F7D8', '#2FBF7E', '#137048'], pat: 'rayas', p: '#FFFFFF' },
-    { id: 'galaxia', name: 'Galaxia', c: ['#8D6BFF', '#3A2399', '#120A3D'], pat: 'estrellas', p: '#FFF6B8' },
-    { id: 'chicle', name: 'Chicle', c: ['#FFD0E6', '#F06BAE', '#A8236A'], pat: 'lunares', p: '#FFFFFF' },
-    { id: 'limon', name: 'Limón', c: ['#FFF7A1', '#F2C200', '#9C7400'], pat: 'gajos', p: '#FFFFFF' },
-    { id: 'gato', name: 'Ojo de gato', c: ['#F2FAFF', '#A9D3F0', '#5C8DB8'], pat: 'ojo', p: '#21B36B' },
-    { id: 'arcoiris', name: 'Arcoíris', c: ['#FFFFFF', '#FFFFFF', '#7A6BB0'], pat: 'arcoiris', p: '' },
-    { id: 'perla', name: 'Perla', c: ['#FFFFFF', '#EDE3D4', '#A99A86'], pat: 'nacar', p: '#FFD9EC' },
-    { id: 'tiny', name: 'Tiny', c: ['#FFFFFF', '#D6E9F8', '#8FB3D4'], pat: 'tiny', p: '#22324F' },
+    { id: 'lava', name: 'Lava', c: ['#5A3A33', '#3A2420', '#1E1210'], pat: 'grietas', p: '#FF7A1F', pill: '#E0401F' },
+    { id: 'oceano', name: 'Océano', c: ['#7FD8FF', '#2A7FE0', '#123E8C'], pat: 'olas', p: '#EFFCFF', pill: '#2A7FE0' },
+    { id: 'menta', name: 'Menta', c: ['#B8F7D8', '#2FBF7E', '#137048'], pat: 'rayas', p: '#FFFFFF', pill: '#21A86B' },
+    { id: 'galaxia', name: 'Galaxia', c: ['#8D6BFF', '#3A2399', '#120A3D'], pat: 'estrellas', p: '#FFF6B8', pill: '#5B3FD6' },
+    { id: 'chicle', name: 'Chicle', c: ['#FFD0E6', '#F06BAE', '#A8236A'], pat: 'lunares', p: '#FFFFFF', pill: '#E0559C' },
+    { id: 'limon', name: 'Limón', c: ['#FFF7A1', '#F2C200', '#9C7400'], pat: 'gajos', p: '#FFFFFF', pill: '#E0A800' },
+    { id: 'gato', name: 'Ojo de gato', c: ['#F2FAFF', '#A9D3F0', '#5C8DB8'], pat: 'ojo', p: '#21B36B', pill: '#3E8E5E' },
+    { id: 'arcoiris', name: 'Arcoíris', c: ['#FFFFFF', '#FFFFFF', '#7A6BB0'], pat: 'arcoiris', p: '', pill: 'arcoiris' },
+    { id: 'perla', name: 'Perla', c: ['#FFFFFF', '#EDE3D4', '#A99A86'], pat: 'nacar', p: '#FFD9EC', pill: '#B98FB0' },
+    { id: 'tiny', name: 'Tiny', c: ['#FFFFFF', '#D6E9F8', '#8FB3D4'], pat: 'tiny', p: '#22324F', pill: '#2E9BE6' },
   ];
-  // Temas: colores de raíles y piezas, cómo se dibujan clavos y rebotadores, y qué fondo lleva (FONDOS en canicas.js)
+  // Temas: raíles, marco, cómo se dibujan clavos y rebotadores, color de acento y su fondo (canicas_fondos.js)
   const TEMAS = {
-    cielo: { fondo: 'cielo', rail: ['#FFFFFF', '#5DB8F2', '#2E7FC4'], raya: '#FFFFFF', marco: ['#FFFFFF', '#CFE6F7', '#8DB6D9'], clavo: 'estrella', bump: 'globo',
-      dulces: ['#FFD84D', '#FF8FB0', '#7FD8FF', '#8EE6A6', '#B89BFF', '#FFB14D'], meta: '#22324F', acento: '#2E9BE6', mini: ['#BFE6FF', '#8EE6A6', '#FFFFFF'] },
-    caramelo: { fondo: 'caramelo', rail: ['#FFFFFF', '#FF7FB3', '#C94E86'], raya: '#FFFFFF', marco: ['#FFE7C2', '#E8B97E', '#A8733D'], clavo: 'gominola', bump: 'macaron',
-      dulces: ['#FF6FA8', '#7FD8FF', '#FFD84D', '#8EE6A6', '#B89BFF', '#FF9E5E'], meta: '#5A2E4A', acento: '#C94E86', mini: ['#FFC9E3', '#F58DB8', '#64CFAE'] },
-    ahorro: { fondo: 'ahorro', rail: ['#FFF6D6', '#F2B705', '#B07A00'], raya: '#FFF1B8', marco: ['#FFF1D6', '#D9A35C', '#8E5B24'], clavo: 'moneda', bump: 'moneda',
-      dulces: ['#F2B705', '#1FA87A', '#FF8FB0', '#5DB8F2', '#FFD84D', '#FF9E5E'], meta: '#1E5A47', acento: '#1FA87A', mini: ['#BDEBFF', '#F7DFA0', '#1FA87A'] },
-    // miniaturas de los que aún no existen (salen con candado en el menú)
-    juguetes: { mini: ['#CFE8FF', '#FF8A5C', '#5C7CFA'] }, volcan: { mini: ['#FFD2A8', '#C2452D', '#4A2A2A'] },
-    hielo: { mini: ['#E4F6FF', '#8CC8F0', '#FFFFFF'] }, selva: { mini: ['#D8F7C8', '#3FAE5C', '#1E6E52'] },
+    cielo: { fondo: 'cielo', rail: ['#FFFFFF', '#5DB8F2', '#2E7FC4'], raya: '#FFFFFF', marco: ['#FFFFFF', '#D6EBFA', '#8DB6D9'], clavo: 'estrella', bump: 'globo', dulces: ['#FFD84D', '#FF8FB0', '#7FD8FF', '#8EE6A6', '#B89BFF', '#FFB14D'], meta: '#22324F', acento: '#2E9BE6' },
+    caramelo: { fondo: 'caramelo', rail: ['#FFFFFF', '#FF7FB3', '#C94E86'], raya: '#FFFFFF', marco: ['#FFE7C2', '#E8B97E', '#A8733D'], clavo: 'gominola', bump: 'macaron', dulces: ['#FF6FA8', '#7FD8FF', '#FFD84D', '#8EE6A6', '#B89BFF', '#FF9E5E'], meta: '#5A2E4A', acento: '#D0457F' },
+    ahorro: { fondo: 'ahorro', rail: ['#FFF6D6', '#F2B705', '#B07A00'], raya: '#FFF1B8', marco: ['#FFF1D6', '#D9A35C', '#8E5B24'], clavo: 'moneda', bump: 'moneda', dulces: ['#F2B705', '#FF8FB0', '#5DB8F2', '#FFD84D', '#FF9E5E', '#8EE6A6'], meta: '#7A4A00', acento: '#D08A00' },
+    hielo: { fondo: 'hielo', rail: ['#E9F8FF', '#4FA8DD', '#1F5F96'], raya: '#FFFFFF', marco: ['#FFFFFF', '#CFE9F7', '#5F8FB8'], clavo: 'hielo', bump: 'hielo', dulces: ['#BDEBFF', '#E3F6FF', '#9FDDF7', '#C9D9FF', '#E9F8FF', '#A8E6F2'], meta: '#2B3E6B', acento: '#3E8FC9' },
+    volcan: { fondo: 'volcan', rail: ['#FFC27A', '#FF6A2B', '#9C2A10'], raya: '#FFE08A', marco: ['#6E5A54', '#4A3A36', '#2A1E1C'], clavo: 'roca', bump: 'roca', dulces: ['#FF7A1F', '#FFB14D', '#E0401F', '#FFD84D', '#C2452D', '#FF9E5E'], meta: '#2A1E1C', acento: '#E0561F' },
+    juguetes: { mini: ['#CFE8FF', '#FF8A5C', '#5C7CFA'] }, selva: { mini: ['#D8F7C8', '#3FAE5C', '#1E6E52'] },
     mar: { mini: ['#BDEBFF', '#2F8FD8', '#F2D49B'] }, espacio: { mini: ['#2B2560', '#6B4BD6', '#FFE97A'] }, feria: { mini: ['#FFE3F0', '#FF6F91', '#FFD84D'] },
   };
+  const X0 = 0.3, X1 = 7.3;
+  const ramp = (a, b, ex) => Object.assign({ t: 'rampa', a, b }, ex || {});
+  const pegs = (y0, filas, ex) => Object.assign({ t: 'clavos', x0: X0, x1: X1, y0, filas, dy: 0.98, dx: 1.18, r: 0.17, rest: 0.5 }, ex || {});
+  const fin = (yMeta) => [{ t: 'meta', y: yMeta }, { t: 'bandeja', a: [X0, yMeta + 1.2], b: [X1, yMeta + 2.8] }, { t: 'marco', x0: X0, x1: X1, y0: -0.6, y1: yMeta + 4.0 }];
+  // HUECO para el cartel (Jose 8 dic: nada encima de los carteles): baja todo lo que hay por debajo de y una distancia d
+  function hueco(P, Y, d) { const sh = (v) => (v >= Y ? v + d : v); P.forEach((q) => { for (const k of ['y', 'y0', 'y1', 'trig']) if (typeof q[k] === 'number' && !(q.t === 'marco' && k === 'y0')) q[k] = sh(q[k]); for (const k of ['a', 'b', 'out']) if (q[k]) q[k] = [q[k][0], sh(q[k][1])]; if (q.p) q.p = q.p.map((p) => [p[0], sh(p[1])]); }); return P; }
+  const sal = { t: 'salida', x0: X0, x1: X1, y: 2.0, filas: 2 };
 
-  /* ---------- TRAMOS comunes (probados con el robot; cada uno devuelve sus piezas y su alto) ---------- */
-  const X0 = 0.3, X1 = 7.3, MX = (x, m) => (m ? 7.6 - x : x), P2 = (p, m) => [MX(p[0], m), p[1]];
-  const SEC = {
-    // lluvia de clavos al tresbolillo (hueco ≥ 0,8 m también en diagonal)
-    lluvia: (y, m, f = 7) => ({ h: (f - 1) * 0.98 + 1.2, p: [{ t: 'clavos', x0: X0, x1: X1, y0: y, filas: f, dy: 0.98, dx: 1.18, r: 0.17, rest: 0.5 }] }),
-    // nubes saltarinas de Tiny (tramo PROPIO de El cielo de Tiny): rebotan más de lo que entran
-    nubes: (y, m, f = 4) => { const p = []; for (let r = 0; r < f; r++) (r % 2 ? [2.7, 4.9] : [1.6, 3.8, 6.0]).forEach((x) => p.push({ t: 'nube', x: MX(x, m), y: y + 0.8 + r * 1.7, r: 0.5 })); return { h: (f - 1) * 1.7 + 2.4, p }; },
-    // cinta de monedas (tramo PROPIO de la Isla del Ahorro): una rápida cuesta abajo y otra que tira hacia ARRIBA
-    cintas: (y, m) => ({ h: 4.6, p: [{ t: 'cinta', a: P2([X0, y], m), b: P2([6.0, y + 0.9], m), v: 2.4 }, { t: 'cinta', a: P2([X1, y + 2.4], m), b: P2([1.3, y + 3.3], m), v: -0.8 }] }),
-    embudoMolino: (y) => ({ h: 4.55, p: [{ t: 'embudo', x0: X0, x1: X1, y, cx: 3.8, hueco: 1.0, y1: y + 1.4, cuello: 0.3 }, { t: 'molino', x: 3.8, y: y + 3.2, r: 1.05, n: 4, w: 1.7 }] }),
-    // bifurcación: izquierda sube-y-baja + zigzag; derecha trampilla doble + clavos + rebotador; tobogán que junta
-    bifurca: (y, m) => { const p = [{ t: 'linea', p: [P2([1.4, y + 0.95], m), P2([3.8, y], m), P2([6.2, y + 0.95], m)] }, { t: 'linea', p: [[3.8, y], [3.8, y + 15.65]] },
-      { t: 'subebaja', x: MX(2.05, m), y: y + 2.75, l: 1.5 }];
-      [[X0, 4.45, 2.75], [3.8, 6.55, 1.35], [X0, 8.65, 2.75], [3.8, 10.75, 1.35], [X0, 12.85, 2.75]].forEach(([a, dy, bx]) => p.push({ t: 'rampa', a: P2([a, y + dy], m), b: P2([bx, y + dy + 0.8], m) }));
-      p.push({ t: 'trampilla', a: P2([3.8, y + 2.55], m), b: P2([5.55, y + 2.85], m), P: 3.4, cerrada: 2.2, fase: 0.4 }, { t: 'trampilla', a: P2([X1, y + 2.55], m), b: P2([5.55, y + 2.85], m), P: 3.4, cerrada: 2.2, fase: 0.4 });
-      p.push({ t: 'clavos', x0: m ? X0 : 3.8, x1: m ? 3.8 : X1, y0: y + 5.45, filas: 5, dx: 1.2, dy: 1.0, r: 0.17, rest: 0.5 }, { t: 'rampa', a: P2([X1, y + 10.75], m), b: P2([4.85, y + 11.65], m) }, { t: 'rebotador', x: MX(5.0, m), y: y + 13.55, r: 0.34 });
-      p.push({ t: 'rampa', a: P2([X1, y + 16.55], m), b: P2([1.6, y + 17.85], m) }); return { h: 18.55, p }; },
-    // embudo + péndulo que batea en el aire (nunca encima de una rampa) + rampa de salida
-    embudoPendulo: (y, m) => ({ h: 6.2, p: [{ t: 'embudo', x0: X0, x1: X1, y, cx: 3.8, hueco: 1.0, y1: y + 1.4, cuello: 0.2 }, { t: 'pendulo', x: MX(5.25, m), y: y + 1.75, l: 1.7, amp: 0.8, c: m ? -0.42 : 0.42, P: 2.4 }, { t: 'rampa', a: P2([X0, y + 4.2], m), b: P2([5.9, y + 5.2], m) }] }),
-    pinball: (y, m) => ({ h: 5.7, p: [{ t: 'rampa', a: P2([X1, y], m), b: P2([4.4, y + 0.7], m) }].concat([[2.2, 1.8, 0.42], [4.6, 2.6, 0.42], [1.4, 4.0, 0.38], [3.4, 4.6, 0.38], [5.8, 4.3, 0.38]].map(([x, dy, r]) => ({ t: 'rebotador', x: MX(x, m), y: y + dy, r }))) }),
-    // ESCLUSA: retiene a todas hasta que llegan 8 (o pasan 5 s) y suelta de golpe → cualquiera remonta
-    esclusa: (y) => ({ h: 7.5, p: [{ t: 'esclusa', x0: X0, x1: X1, y, v: 0.4, need: 8, wait: 5, trig: y - 4.8 }, { t: 'clavos', x0: X0, x1: X1, y0: y + 4.1, filas: 3, dx: 1.18, dy: 0.98, r: 0.17, rest: 0.5 }] }),
-    zigzag: (y, m) => ({ h: 11.2, p: [{ t: 'rampa', a: P2([X0, y], m), b: P2([6.1, y + 1.1], m) }, { t: 'goma', a: P2([X1, y + 0.4], m), b: P2([X1, y + 2.0], m) }, { t: 'rampa', a: P2([X1, y + 2.8], m), b: P2([1.5, y + 3.9], m) },
-      { t: 'goma', a: P2([X0, y + 3.2], m), b: P2([X0, y + 4.8], m) }, { t: 'rampa', a: P2([X0, y + 5.6], m), b: P2([6.1, y + 6.7], m) }, { t: 'rampa', a: P2([X1, y + 8.4], m), b: P2([1.5, y + 9.5], m) }] }),
-    molinos: (y) => ({ h: 8.8, p: [{ t: 'embudo', x0: X0, x1: X1, y, cx: 3.8, hueco: 1.8, y1: y + 1.2, cuello: 0.2 }, { t: 'molino', x: 2.45, y: y + 3.2, r: 0.95, n: 3, w: 1.9 }, { t: 'molino', x: 5.15, y: y + 3.2, r: 0.95, n: 3, w: -1.9 }, { t: 'clavos', x0: X0, x1: X1, y0: y + 5.4, filas: 3, dx: 1.18, dy: 0.98, r: 0.17, rest: 0.5 }] }),
-    // sprint final: rampas largas, embudo y un péndulo justo antes de la meta (¡foto finish!)
-    sprint: (y, m) => ({ h: 13.8, fin: true, p: [{ t: 'rampa', a: P2([X0, y], m), b: P2([6.2, y + 1.2], m) }, { t: 'rampa', a: P2([X1, y + 2.8], m), b: P2([1.4, y + 4.0], m) }, { t: 'embudo', x0: X0, x1: X1, y: y + 5.2, cx: 3.8, hueco: 1.0, y1: y + 6.8, cuello: 0.3 },
-      { t: 'pendulo', x: MX(2.35, m), y: y + 7.25, l: 1.7, amp: 0.8, c: m ? 0.42 : -0.42, P: 2.0, fase: 0.5 }, { t: 'meta', y: y + 9.8 }, { t: 'bandeja', a: [X0, y + 11], b: [X1, y + 12.6] }] }),
-  };
-  // monta un recorrido: salida + tramos en orden (cada uno empieza donde acaba el anterior) + marco + extras propios
-  function montar(lista, extra) { const P = [{ t: 'salida', x0: X0, x1: X1, y: 2.0, filas: 2 }]; let y = 3.2;
-    for (const [k, m, a] of lista) { const s = SEC[k](y, m, a); P.push(...s.p); y += s.h; }
-    P.unshift({ t: 'marco', x0: X0, x1: X1, y0: -0.6, y1: y }); return P.concat(extra(P) || []); }
-  const at = (P, t, i = 0) => P.filter((q) => q.t === t)[i];
+  // 1 · EL CIELO DE TINY (TinyQuit): aire, rebotes y viento. Propias: escalera de nubes-Tiny, ráfagas que cambian de lado,
+  // molinillo gigante, escalinata de nubes. Final: prado largo.
+  function cielo() { const P = [sal];
+    [[3.6, 0], [5.3, 1], [7.0, 0], [8.7, 1], [10.4, 0]].forEach(([y, o]) => (o ? [2.7, 4.9] : [1.6, 3.8, 6.0]).forEach((x) => P.push({ t: 'nube', x, y, r: 0.5 })));
+    P.push({ t: 'zona', ef: 'viento', x0: X0, x1: X1, y0: 11.6, y1: 17.2, fx: 4.5, P: 2.2 });
+    P.push({ t: 'embudo', x0: X0, x1: X1, y: 17.6, cx: 3.8, hueco: 0.95, y1: 19.0, cuello: 0.2 }, { t: 'hucha', x: 3.8, y: 19.4, w: 0.95, out: [3.8, 21.3], estilo: 'nube', lluvia: [1.9, 5.7] });
+    P.push({ t: 'molino', x: 3.8, y: 24.0, r: 1.8, n: 6, w: 0.9, estilo: 'molinillo' });
+    P.push({ t: 'zona', ef: 'viento', x0: X0, x1: X1, y0: 26.0, y1: 31.4, fx: 6.2, P: 1.5, fase: 0.8 });
+    [[28.5, [1.6, 3.8, 6.0]], [30.2, [2.7, 4.9]]].forEach(([y, xs]) => xs.forEach((x) => P.push({ t: 'nube', x, y, r: 0.5 })));
+    P.push(ramp([X0, 32.6], [6.0, 33.6]), ramp([X1, 35.6], [1.6, 36.7]), ramp([X0, 38.7], [6.0, 39.8]));
+    P.push({ t: 'embudo', x0: X0, x1: X1, y: 41.0, cx: 3.8, hueco: 0.95, y1: 42.6, cuello: 0.2 }, { t: 'hucha', x: 3.8, y: 43.0, w: 0.95, out: [3.8, 45.4], estilo: 'nube', lluvia: [1.0, 6.6] });
+    [[1.7, 46.6], [3.4, 47.9], [5.1, 49.2], [5.9, 50.9], [4.4, 52.3], [2.8, 53.6], [1.7, 55.0]].forEach(([x, y]) => P.push({ t: 'nube', x, y, r: 0.48 }));
+    P.push(ramp([X1, 56.8], [1.0, 58.0]));
+    P.push(...fin(60.0)); hueco(P, 31.9, 2.8); P.push({ t: 'cartel', x: 3.8, y: 33.2, w: 4.6, marca: 'TinyQuit' }); return P; }
 
-  // 10 recorridos (Jose 8 dic): al empezar solo el 1.º; si gana TU canica se abre el siguiente. Orden de Jose:
-  // 1.º el de TinyQuit, 2.º Montaña de caramelo, 3.º el de TinySave; los que aún no existen salen con candado.
+  // 2 · MONTAÑA DE CARAMELO: pegajoso y dulce. Propias: río de chocolate (cintas rápidas), piruleta-péndulo bajo el embudo,
+  // bastones de caramelo elásticos con CHICLE en las rampas, pinball de macarons y un último chicle justo antes de la meta.
+  function caramelo() { const P = [sal];
+    P.push(pegs(3.4, 6));
+    P.push({ t: 'cinta', a: [X0, 9.6], b: [6.2, 10.5], v: 3.2, estilo: 'chocolate' }, { t: 'cinta', a: [X1, 11.8], b: [1.6, 12.7], v: 2.4, estilo: 'chocolate' });
+    P.push({ t: 'embudo', x0: X0, x1: X1, y: 14.0, cx: 3.8, hueco: 1.0, y1: 15.4, cuello: 0.2 }, { t: 'pendulo', x: 5.25, y: 15.95, l: 1.7, amp: 0.8, c: 0.42, P: 2.4 }, ramp([X0, 18.4], [5.9, 19.4]));
+    P.push(ramp([X1, 21.0], [1.5, 22.1]), { t: 'goma', a: [X0, 21.4], b: [X0, 23.0] }, ramp([X0, 23.8], [6.1, 24.9]), { t: 'zona', ef: 'pegajoso', x0: 2.0, x1: 4.6, y0: 23.3, y1: 24.8 },
+      { t: 'goma', a: [X1, 24.2], b: [X1, 25.8] }, ramp([X1, 26.6], [1.5, 27.7]), { t: 'zona', ef: 'pegajoso', x0: 3.0, x1: 5.6, y0: 26.2, y1: 27.6 });
+    P.push({ t: 'esclusa', x0: X0, x1: X1, y: 29.4, v: 0.4, need: 8, wait: 4, trig: 28.3, estilo: 'chocolate' });
+    P.push({ t: 'embudo', x0: X0, x1: X1, y: 32.8, cx: 3.8, hueco: 1.0, y1: 34.2, cuello: 0.2 }, { t: 'pendulo', x: 2.35, y: 34.75, l: 1.7, amp: 0.8, c: -0.42, P: 2.1, fase: 0.9 }, ramp([X1, 37.2], [1.7, 38.2]));
+    P.push(...[[5.4, 39.4, 0.42], [3.0, 40.2, 0.42], [6.2, 41.6, 0.38], [4.2, 42.2, 0.38], [1.8, 41.9, 0.38]].map(([x, y, r]) => ({ t: 'rebotador', x, y, r })));
+    P.push(pegs(43.8, 2), ramp([X0, 46.4], [6.4, 47.7]), { t: 'zona', ef: 'pegajoso', x0: 3.6, x1: 6.0, y0: 46.4, y1: 47.7 }, ramp([X1, 49.2], [1.3, 50.4]));
+    P.push(...fin(52.4), { t: 'cartel', x: 3.8, y: 31.1, w: 4.2 }); return P; }
+
+  // 3 · ISLA DEL AHORRO (TinySave): Savy-huchas que se TRAGAN las canicas y las escupen al azar, balanzas, cintas de monedas
+  // a distintas velocidades (una tira hacia ARRIBA) y la caja registradora que se abre. Final: cinta rápida a la meta.
+  function ahorro() { const P = [sal];
+    P.push(pegs(3.4, 4));
+    P.push({ t: 'embudo', x0: X0, x1: X1, y: 7.4, cx: 3.8, hueco: 0.95, y1: 9.0, cuello: 0.2 }, { t: 'hucha', x: 3.8, y: 9.4, w: 0.95, out: [3.8, 12.2] }, { t: 'linea', p: [[1.4, 13.7], [3.8, 12.8], [6.2, 13.7]] });
+    P.push({ t: 'subebaja', x: 1.9, y: 15.6, l: 1.5 }, { t: 'subebaja', x: 5.7, y: 15.6, l: 1.5 });
+    P.push({ t: 'cinta', a: [X0, 18.5], b: [6.0, 19.3], v: 2.6 }, { t: 'cinta', a: [X1, 20.8], b: [1.3, 21.7], v: -0.8 }, { t: 'cinta', a: [X0, 23.2], b: [6.0, 24.0], v: 1.2 });
+    P.push({ t: 'embudo', x0: X0, x1: X1, y: 25.6, cx: 3.8, hueco: 0.95, y1: 27.2, cuello: 0.2 }, { t: 'hucha', x: 3.8, y: 27.6, w: 0.95, out: [3.8, 30.4], lluvia: [1.8, 5.8], junta: 4, espera: 4 }, { t: 'linea', p: [[1.2, 31.9], [3.8, 31.0], [6.4, 31.9]] });
+    P.push(pegs(33.4, 4));
+    P.push({ t: 'trampilla', a: [X0, 37.9], b: [3.8, 38.2], P: 3.0, cerrada: 1.25, fase: 0.3, estilo: 'caja' }, { t: 'trampilla', a: [X1, 37.9], b: [3.8, 38.2], P: 3.0, cerrada: 1.25, fase: 0.3, estilo: 'caja' });
+    P.push({ t: 'cinta', a: [X0, 42.4], b: [6.6, 43.2], v: 3.0 }, ramp([X1, 44.6], [1.0, 45.6]));
+    P.push(...fin(47.6), { t: 'cartel', x: 3.8, y: 40.3, w: 4.6, marca: 'TinySave' }); return P; }
+
+  // 4 · CASTILLO DE HIELO: todo RESBALA. Propias: toboganes de hielo (sin roce), copo de nieve gigante, half-pipe de hielo
+  // con un agujero en el centro, bobsleigh con muros de nieve elásticos, copos dobles. Final: rampa helada.
+  function hielo() { const P = [sal];
+    P.push(pegs(3.4, 5, { estilo: 'hielo' }));
+    P.push(ramp([X0, 9.0], [6.4, 10.6]), { t: 'zona', ef: 'hielo', x0: X0, x1: 6.4, y0: 8.4, y1: 10.6 }, ramp([X1, 12.2], [2.4, 13.5]), { t: 'zona', ef: 'hielo', x0: 2.4, x1: X1, y0: 11.6, y1: 13.5 });
+    P.push({ t: 'molino', x: 3.8, y: 17.0, r: 1.6, n: 6, w: -1.3, estilo: 'copo' });
+    P.push({ t: 'linea', p: [[X0, 20.0], [1.2, 21.6], [2.4, 22.4], [3.35, 22.6], [3.35, 23.2]] }, { t: 'linea', p: [[X1, 20.0], [6.4, 21.6], [5.2, 22.4], [4.25, 22.6], [4.25, 23.2]] }, { t: 'zona', ef: 'hielo', x0: X0, x1: X1, y0: 19.0, y1: 22.6 });
+    P.push(pegs(24.8, 3, { estilo: 'hielo' }));
+    P.push({ t: 'esclusa', x0: X0, x1: X1, y: 28.0, v: 0.4, need: 7, wait: 4, trig: 26.9, estilo: 'hielo' });
+    P.push(ramp([X0, 32.0], [6.2, 33.4]), { t: 'zona', ef: 'hielo', x0: X0, x1: 6.2, y0: 31.4, y1: 33.4 }, { t: 'goma', a: [X1, 32.4], b: [X1, 34.0], estilo: 'nieve' }, ramp([X1, 35.0], [1.4, 36.4]), { t: 'zona', ef: 'hielo', x0: 1.4, x1: X1, y0: 34.4, y1: 36.4 },
+      { t: 'goma', a: [X0, 35.4], b: [X0, 37.0], estilo: 'nieve' }, ramp([X0, 38.0], [6.2, 39.4]), { t: 'zona', ef: 'hielo', x0: X0, x1: 6.2, y0: 37.4, y1: 39.4 });
+    P.push({ t: 'embudo', x0: X0, x1: X1, y: 40.4, cx: 3.8, hueco: 1.8, y1: 41.6, cuello: 0.2 }, { t: 'molino', x: 2.45, y: 43.8, r: 0.95, n: 6, w: 1.9, estilo: 'copo' }, { t: 'molino', x: 5.15, y: 43.8, r: 0.95, n: 6, w: -1.9, estilo: 'copo' });
+    P.push(ramp([X0, 46.6], [6.6, 48.2]), { t: 'zona', ef: 'hielo', x0: X0, x1: 6.6, y0: 46.0, y1: 48.2 });
+    P.push(...fin(50.2), { t: 'cartel', x: 3.8, y: 29.7, w: 4.2 }); return P; }
+
+  // 5 · EL VOLCÁN: explosivo. Propias: lluvia de rocas, CRÁTERES con géiser que lanza las canicas por los aires, cintas de
+  // lava, suelo de géiseres que saltan por turnos. Final: segundo cráter y cinta de lava a la meta.
+  function volcan() { const P = [sal];
+    [[4.0, [1.6, 3.8, 6.0]], [5.8, [2.7, 4.9]], [7.6, [1.6, 3.8, 6.0]]].forEach(([y, xs]) => xs.forEach((x) => P.push({ t: 'rebotador', x, y, r: 0.42 })));
+    P.push({ t: 'linea', p: [[X0, 10.0], [2.6, 11.9], [3.35, 12.25], [3.35, 12.8]] }, { t: 'linea', p: [[X1, 10.0], [5.0, 11.9], [4.25, 12.25], [4.25, 12.8]] }, { t: 'geiser', x: 3.8, y: 12.4, w: 1.6, h: 1.3, P: 1.1, on: 0.28, F: 28 });
+    P.push({ t: 'cinta', a: [X0, 14.4], b: [6.4, 15.3], v: 2.8, estilo: 'lava' }, { t: 'cinta', a: [X1, 16.8], b: [1.2, 17.7], v: 2.8, estilo: 'lava' });
+    P.push(ramp([X0, 20.5], [6.6, 21.5]), ...[[1.8, 0], [3.6, 0.6], [5.4, 1.2]].map(([x, f]) => ({ t: 'geiser', x, y: 20.5 + (x - X0) / 6.3 * 1.0, w: 1.1, h: 2.0, P: 1.5, on: 0.4, F: 34, fase: f })));
+    P.push(pegs(23.8, 3, { estilo: 'roca' }), ...[[1.6, 27.0], [3.8, 27.6], [6.0, 27.0], [2.7, 28.9], [4.9, 28.9]].map(([x, y]) => ({ t: 'rebotador', x, y, r: 0.42 })));
+    P.push({ t: 'linea', p: [[X0, 31.4], [2.6, 33.2], [3.35, 33.55], [3.35, 34.1]] }, { t: 'linea', p: [[X1, 31.4], [5.0, 33.2], [4.25, 33.55], [4.25, 34.1]] }, { t: 'hucha', estilo: 'crater', x: 3.8, y: 33.4, w: 0.9, out: [3.8, 33.3], lanza: [3.2, 8.5], junta: 4, espera: 5 });
+    P.push({ t: 'cinta', a: [X0, 35.4], b: [6.4, 36.0], v: 2.6, estilo: 'lava', cambia: 1.6 }, ramp([X1, 37.8], [1.3, 38.8]));
+    P.push(...fin(40.8)); hueco(P, 30.3, 2.2); P.push({ t: 'cartel', x: 3.8, y: 31.7, w: 4.4 }); return P; }
+
+  // 10 recorridos (Jose 8 dic): al empezar solo el 1.º; si gana TU canica se abre el siguiente.
   const PISTAS = [
-    // EL CIELO DE TINY (TinyQuit): propio = nubes saltarinas (al principio y antes del sprint). Cartel grande de TinyQuit.
-    { id: 'cielo', name: 'El cielo de Tiny', tema: 'cielo', marca: 'TinyQuit', oficial: true, ancho: 7.6, dur: [30, 62],
-      piezas: montar([['nubes', 0, 4], ['embudoMolino'], ['bifurca', 1], ['embudoPendulo', 1], ['pinball', 1], ['esclusa'], ['zigzag', 0], ['molinos'], ['nubes', 1, 3], ['sprint', 0]],
-        (P) => [{ t: 'cartel', x: 3.8, y: 6.0, w: 5.2, marca: 'TinyQuit' }, { t: 'cartel', x: 3.8, y: at(P, 'meta').y - 6, w: 5.2, marca: 'TinyQuit' }]) },
-    // MONTAÑA DE CARAMELO: propio = chicle pegajoso en el zigzag (frena a la que pasa por encima)
-    { id: 'caramelo', name: 'Montaña de caramelo', tema: 'caramelo', marca: 'TinyQuit', oficial: true, ancho: 7.6, dur: [32, 62],
-      piezas: montar([['lluvia', 0, 7], ['embudoMolino'], ['bifurca', 0], ['embudoPendulo', 0], ['pinball', 0], ['esclusa'], ['zigzag', 0], ['molinos'], ['sprint', 0]],
-        (P) => { const r = P.filter((q) => q.t === 'rampa' && q.a[0] === X0 && q.b[0] === 6.1)[1]; return [{ t: 'zona', ef: 'pegajoso', x0: 2.0, x1: 4.6, y0: r.a[1] - 0.6, y1: r.a[1] + 0.9 }, { t: 'cartel', x: 3.8, y: 6.2, w: 4.6 }]; }) },
-    // ISLA DEL AHORRO (TinySave): propio = cintas de monedas (una rápida, otra que sube); cartel de TinySave
-    { id: 'ahorro', name: 'Isla del Ahorro', tema: 'ahorro', marca: 'TinySave', oficial: true, ancho: 7.6, dur: [32, 62],
-      piezas: montar([['lluvia', 0, 5], ['cintas', 0], ['embudoMolino'], ['bifurca', 1], ['embudoPendulo', 0], ['pinball', 0], ['esclusa'], ['zigzag', 1], ['molinos'], ['sprint', 1]],
-        (P) => [{ t: 'cartel', x: 3.8, y: 5.4, w: 5.2, marca: 'TinySave' }, { t: 'cartel', x: 3.8, y: at(P, 'meta').y - 6, w: 5.2, marca: 'TinySave' }]) },
+    { id: 'cielo', name: 'El cielo de Tiny', tema: 'cielo', marca: 'TinyQuit', oficial: true, ancho: 7.6, dur: [22, 62], piezas: cielo() },
+    { id: 'caramelo', name: 'Montaña de caramelo', tema: 'caramelo', oficial: true, ancho: 7.6, dur: [22, 62], piezas: caramelo() },
+    { id: 'ahorro', name: 'Isla del Ahorro', tema: 'ahorro', marca: 'TinySave', oficial: true, ancho: 7.6, dur: [22, 62], piezas: ahorro() },
+    { id: 'hielo', name: 'Castillo de hielo', tema: 'hielo', oficial: true, ancho: 7.6, dur: [22, 62], piezas: hielo() },
+    { id: 'volcan', name: 'El volcán', tema: 'volcan', oficial: true, ancho: 7.6, dur: [18, 62], piezas: volcan() },
     { id: 'juguetes', name: 'Fábrica de juguetes', tema: 'juguetes', pronto: true },
-    { id: 'volcan', name: 'El volcán', tema: 'volcan', pronto: true },
-    { id: 'hielo', name: 'Castillo de hielo', tema: 'hielo', pronto: true },
     { id: 'selva', name: 'Selva con cascadas', tema: 'selva', pronto: true },
     { id: 'mar', name: 'Barco pirata', tema: 'mar', pronto: true },
     { id: 'espacio', name: 'Estación espacial', tema: 'espacio', pronto: true },
     { id: 'feria', name: 'La feria', tema: 'feria', pronto: true },
   ];
-  root.TQCanicasDatos = { CANICAS, TEMAS, PISTAS, SEC };
+  root.TQCanicasDatos = { CANICAS, TEMAS, PISTAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TQCanicasDatos;
 })(typeof window !== 'undefined' ? window : globalThis);

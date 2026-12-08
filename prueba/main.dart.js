@@ -33907,7 +33907,7 @@ QC:function QC(){},
 bvL(){var s
 if($.bfa)return
 $.bfa=!0
-try{A.k1(v.G,"eval","(function(){ if(window.__tqCodeP) return; var B='assets/assets/games/';\n      var F=['encuentra.js','pesca.js','three.min.js','golf3d.js','golf3d_tr.js','golf3d.css','bolas.js','golf_fisica.js','golf_hoyos.js','golf.js','torre.js','arco.js','rayos.js','verdad.js','reloj.js','planck.min.js','canicas_marca.js','canicas_pistas.js','canicas.js'];\n      var code={}; window.__tqFont={};\n      var all=[fetch(B+'juego.html').then(function(r){return r.ok?r.text():null;}).then(function(t){ if(t) window.__tqHtml=t; })];\n      F.forEach(function(f){ all.push(fetch(B+f).then(function(r){return r.ok?r.text():null;}).then(function(t){ if(t) code[f]=t; })); });\n      all.push(fetch('assets/assets/fonts/Fredoka.ttf').then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){ if(b) window.__tqFont.f=b; }));\n      all.push(fetch('assets/assets/fonts/Nunito.ttf').then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){ if(b) window.__tqFont.n=b; }));\n      window.__tqCodeP=Promise.all(all.map(function(p){return p.catch(function(){});})).then(function(){ window.__tqCode=code; });\n    })();",t.X)}catch(s){}},
+try{A.k1(v.G,"eval","(function(){ if(window.__tqCodeP) return; var B='assets/assets/games/';\n      var F=['encuentra.js','pesca.js','three.min.js','golf3d.js','golf3d_tr.js','golf3d.css','bolas.js','golf_fisica.js','golf_hoyos.js','golf.js','torre.js','arco.js','rayos.js','verdad.js','reloj.js','planck.min.js','canicas_marca.js','canicas_fondos.js','canicas_pistas.js','canicas.js'];\n      var code={}; window.__tqFont={};\n      var all=[fetch(B+'juego.html').then(function(r){return r.ok?r.text():null;}).then(function(t){ if(t) window.__tqHtml=t; })];\n      F.forEach(function(f){ all.push(fetch(B+f).then(function(r){return r.ok?r.text():null;}).then(function(t){ if(t) code[f]=t; })); });\n      all.push(fetch('assets/assets/fonts/Fredoka.ttf').then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){ if(b) window.__tqFont.f=b; }));\n      all.push(fetch('assets/assets/fonts/Nunito.ttf').then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){ if(b) window.__tqFont.n=b; }));\n      window.__tqCodeP=Promise.all(all.map(function(p){return p.catch(function(){});})).then(function(){ window.__tqCode=code; });\n    })();",t.X)}catch(s){}},
 bf9(a,b,c){var s=new A.aF4(a,b)
 s.ags(a,b,c)
 return s},
@@ -114566,7 +114566,7 @@ i.push(B.d6)
 d5=a5.a.c.c4?" \xb7 "+A.i(d3,A.j(d3)):""
 i.push(A.cw(A.bQ(a6,A.o("TinyQuit 1.0.0 (v20 prueba) \xb7 beta"+d5,a6,a6,a6,A.S(12,d6?A.b(b2):B.B,a6,0,800),a6,a6,a6),B.I,!1,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a5.gay4(),a6,a6,a6,a6,a6,a6),a6,a6))
 d5=A.i(d4,A.j(d4))
-i.push(new A.aQ(B.lL,A.cw(A.o(d5+": 08/12/2026 12:21",a6,a6,a6,A.S(12,d6?A.b(b2):B.B,a6,0,800),a6,a6,a6),a6,a6),a6))
+i.push(new A.aQ(B.lL,A.cw(A.o(d5+": 08/12/2026 14:02",a6,a6,a6,A.S(12,d6?A.b(b2):B.B,a6,0,800),a6,a6,a6),a6,a6),a6))
 i.push(B.a1)
 return A.ad(i,B.ai,a6,B.i,B.k)}}
 A.aI6.prototype={
