@@ -33907,7 +33907,7 @@ QC:function QC(){},
 bvL(){var s
 if($.bfa)return
 $.bfa=!0
-try{A.k1(v.G,"eval","(function(){ if(window.__tqCodeP) return; var B='assets/assets/games/';\n      var F=['encuentra.js','pesca.js','three.min.js','golf3d.js','golf3d_tr.js','golf3d.css','bolas.js','golf_fisica.js','golf_hoyos.js','golf.js','torre.js','arco.js','rayos.js','verdad.js','reloj.js','planck.min.js','canicas_pistas.js','canicas.js'];\n      var code={}; window.__tqFont={};\n      var all=[fetch(B+'juego.html').then(function(r){return r.ok?r.text():null;}).then(function(t){ if(t) window.__tqHtml=t; })];\n      F.forEach(function(f){ all.push(fetch(B+f).then(function(r){return r.ok?r.text():null;}).then(function(t){ if(t) code[f]=t; })); });\n      all.push(fetch('assets/assets/fonts/Fredoka.ttf').then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){ if(b) window.__tqFont.f=b; }));\n      all.push(fetch('assets/assets/fonts/Nunito.ttf').then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){ if(b) window.__tqFont.n=b; }));\n      window.__tqCodeP=Promise.all(all.map(function(p){return p.catch(function(){});})).then(function(){ window.__tqCode=code; });\n    })();",t.X)}catch(s){}},
+try{A.k1(v.G,"eval","(function(){ if(window.__tqCodeP) return; var B='assets/assets/games/';\n      var F=['encuentra.js','pesca.js','three.min.js','golf3d.js','golf3d_tr.js','golf3d.css','bolas.js','golf_fisica.js','golf_hoyos.js','golf.js','torre.js','arco.js','rayos.js','verdad.js','reloj.js','planck.min.js','canicas_marca.js','canicas_pistas.js','canicas.js'];\n      var code={}; window.__tqFont={};\n      var all=[fetch(B+'juego.html').then(function(r){return r.ok?r.text():null;}).then(function(t){ if(t) window.__tqHtml=t; })];\n      F.forEach(function(f){ all.push(fetch(B+f).then(function(r){return r.ok?r.text():null;}).then(function(t){ if(t) code[f]=t; })); });\n      all.push(fetch('assets/assets/fonts/Fredoka.ttf').then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){ if(b) window.__tqFont.f=b; }));\n      all.push(fetch('assets/assets/fonts/Nunito.ttf').then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){ if(b) window.__tqFont.n=b; }));\n      window.__tqCodeP=Promise.all(all.map(function(p){return p.catch(function(){});})).then(function(){ window.__tqCode=code; });\n    })();",t.X)}catch(s){}},
 bf9(a,b,c){var s=new A.aF4(a,b)
 s.ags(a,b,c)
 return s},
@@ -114566,7 +114566,7 @@ i.push(B.d6)
 d5=a5.a.c.c4?" \xb7 "+A.i(d3,A.j(d3)):""
 i.push(A.cw(A.bQ(a6,A.o("TinyQuit 1.0.0 (v20 prueba) \xb7 beta"+d5,a6,a6,a6,A.S(12,d6?A.b(b2):B.B,a6,0,800),a6,a6,a6),B.I,!1,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a6,a5.gay4(),a6,a6,a6,a6,a6,a6),a6,a6))
 d5=A.i(d4,A.j(d4))
-i.push(new A.aQ(B.lL,A.cw(A.o(d5+": 08/12/2026 11:35",a6,a6,a6,A.S(12,d6?A.b(b2):B.B,a6,0,800),a6,a6,a6),a6,a6),a6))
+i.push(new A.aQ(B.lL,A.cw(A.o(d5+": 08/12/2026 12:21",a6,a6,a6,A.S(12,d6?A.b(b2):B.B,a6,0,800),a6,a6,a6),a6,a6),a6))
 i.push(B.a1)
 return A.ad(i,B.ai,a6,B.i,B.k)}}
 A.aI6.prototype={
@@ -130215,7 +130215,6 @@ B.ul=new A.K(0.2,0,0,0,B.m)
 B.a1M=new A.K(0.4,0.7843137254901961,0.7843137254901961,0.7843137254901961,B.m)
 B.zF=new A.K(1,0.8901960784313725,0.9490196078431372,0.9921568627450981,B.m)
 B.hM=new A.K(0.12156862745098039,0.13333333333333333,0.19607843137254902,0.30980392156862746,B.m)
-B.B=new A.K(1,0.35294117647058826,0.403921568627451,0.5215686274509804,B.m)
 B.hN=new A.K(0.34901960784313724,0.6274509803921569,0.7843137254901961,0.9215686274509803,B.m)
 B.zG=new A.K(0.1607843137254902,0.13725490196078433,0.4117647058823529,0.6862745098039216,B.m)
 B.a1Q=new A.K(0.5333333333333333,0.13333333333333333,0.19607843137254902,0.30980392156862746,B.m)
@@ -130274,6 +130273,7 @@ B.jz=new A.K(0.1803921568627451,0.13725490196078433,0.4117647058823529,0.6862745
 B.a2S=new A.K(1,1,0.49411764705882355,0.7137254901960784,B.m)
 B.a2V=new A.K(0.03137254901960784,0.6196078431372549,0.6196078431372549,0.6196078431372549,B.m)
 B.a2W=new A.K(0.9019607843137255,1,1,1,B.m)
+B.B=new A.K(1,0.20392156862745098,0.25882352941176473,0.37254901960784315,B.m)
 B.a2Y=new A.K(1,0.984313725490196,0.984313725490196,0.9803921568627451,B.m)
 B.a2Z=new A.K(1,0.043137254901960784,0.06274509803921569,0.18823529411764706,B.m)
 B.a30=new A.K(1,1,0.35294117647058826,0.43137254901960786,B.m)

@@ -29,7 +29,7 @@ var __P=null; try{ if(window.parent!==window && window.parent.__tqCode) __P=wind
     if(c){ var t=document.createElement(/\.css$/.test(src)?'style':'script'); t.textContent=c; (/\.css$/.test(src)?document.head:document.body).appendChild(t); r(); return; } // desde la memoria de la app: al instante
     if(/\.css$/.test(src)){ var ln=document.createElement('link'); ln.rel='stylesheet'; ln.href=src; ln.onload=r; ln.onerror=r; document.head.appendChild(ln); return; }
     var s=document.createElement('script');s.src=src;s.onload=r;s.onerror=r;document.body.appendChild(s);});};
-  var FILES={torre:['torre.js'],rayos:['rayos.js'],verdad:['verdad.js'],reloj:['reloj.js'],pesca:['pesca.js'],encuentra:['encuentra.js'],canicas:['planck.min.js','canicas_pistas.js','canicas.js'],golf:['bolas.js','golf_fisica.js','golf_hoyos.js','golf.js'],arco:['arco.js']};
+  var FILES={torre:['torre.js'],rayos:['rayos.js'],verdad:['verdad.js'],reloj:['reloj.js'],pesca:['pesca.js'],encuentra:['encuentra.js'],canicas:['planck.min.js','canicas_marca.js','canicas_pistas.js','canicas.js'],golf:['bolas.js','golf_fisica.js','golf_hoyos.js','golf.js'],arco:['arco.js']};
   // v8: precarga del golf 3D (la app la pide al abrir la lista de juegos): se leen three.js y el juego sin montarlo
   var g3files=function(){ if(window.__g3load) return window.__g3load; window.__g3load=load('golf3d.css').then(function(){return load('three.min.js');}).then(function(){return load('golf3d_tr.js');}).then(function(){return load('bolas.js');}).then(function(){return load('golf3d.js');}); return window.__g3load; };
   // 9.0: precarga inteligente de CUALQUIER juego (el último jugado): se leen sus archivos sin montarlo
