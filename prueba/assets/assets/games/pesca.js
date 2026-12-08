@@ -1189,7 +1189,7 @@
     if (!H) return; e.preventDefault(); ac(); const s = H.s, p = toL(e);
     try { H.canvas.setPointerCapture(e.pointerId); } catch (er) { /* nada */ }
     if (s.book) { const bk = s.book; if (hit(bk.close, p, 8)) { s.book = null; return; } for (const t of bk.tabs) if (hit(t, p)) { bk.place = t.p.id; bk.sel = null; bk.anim = null; return; } for (const c of bk.cells) if (hit(c, p, 2)) { bk.sel = c.f.id; return; } return; }
-    if (s.pick) { for (const b of s.pickHits || []) if (hit(b, p)) { if (placeOpen(s, b.p)) { if (s.place !== b.p.id) { s.place = b.p.id; initPlace(s); save(s); } s.pick = false; } else { const pf = PLACES.find((q) => q.id === b.p.from); say(s, tf('Se abre con {a}', `${b.p.need} ${TQT('especies de')} ${TQT(pf.name).toLowerCase()}`), 2.4); } return; } s.pick = false; return; }
+    if (s.pick) { for (const b of s.pickHits || []) if (hit(b, p)) { if (placeOpen(s, b.p)) { if (s.place !== b.p.id) { s.place = b.p.id; initPlace(s); save(s); } if (s.carSel) delete s.carSel.place; /* 9.0 (Jose 8 dic): el menú de inicio sigue al lugar elegido arriba */ s.pick = false; } else { const pf = PLACES.find((q) => q.id === b.p.from); say(s, tf('Se abre con {a}', `${b.p.need} ${TQT('especies de')} ${TQT(pf.name).toLowerCase()}`), 2.4); } return; } s.pick = false; return; }
     if (s.phase === 'card') { if (hit(UI.card, p, 8) && s.card.t > .4) { const c = s.card; s.card = null; s.phase = 'idle'; setFace(s, 'calm'); if (c.isNew) s.book = { place: c.f.p, sel: c.f.id, anim: { id: c.f.id }, t: 0 }; } return; }
     for (const b of UI.top) if (hit(b, p, 2)) { const calm = s.phase === 'idle';
       if (b.k === 'sound') music(s, !s.playing);
