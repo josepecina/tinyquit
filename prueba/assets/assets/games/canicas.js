@@ -134,7 +134,7 @@
     // pedrusco (volcán): una roca enorme baja rodando por la rampa cada P s y arrastra lo que pilla; al final se hunde en la lava (dibujo: pedrusco)
     pedrusco: (p) => ({ mover: (W, V) => { const b = W.createBody({ type: 'dynamic', position: V(p.a[0], p.a[1] - p.r - 0.05), bullet: true, angularDamping: 0.05 }); b.createFixture(PL.Circle(p.r), { density: 6, friction: 0.6, restitution: 0.1 });
       const st = { b, p, vivo: true, ciclo: -1, up: (T, dt, race) => { const c = Math.floor((T + (p.fase || 0)) / p.P), sx = p.a[0], sy = p.a[1] - p.r - 0.05, libre = !race || race.mar.every((m) => m.held || Math.hypot(m.b.getPosition().x - sx, m.b.getPosition().y - sy) > p.r + 0.45); if (c !== st.ciclo && libre) { st.ciclo = c; /* (14 dic) solo aparece si su sitio está libre: nunca encima de una canica */ b.setActive(true); st.vivo = true; b.setPosition(V(p.a[0], p.a[1] - p.r - 0.05)); b.setLinearVelocity(V(p.dir * 0.8, 0)); b.setAngularVelocity(0); }
-        if (st.vivo) { const q = b.getPosition(); if ((p.dir > 0 ? q.x > p.b[0] : q.x < p.b[0]) || q.y > p.b[1] + 0.6) { st.vivo = false; b.setActive(false); } } } }; return st; } }),
+        if (st.vivo) { const q = b.getPosition(); if ((p.dir > 0 ? q.x > p.b[0] : q.x < p.b[0]) || q.y > p.b[1] + 0.6) { /* (Jose 14 dic) no desaparece de golpe: su dibujo sigue rodando hasta salir de la pantalla */ const v = b.getLinearVelocity(); st.sale = { x: q.x, y: q.y, vx: Math.abs(v.x) < 1.6 ? p.dir * 1.6 : v.x, vy: Math.min(v.y, 1), a: b.getAngle(), w: b.getAngularVelocity() || p.dir * 3, T }; st.vivo = false; b.setActive(false); } } } }; return st; } }),
     // barra de hielo (castillo): aguanta las canicas y se resquebraja con cada una que llega; con la 3.ª se ROMPE y ya no vuelve (dibujo: rompe)
     rompe: (p) => ({ mover: (W, V) => { const b = W.createBody({ type: 'static' }); b.createFixture(PL.Edge(V(p.x0, p.y), V(p.x1, p.y)), { friction: 0.35, restitution: 0.12 });
       const st = { b, p, n: 0, roto: -1, ids: new Set(), first: -1, up: (T, dt, race) => { if (st.roto >= 0 || !race || !race.go) return;
@@ -352,15 +352,28 @@
   // Todas con degradados y volumen (estilo cozy de la app). Lo que se mueve se pinta desde su cuerpo físico: lo que se ve = lo que choca.
   const NUEVAS = ['piston', 'desliza', 'yoyo', 'puente', 'bisagra', 'olas', 'cubierta', 'laser', 'orbita', 'pedrusco', 'rompe'];
   function gradV(ctx, y0, y1, a, b) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+  // (Jose 14 dic) agua de la selva: chorros que caen hasta la rampa y una lámina de agua que corre POR la rampa (como el chicle: el agua está en la pista)
+  function aguaPista(ctx, tr, q, RT) { ctx.save(); ctx.lineCap = 'round';
+    const rp = tr.piezas.find((p) => p.t === 'rampa' && Math.max(p.a[0], p.b[0]) > q.x0 && Math.min(p.a[0], p.b[0]) < q.x1 && Math.max(p.a[1], p.b[1]) >= q.y0 - 0.2 && Math.min(p.a[1], p.b[1]) <= q.y1 + 0.4);
+    const yy = rp ? (x) => rp.a[1] + (x - rp.a[0]) / (rp.b[0] - rp.a[0]) * (rp.b[1] - rp.a[1]) : null;
+    if (q.ef === 'corriente') { const n = 4, w = q.x1 - q.x0;
+      /* repisa de roca con musgo de la que sale el agua (nada cae del aire) */ ctx.fillStyle = '#5E6B5A'; rr(ctx, q.x0 - 0.15, q.y0 - 0.32, w + 0.3, 0.34, 0.17); ctx.fill(); ctx.fillStyle = '#6FBF5A'; rr(ctx, q.x0 - 0.15, q.y0 - 0.36, w + 0.3, 0.13, 0.07); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(ctx, q.x0, q.y0 - 0.22, w, 0.05, 0.03); ctx.fill();
+      for (let i = 0; i < n; i++) { const x = q.x0 + (i + 0.5) * w / n + Math.sin(i * 2.1) * 0.12, yb = yy && x >= Math.min(rp.a[0], rp.b[0]) && x <= Math.max(rp.a[0], rp.b[0]) ? yy(x) - 0.12 : q.y1, x2 = x + (q.fx || 0) * 0.04 * (yb - q.y0) / 2;
+        const g = ctx.createLinearGradient(0, q.y0, 0, yb); g.addColorStop(0, 'rgba(170,230,255,.8)'); g.addColorStop(0.25, 'rgba(150,220,250,.65)'); g.addColorStop(1, 'rgba(90,190,240,.75)');
+        ctx.strokeStyle = g; ctx.lineWidth = 0.2 + (i % 2) * 0.06; ctx.beginPath(); ctx.moveTo(x, q.y0); ctx.quadraticCurveTo(x, (q.y0 + yb) / 2, x2, yb); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 0.05; ctx.setLineDash([0.18, 0.42]); ctx.lineDashOffset = -RT * 3.2 - i * 0.3; ctx.beginPath(); ctx.moveTo(x, q.y0); ctx.quadraticCurveTo(x, (q.y0 + yb) / 2, x2, yb); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; for (let k = 0; k < 3; k++) { const ph = (RT * 2.4 + i * 0.7 + k * 0.33) % 1; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.arc(x2 + (k - 1) * 0.16 * (0.5 + ph), yb - ph * 0.3, 0.05 + 0.03 * (1 - ph), 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; } }
+    if (yy) { const x0 = Math.max(q.x0 - (q.ef === 'agua' ? 0 : 0.6), Math.min(rp.a[0], rp.b[0])), x1 = Math.min(q.x1 + (q.ef === 'agua' ? 0 : 0.6), Math.max(rp.a[0], rp.b[0])), baja = rp.b[1] > rp.a[1] ? Math.sign(rp.b[0] - rp.a[0]) : Math.sign(rp.a[0] - rp.b[0]), dir = q.fx ? Math.sign(q.fx) : baja;
+      const path = (off) => { ctx.beginPath(); for (let x = x0; x <= x1 + 0.001; x += 0.1) ctx.lineTo(x, yy(x) - off + Math.sin(x * 4 - RT * 5 * dir) * 0.02); };
+      ctx.strokeStyle = 'rgba(70,180,235,.8)'; ctx.lineWidth = 0.2; path(0.13); ctx.stroke();
+      ctx.strokeStyle = 'rgba(170,235,255,.9)'; ctx.lineWidth = 0.07; path(0.2); ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 0.05; ctx.setLineDash([0.14, 0.36]); ctx.lineDashOffset = -RT * 2.6 * dir; path(0.15); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; for (let k = 0; k < 5; k++) { const u = ((k * 0.21 + RT * 0.55 * dir) % 1 + 1) % 1, x = x0 + u * (x1 - x0); ctx.beginPath(); ctx.arc(x, yy(x) - 0.3 - Math.abs(Math.sin(RT * 6 + k)) * 0.08, 0.035, 0, TAU); ctx.fill(); } }
+    ctx.restore(); }
   function drawNuevas(ctx, tr, race, RT, vis, T) {
     // —— zonas: cascada (corriente), río (agua), ingravidez, remolino ——
     for (const q of tr.piezas) if (q.t === 'zona' && vis(q.y0, q.y1)) {
-      if (q.ef === 'corriente') { /* dibujo: zona-corriente (cascada) */ ctx.save(); const w = q.x1 - q.x0; ctx.fillStyle = gradV(ctx, q.y0, q.y1, 'rgba(160,225,255,.30)', 'rgba(90,190,240,.42)'); rr(ctx, q.x0, q.y0, w, q.y1 - q.y0, 0.25); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineCap = 'round'; for (let i = 0; i < 11; i++) { const x = q.x0 + (i + 0.5) * w / 11, L = 0.5 + (i % 3) * 0.25, y = q.y0 + (((i * 0.83 + RT * 3.4) % (q.y1 - q.y0)) + (q.y1 - q.y0)) % (q.y1 - q.y0); ctx.lineWidth = 0.04 + (i % 2) * 0.03; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (q.fx || 0) * 0.02, Math.min(q.y1, y + L)); ctx.stroke(); }
-        ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 6; i++) { const x = q.x0 + w * (0.1 + i * 0.16), b = 0.06 + 0.04 * Math.abs(Math.sin(RT * 4 + i)); ctx.beginPath(); ctx.arc(x, q.y1 - 0.05, b, 0, TAU); ctx.fill(); } ctx.restore(); }
-      else if (q.ef === 'agua') { /* dibujo: zona-agua (río) */ ctx.save(); const top = q.y0 + 0.35; ctx.fillStyle = gradV(ctx, top, q.y1, 'rgba(70,190,215,.55)', 'rgba(30,120,170,.7)'); ctx.beginPath(); ctx.moveTo(q.x0, q.y1); for (let x = q.x0; x <= q.x1 + 0.01; x += 0.2) ctx.lineTo(x, top + Math.sin(x * 3 + RT * 2.2) * 0.06); ctx.lineTo(q.x1, q.y1); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 0.05; ctx.beginPath(); for (let x = q.x0; x <= q.x1 + 0.01; x += 0.2) ctx.lineTo(x, top + Math.sin(x * 3 + RT * 2.2) * 0.06); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 0.035; for (let i = 0; i < 7; i++) { const x = q.x0 + ((i * 1.1 + RT * 0.9 * Math.sign(q.fx || 1)) % (q.x1 - q.x0) + (q.x1 - q.x0)) % (q.x1 - q.x0), y = top + 0.3 + (i % 3) * 0.25; if (y < q.y1 - 0.1) { ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 0.2, y - 0.06, x + 0.4, y); ctx.stroke(); } } ctx.restore(); }
+      if (q.ef === 'corriente' || q.ef === 'agua') { /* dibujo: zona-corriente (cascada) · dibujo: zona-agua (río) — (Jose 14 dic) sin rectángulos: el agua va SOBRE la pista */ aguaPista(ctx, tr, q, RT); }
       else if (q.ef === 'ingravidez') { /* dibujo: zona-ingravidez */ ctx.save(); const w = q.x1 - q.x0; ctx.fillStyle = gradV(ctx, q.y0, q.y1, 'rgba(150,120,255,.10)', 'rgba(120,220,255,.20)'); rr(ctx, q.x0, q.y0, w, q.y1 - q.y0, 0.3); ctx.fill();
         ctx.strokeStyle = 'rgba(190,170,255,.55)'; ctx.lineWidth = 0.04; ctx.setLineDash([0.2, 0.16]); rr(ctx, q.x0 + 0.05, q.y0 + 0.05, w - 0.1, q.y1 - q.y0 - 0.1, 0.28); ctx.stroke(); ctx.setLineDash([]);
         for (let i = 0; i < 16; i++) { const x = q.x0 + ((i * 0.47) % w), y = q.y1 - ((i * 0.61 + RT * 0.5) % (q.y1 - q.y0)); ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(RT * 2 + i)); ctx.fillStyle = i % 2 ? '#BFF4FF' : '#E2D6FF'; star(ctx, x, y, 0.06 + (i % 3) * 0.02); } ctx.restore(); }
@@ -417,7 +430,7 @@
       if (p.t === 'orbita') { /* dibujo: orbita — planetita en el centro, órbita punteada y asteroides con cráteres */ if (!vis(p.y - p.R - 1, p.y + p.R + 1)) continue; ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 0.03; ctx.setLineDash([0.1, 0.14]); ctx.beginPath(); ctx.arc(p.x, p.y, p.R, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
         const pg = ctx.createRadialGradient(p.x - 0.15, p.y - 0.15, 0.05, p.x, p.y, 0.45); pg.addColorStop(0, '#FFD98A'); pg.addColorStop(1, '#E0702F'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(p.x, p.y, 0.42, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,240,200,.8)'; ctx.lineWidth = 0.05; ctx.beginPath(); ctx.ellipse(p.x, p.y, 0.72, 0.18, -0.3, 0, TAU); ctx.stroke();
         mv.bs.forEach((b, i) => { const q = b.getPosition(); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(RT * 1.2 + i); const r = p.r; ctx.fillStyle = gradV(ctx, -r, r, '#B9B3C9', '#6E6782'); ctx.beginPath(); for (let k = 0; k < 9; k++) { const a = k * TAU / 9, rr2 = r * (0.86 + ((k * 7 + i * 3) % 5) * 0.04); ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(60,50,80,.35)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.22], [0.3, 0.25, 0.16], [0.15, -0.35, 0.1]]) { ctx.beginPath(); ctx.arc(cx * r, cy * r, cr * r, 0, TAU); ctx.fill(); } ctx.restore(); }); ctx.restore(); continue; }
-      if (p.t === 'pedrusco') { /* dibujo: pedrusco — roca con grietas de lava que gira */ if (!mv.vivo) continue; const pos = mv.b.getPosition(); if (!vis(pos.y - 1.5, pos.y + 1.5)) continue; ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(mv.b.getAngle()); const r = p.r;
+      if (p.t === 'pedrusco') { /* dibujo: pedrusco — roca con grietas de lava que gira */ let px, py, pa; if (mv.vivo) { const pos = mv.b.getPosition(); px = pos.x; py = pos.y; pa = mv.b.getAngle(); } else if (mv.sale && RT - mv.sale.T < 3) { const g = mv.sale, d = RT - g.T; px = g.x + g.vx * d; py = g.y + g.vy * d + 2.2 * d * d; pa = g.a + g.w * d; } else continue; if (!vis(py - 1.5, py + 1.5)) continue; ctx.save(); ctx.translate(px, py); ctx.rotate(pa); const r = p.r;
         ctx.fillStyle = gradV(ctx, -r, r, '#7A5E56', '#2E201D'); ctx.beginPath(); for (let k = 0; k < 11; k++) { const a = k * TAU / 11, rr2 = r * (0.9 + ((k * 5) % 3) * 0.05); ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } ctx.closePath(); ctx.fill();
         ctx.strokeStyle = '#FF7A1F'; ctx.lineWidth = 0.07; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 0.6, -r * 0.1); ctx.lineTo(-r * 0.1, r * 0.1); ctx.lineTo(r * 0.3, -r * 0.3); ctx.moveTo(-r * 0.1, r * 0.1); ctx.lineTo(0, r * 0.6); ctx.stroke(); ctx.strokeStyle = '#FFE08A'; ctx.lineWidth = 0.025; ctx.stroke(); ctx.restore(); continue; }
       if (p.t === 'rompe') { /* dibujo: rompe — barra de HIELO que se raja con cada canica y se rompe a la 3.ª */ if (!vis(p.y - 1, p.y + 3)) continue; ctx.save(); const L = p.x1 - p.x0;
@@ -616,26 +629,31 @@
   function save(s) { try { root.localStorage.setItem(KEY, JSON.stringify({ me: s.me, track: s.track, unl: s.unl })); } catch (e) { /* nada */ } }
   // en la app: abiertos los que has ganado (empieza el 1.º); en la web de prueba (sin TQ_APP), todos los que existen
   const isOpen = (s, i) => !DATA.PISTAS[i].pronto && (!root.TQ_APP || i < s.unl);
+  const RETK = 'tq.canicas.ret', setRet = (k) => { try { root.localStorage.setItem(RETK, JSON.stringify({ k, t: Date.now() })); } catch (e) { /* nada */ } }, getRet = () => { try { const o = JSON.parse(root.localStorage.getItem(RETK) || 'null'); return o && Date.now() - o.t < 180000 ? o.k : null; } catch (e) { return null; } };
   function createState() { const d = load();
     const s = { phase: 'menu', t: 0, me: clamp(d.me | 0, 0, NC - 1), track: d.track === -1 ? -1 : clamp(d.track | 0, 0, NP - 1), unl: clamp(d.unl | 0 || 1, 1, NP), race: null, cam: -0.6, cd: 0, endT: 0, conf: [], pressed: null, ui: {}, toast: null, play: 0 };
     // Jose 8 dic: al entrar sale el ÚLTIMO recorrido que tienes abierto (en la web de prueba, el último que existe)
-    s.track = 0; for (let i = 0; i < NP; i++) if (isOpen(s, i)) s.track = i;
+    // (Jose 14 dic) al entrar: el último abierto; con TODOS abiertos, «Aleatorio» · al volver al menú (antes de 3 min): el que acabas de jugar, o el nuevo si lo has abierto
+    let todos = true; for (let i = 0; i < NP; i++) if (!DATA.PISTAS[i].pronto && !isOpen(s, i)) todos = false;
+    s.track = todos ? -1 : 0; if (!todos) for (let i = 0; i < NP; i++) if (isOpen(s, i)) s.track = i;
+    const rt = getRet(); if (rt === -1 || (rt !== null && rt >= 0 && rt < NP && isOpen(s, rt))) s.track = rt;
     // carrusel de recorridos: carta 0 = «Aleatorio», 1…10 = recorridos
     s.cT = Car(NP + 1, s.track + 1, (k) => { if (k === 0 || isOpen(s, k - 1)) { s.track = k - 1; save(s); vib('tick'); } else vib('tick'); });
     s.cM = Car(NC, s.me, (k) => { s.me = k; save(s); vib('tick'); tone(1200 + k * 90, 0.08, 0.05); });
     return s; }
   // (Jose 9 dic: pulsó rápido y salió el ANTERIOR) se juega lo que se VE marcado = adonde va el carrusel, no lo último que se paró
   function syncSel(s) { const k = md(Math.round(s.cT.target), NP + 1); if (k === 0 || isOpen(s, k - 1)) s.track = k - 1; s.me = md(Math.round(s.cM.target), NC); }
+  function toMenu(s) { s.phase = 'menu'; s.race = null; const rt = getRet(); if (rt === -1 || (rt !== null && rt >= 0 && rt < NP && isOpen(s, rt))) { s.track = rt; s.cT = Car(NP + 1, rt + 1, s.cT.onSettle); } }
   function pickTrack(s) { if (s.track >= 0) return s.track; const open = []; for (let i = 0; i < NP; i++) if (isOpen(s, i)) open.push(i); return open[Math.floor(Math.random() * open.length)] || 0; }
   // (Jose 9 dic: Savy no estaba cargado al empezar) las imágenes se piden al abrir el juego y la cuenta atrás ESPERA a que estén
   function imgs() { const L = []; for (const n of ['tiny', 'savy']) { const im = mascotaImg(n); if (im) L.push(im); } for (const n of ['TinyQuit', 'TinySave']) { const im = logoImg(n); if (im) L.push(im); } if (root.TQ_FONDOS && root.TQ_FONDOS.imgs) L.push(...root.TQ_FONDOS.imgs()); return L; }
   const listo = () => imgs().every((im) => im.complete && im.naturalWidth);
-  function startRace(s) { syncSel(s); tqSend({ ev: 'play' }); s.cur = pickTrack(s); const tr = DATA.PISTAS[s.cur];
+  function startRace(s) { syncSel(s); setRet(s.track); tqSend({ ev: 'play' }); s.cur = pickTrack(s); const tr = DATA.PISTAS[s.cur];
     s.race = build(tr, (Date.now() ^ (Math.random() * 1e9)) >>> 0, NC, click); s.race.bumpG = {}; step(s.race, 0.5); // se asientan detrás de la compuerta
     s.phase = 'cuenta'; s.espera = 0; s.cd = 0; s.cam = -0.6; s.endT = 0; s.conf = []; s.winT = 0; s.result = null; s.slot = {}; save(s); } // 8 dic: winT se reiniciaba mal → se quedaba en «¡Ya!» al repetir
   function finish(s) { const r = s.race, rank = ranking(r); const pos = rank.findIndex((m) => m.i === s.me) + 1; let unlocked = '';
     // Jose 8 dic: si gana TU canica en el último recorrido abierto, se abre el siguiente
-    if (pos === 1 && s.cur === s.unl - 1 && s.unl < NP) { s.unl++; unlocked = DATA.PISTAS[s.unl - 1].id; save(s); }
+    if (pos === 1 && s.cur === s.unl - 1 && s.unl < NP) { s.unl++; unlocked = DATA.PISTAS[s.unl - 1].id; save(s); setRet(s.unl - 1); }
     s.result = { pos, podium: rank.slice(0, 3).map((m) => m.i), ms: Math.round((r.mar[r.order[0]] ? r.mar[r.order[0]].t : r.t) * 1000), unlocked };
     s.phase = 'over'; s.t0 = s.t; tqSend({ game: 'canicas', wait: 1, pos, win: pos === 1 ? 1 : 0, marble: DATA.CANICAS[s.me].id, track: DATA.PISTAS[s.cur].id, ms: s.result.ms, field: r.mar.length, unlocked });
     s.conf = []; const nC = pos === 1 ? 90 : 26; for (let k = 0; k < nC; k++) s.conf.push({ x: Math.random(), y: -Math.random() * 0.4, v: 0.18 + Math.random() * 0.3, a: Math.random() * 6, w: (Math.random() - 0.5) * 0.3, c: ['#FF6B6B', '#FFE14D', '#4CD97B', '#4DB8FF', '#FF8FC0', '#B89BFF'][k % 6] });
@@ -788,7 +806,7 @@
       if (res === 'center' || res === 'side') { vib('click'); if (which === 'cT') { const k = md(Math.round(c.target), NP + 1); if (k > 0 && !isOpen(s, k - 1)) { vib('error'); s.toast = { s: DATA.PISTAS[k - 1].pronto ? TQT('Próximamente') : TQT('Gana con tu canica en el anterior para abrirlo'), t: s.t }; } } }
       return; }
     if (pr === 'go' && hit(ui.go, p, 12)) { if (ui.locked) { vib('error'); s.toast = { s: TQT('Elige un recorrido abierto'), t: s.t }; } else { vib('thud'); startRace(s); } }
-    else if (pr === 'next' && hit(ui.next, p, 12)) { vib('click'); if (root.TQBridge) tqSend({ ev: 'next' }); else { s.phase = 'menu'; s.race = null; } } }
+    else if (pr === 'next' && hit(ui.next, p, 12)) { vib('click'); if (root.TQBridge) tqSend({ ev: 'next' }); else toMenu(s); } }
   function resize() { if (!H) return; const el = H.container, W = el.clientWidth || 360, Hh = el.clientHeight || 640, dpr = Math.min(3, root.devicePixelRatio || 1);
     H.W = W; H.Hh = Hh; H.dpr = dpr; H.canvas.width = Math.round(W * dpr); H.canvas.height = Math.round(Hh * dpr); H.canvas.style.width = W + 'px'; H.canvas.style.height = Hh + 'px'; for (const k in MINI) delete MINI[k]; }
   function mount(el) { if (H) unmount(); const canvas = document.createElement('canvas'); canvas.style.display = 'block'; canvas.style.touchAction = 'none'; canvas.setAttribute('aria-label', TQT('Carrera de canicas'));
@@ -798,6 +816,6 @@
     H.raf = root.requestAnimationFrame(frame); }
   function unmount() { if (!H) return; root.cancelAnimationFrame(H.raf); H.canvas.removeEventListener('pointerdown', onDown); H.canvas.removeEventListener('pointermove', onMove); H.canvas.removeEventListener('pointerup', onUp); H.canvas.removeEventListener('pointercancel', onUp);
     if (H.ro) H.ro.disconnect(); else root.removeEventListener('resize', resize); if (H.canvas.parentNode) H.canvas.parentNode.removeChild(H.canvas); H = null; }
-  root.TQCanicas = { mount, unmount, again: () => { if (H) { H.s.phase = 'menu'; H.s.race = null; } }, Core, _debug: { get s() { return H && H.s; }, start: () => H && startRace(H.s), ver: (i, t, cam) => { if (!H) return; const s = H.s; s.cur = i; s.race = build(DATA.PISTAS[i], 1234, NC, null); s.race.bumpG = {}; step(s.race, 0.5); open(s.race); for (let k = 0; k < t * 30; k++) step(s.race, 1 / 30); s.phase = 'carrera'; s.pausa = true; s.fijaCam = cam == null ? -0.6 : cam; s.winT = 0; } } };
+  root.TQCanicas = { mount, unmount, again: () => { if (H) toMenu(H.s); }, Core, _debug: { get s() { return H && H.s; }, start: () => H && startRace(H.s), ver: (i, t, cam) => { if (!H) return; const s = H.s; s.cur = i; s.race = build(DATA.PISTAS[i], 1234, NC, null); s.race.bumpG = {}; step(s.race, 0.5); open(s.race); for (let k = 0; k < t * 30; k++) step(s.race, 1 / 30); s.phase = 'carrera'; s.pausa = true; s.fijaCam = cam == null ? -0.6 : cam; s.winT = 0; } } };
   if (typeof module !== 'undefined' && module.exports) module.exports = { Core };
 })(typeof window !== 'undefined' ? window : globalThis);
