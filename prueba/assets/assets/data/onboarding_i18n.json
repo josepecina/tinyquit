@@ -175,7 +175,14 @@
   "perm_d": "Te avisaremos de lo importante (sin agobiar: como mucho 3 al día). Luego eliges qué avisos quieres.",
   "perm_btn": "Permitir avisos",
   "perm_no": "Ahora no",
-  "perm_off": "Los avisos están desactivados. Si enciendes alguno, te volveremos a pedir permiso (o actívalos luego en Ajustes)."
+  "perm_off": "Los avisos están desactivados. Si enciendes alguno, te volveremos a pedir permiso (o actívalos luego en Ajustes).",
+  "n_pocodia": "Te queda poco día",
+  "n_pocodia_d": "Dos horas antes del reinicio, si vas bien",
+  "n_escudo": "Escudos",
+  "n_escudo_d": "Cuando ganas uno o te salva la racha",
+  "n_sinfumar": "Días sin fumar",
+  "n_sinfumar_d": "1, 3, 7, 14, 30… días seguidos sin fumar",
+  "n_more": "Tienes más avisos en Ajustes › Avisos. Como mucho 3 al día."
  },
  "en": {
   "share_data": "Help improve TinyQuit by sharing anonymous data (how many, limit and reasons). Never your name or email. You can change it in Settings.",
@@ -348,7 +355,14 @@
   "m_add_title": "When else?",
   "m_add_hint": "E.g. after the gym",
   "m_add_ok": "Add",
-  "cur": "Currency"
+  "cur": "Currency",
+  "n_pocodia": "Not much day left",
+  "n_pocodia_d": "Two hours before the reset, if you’re doing well",
+  "n_escudo": "Shields",
+  "n_escudo_d": "When you earn one or it saves your streak",
+  "n_sinfumar": "Smoke-free days",
+  "n_sinfumar_d": "1, 3, 7, 14, 30… days in a row smoke-free",
+  "n_more": "There are more reminders in Settings › Reminders. 3 a day at most."
  },
  "pt": {
   "share_data": "Ajudar a melhorar a TinyQuit partilhando dados anónimos (quantos, limite e motivos). Nunca o teu nome nem o teu email. Podes mudar nas Definições.",

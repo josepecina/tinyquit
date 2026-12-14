@@ -357,11 +357,13 @@
     const rp = tr.piezas.find((p) => p.t === 'rampa' && Math.max(p.a[0], p.b[0]) > q.x0 && Math.min(p.a[0], p.b[0]) < q.x1 && Math.max(p.a[1], p.b[1]) >= q.y0 - 0.2 && Math.min(p.a[1], p.b[1]) <= q.y1 + 0.4);
     const yy = rp ? (x) => rp.a[1] + (x - rp.a[0]) / (rp.b[0] - rp.a[0]) * (rp.b[1] - rp.a[1]) : null;
     if (q.ef === 'corriente') { const n = 4, w = q.x1 - q.x0;
-      /* repisa de roca con musgo de la que sale el agua (nada cae del aire) */ ctx.fillStyle = '#5E6B5A'; rr(ctx, q.x0 - 0.15, q.y0 - 0.32, w + 0.3, 0.34, 0.17); ctx.fill(); ctx.fillStyle = '#6FBF5A'; rr(ctx, q.x0 - 0.15, q.y0 - 0.36, w + 0.3, 0.13, 0.07); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(ctx, q.x0, q.y0 - 0.22, w, 0.05, 0.03); ctx.fill();
-      for (let i = 0; i < n; i++) { const x = q.x0 + (i + 0.5) * w / n + Math.sin(i * 2.1) * 0.12, yb = yy && x >= Math.min(rp.a[0], rp.b[0]) && x <= Math.max(rp.a[0], rp.b[0]) ? yy(x) - 0.12 : q.y1, x2 = x + (q.fx || 0) * 0.04 * (yb - q.y0) / 2;
-        const g = ctx.createLinearGradient(0, q.y0, 0, yb); g.addColorStop(0, 'rgba(170,230,255,.8)'); g.addColorStop(0.25, 'rgba(150,220,250,.65)'); g.addColorStop(1, 'rgba(90,190,240,.75)');
-        ctx.strokeStyle = g; ctx.lineWidth = 0.2 + (i % 2) * 0.06; ctx.beginPath(); ctx.moveTo(x, q.y0); ctx.quadraticCurveTo(x, (q.y0 + yb) / 2, x2, yb); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 0.05; ctx.setLineDash([0.18, 0.42]); ctx.lineDashOffset = -RT * 3.2 - i * 0.3; ctx.beginPath(); ctx.moveTo(x, q.y0); ctx.quadraticCurveTo(x, (q.y0 + yb) / 2, x2, yb); ctx.stroke(); ctx.setLineDash([]);
+      /* (Jose 14 dic, 2.ª) SIN repisa: parecía una plataforma en la que las canicas deberían chocar. El chorro entra DESDE FUERA de la pantalla
+         por la pared (del lado del que empuja; si no empuja de lado, la pared más cercana), sale en horizontal y cae en curva hasta la rampa. */
+      const fromL = q.fx > 0 || (!q.fx && (q.x0 + q.x1) / 2 < (tr.ancho || 7.6) / 2), wx = fromL ? -0.4 : (tr.ancho || 7.6) + 0.4;
+      for (let i = 0; i < n; i++) { const x = q.x0 + (i + 0.5) * w / n + Math.sin(i * 2.1) * 0.12, yb = yy && x >= Math.min(rp.a[0], rp.b[0]) && x <= Math.max(rp.a[0], rp.b[0]) ? yy(x) - 0.12 : q.y1, x2 = x + (q.fx || 0) * 0.04 * (yb - q.y0) / 2, ys = q.y0 - 0.25 - i * 0.14;
+        const g = ctx.createLinearGradient(0, ys, 0, yb); g.addColorStop(0, 'rgba(170,230,255,.8)'); g.addColorStop(0.25, 'rgba(150,220,250,.65)'); g.addColorStop(1, 'rgba(90,190,240,.75)');
+        ctx.strokeStyle = g; ctx.lineWidth = 0.2 + (i % 2) * 0.06; ctx.beginPath(); ctx.moveTo(wx, ys); ctx.bezierCurveTo((wx + x) / 2, ys, x2, ys + (yb - ys) * 0.25, x2, yb); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 0.05; ctx.setLineDash([0.18, 0.42]); ctx.lineDashOffset = -RT * 3.2 - i * 0.3; ctx.beginPath(); ctx.moveTo(wx, ys); ctx.bezierCurveTo((wx + x) / 2, ys, x2, ys + (yb - ys) * 0.25, x2, yb); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(255,255,255,.85)'; for (let k = 0; k < 3; k++) { const ph = (RT * 2.4 + i * 0.7 + k * 0.33) % 1; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.arc(x2 + (k - 1) * 0.16 * (0.5 + ph), yb - ph * 0.3, 0.05 + 0.03 * (1 - ph), 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; } }
     if (yy) { const x0 = Math.max(q.x0 - (q.ef === 'agua' ? 0 : 0.6), Math.min(rp.a[0], rp.b[0])), x1 = Math.min(q.x1 + (q.ef === 'agua' ? 0 : 0.6), Math.max(rp.a[0], rp.b[0])), baja = rp.b[1] > rp.a[1] ? Math.sign(rp.b[0] - rp.a[0]) : Math.sign(rp.a[0] - rp.b[0]), dir = q.fx ? Math.sign(q.fx) : baja;
       const path = (off) => { ctx.beginPath(); for (let x = x0; x <= x1 + 0.001; x += 0.1) ctx.lineTo(x, yy(x) - off + Math.sin(x * 4 - RT * 5 * dir) * 0.02); };
