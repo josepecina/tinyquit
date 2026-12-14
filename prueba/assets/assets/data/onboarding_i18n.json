@@ -182,7 +182,15 @@
   "n_escudo_d": "Cuando ganas uno o te salva la racha",
   "n_sinfumar": "Días sin fumar",
   "n_sinfumar_d": "1, 3, 7, 14, 30… días seguidos sin fumar",
-  "n_more": "Tienes más avisos en Ajustes › Avisos. Como mucho 3 al día."
+  "n_more": "Dentro de cada grupo eliges aviso por aviso en Ajustes › Avisos.",
+  "g_racha": "Racha",
+  "g_racha_d": "Escudos, días de racha y si tu racha peligra",
+  "g_premios": "Premios",
+  "g_premios_d": "Mundos nuevos y objetivos conseguidos",
+  "g_progreso": "Progreso",
+  "g_progreso_d": "Tu capricho, tu semana y tu salud",
+  "g_dia": "Tu día",
+  "g_dia_d": "Trucos y recordatorios del día"
  },
  "en": {
   "share_data": "Help improve TinyQuit by sharing anonymous data (how many, limit and reasons). Never your name or email. You can change it in Settings.",
@@ -362,7 +370,15 @@
   "n_escudo_d": "When you earn one or it saves your streak",
   "n_sinfumar": "Smoke-free days",
   "n_sinfumar_d": "1, 3, 7, 14, 30… days in a row smoke-free",
-  "n_more": "There are more reminders in Settings › Reminders. 3 a day at most."
+  "n_more": "Choose each reminder inside every group in Settings › Reminders.",
+  "g_racha": "Streak",
+  "g_racha_d": "Shields, streak days and when your streak is at risk",
+  "g_premios": "Rewards",
+  "g_premios_d": "New worlds and goals reached",
+  "g_progreso": "Progress",
+  "g_progreso_d": "Your treat, your week and your health",
+  "g_dia": "Your day",
+  "g_dia_d": "Tips and reminders for the day"
  },
  "pt": {
   "share_data": "Ajudar a melhorar a TinyQuit partilhando dados anónimos (quantos, limite e motivos). Nunca o teu nome nem o teu email. Podes mudar nas Definições.",
