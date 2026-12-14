@@ -170,7 +170,12 @@
   "m_add_title": "¿Cuándo más?",
   "m_add_hint": "Ej.: al salir del gimnasio",
   "m_add_ok": "Añadir",
-  "cur": "Moneda"
+  "cur": "Moneda",
+  "perm_title": "Primero, deja que TinyQuit te avise",
+  "perm_d": "Te avisaremos de lo importante (sin agobiar: como mucho 3 al día). Luego eliges qué avisos quieres.",
+  "perm_btn": "Permitir avisos",
+  "perm_no": "Ahora no",
+  "perm_off": "Los avisos están desactivados. Si enciendes alguno, te volveremos a pedir permiso (o actívalos luego en Ajustes)."
  },
  "en": {
   "share_data": "Help improve TinyQuit by sharing anonymous data (how many, limit and reasons). Never your name or email. You can change it in Settings.",
