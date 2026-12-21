@@ -171,26 +171,19 @@
   "m_add_hint": "Ej.: al salir del gimnasio",
   "m_add_ok": "Añadir",
   "cur": "Moneda",
-  "perm_title": "Primero, deja que TinyQuit te avise",
-  "perm_d": "Te avisaremos de lo importante (sin agobiar: como mucho 3 al día). Luego eliges qué avisos quieres.",
+  "perm_title": "Te avisamos de lo importante",
+  "perm_d": "Como mucho 3 al día. Elige cuáles en Ajustes › Avisos.",
   "perm_btn": "Permitir avisos",
   "perm_no": "Ahora no",
-  "perm_off": "Los avisos están desactivados. Si enciendes alguno, te volveremos a pedir permiso (o actívalos luego en Ajustes).",
   "n_pocodia": "Te queda poco día",
   "n_pocodia_d": "Dos horas antes del reinicio, si vas bien",
   "n_escudo": "Escudos",
   "n_escudo_d": "Cuando ganas uno o te salva la racha",
   "n_sinfumar": "Días sin fumar",
   "n_sinfumar_d": "1, 3, 7, 14, 30… días seguidos sin fumar",
-  "n_more": "Dentro de cada grupo eliges aviso por aviso en Ajustes › Avisos.",
-  "g_racha": "Racha",
-  "g_racha_d": "Escudos, días de racha y si tu racha peligra",
-  "g_premios": "Premios",
-  "g_premios_d": "Mundos nuevos y objetivos conseguidos",
-  "g_progreso": "Progreso",
-  "g_progreso_d": "Tu capricho, tu semana y tu salud",
-  "g_dia": "Tu día",
-  "g_dia_d": "Trucos y recordatorios del día"
+  "nw1": "Si tu racha está en peligro",
+  "nw2": "Cuando ganas un premio o abres un mundo",
+  "nw3": "Si vas más rápido de lo normal"
  },
  "en": {
   "share_data": "Help improve TinyQuit by sharing anonymous data (how many, limit and reasons). Never your name or email. You can change it in Settings.",
@@ -370,15 +363,13 @@
   "n_escudo_d": "When you earn one or it saves your streak",
   "n_sinfumar": "Smoke-free days",
   "n_sinfumar_d": "1, 3, 7, 14, 30… days in a row smoke-free",
-  "n_more": "Choose each reminder inside every group in Settings › Reminders.",
-  "g_racha": "Streak",
-  "g_racha_d": "Shields, streak days and when your streak is at risk",
-  "g_premios": "Rewards",
-  "g_premios_d": "New worlds and goals reached",
-  "g_progreso": "Progress",
-  "g_progreso_d": "Your treat, your week and your health",
-  "g_dia": "Your day",
-  "g_dia_d": "Tips and reminders for the day"
+  "perm_title": "We’ll let you know what matters",
+  "nw1": "When your streak is at risk",
+  "nw2": "When you win a prize or open a world",
+  "nw3": "If you’re going faster than usual",
+  "perm_d": "3 a day at most. Choose which ones in Settings › Reminders.",
+  "perm_btn": "Allow reminders",
+  "perm_no": "Not now"
  },
  "pt": {
   "share_data": "Ajudar a melhorar a TinyQuit partilhando dados anónimos (quantos, limite e motivos). Nunca o teu nome nem o teu email. Podes mudar nas Definições.",
@@ -551,7 +542,14 @@
   "m_add_title": "Quando mais?",
   "m_add_hint": "Ex.: ao sair do ginásio",
   "m_add_ok": "Adicionar",
-  "cur": "Moeda"
+  "cur": "Moeda",
+  "perm_title": "Avisamos-te do que é importante",
+  "nw1": "Se a tua sequência estiver em perigo",
+  "nw2": "Quando ganhas um prémio ou abres um mundo",
+  "nw3": "Se estiveres a ir mais depressa do que o normal",
+  "perm_d": "No máximo 3 por dia. Escolhe quais em Definições › Avisos.",
+  "perm_btn": "Permitir avisos",
+  "perm_no": "Agora não"
  },
  "fr": {
   "share_data": "Aider à améliorer TinyQuit en partageant des données anonymes (combien, limite et raisons). Jamais ton nom ni ton e-mail. Modifiable dans les Réglages.",
@@ -724,7 +722,14 @@
   "m_add_title": "Quand d’autre ?",
   "m_add_hint": "Ex. : en sortant de la salle de sport",
   "m_add_ok": "Ajouter",
-  "cur": "Devise"
+  "cur": "Devise",
+  "perm_title": "On te prévient de l’essentiel",
+  "nw1": "Si ta série est en danger",
+  "nw2": "Quand tu gagnes un prix ou ouvres un monde",
+  "nw3": "Si tu vas plus vite que d’habitude",
+  "perm_d": "3 par jour maximum. Choisis lesquelles dans les réglages de l’app.",
+  "perm_btn": "Autoriser",
+  "perm_no": "Plus tard"
  },
  "de": {
   "share_data": "TinyQuit mit anonymen Daten verbessern (wie viele, Limit und Gründe). Nie dein Name oder deine E-Mail. Du kannst es in den Einstellungen ändern.",
@@ -897,7 +902,14 @@
   "m_add_title": "Wann noch?",
   "m_add_hint": "Z. B. nach dem Fitnessstudio",
   "m_add_ok": "Hinzufügen",
-  "cur": "Währung"
+  "cur": "Währung",
+  "perm_title": "Wir melden uns bei Wichtigem",
+  "nw1": "Wenn deine Serie in Gefahr ist",
+  "nw2": "Wenn du einen Preis gewinnst oder eine Welt öffnest",
+  "nw3": "Wenn du schneller bist als sonst",
+  "perm_d": "Höchstens 3 am Tag. Welche, wählst du in den Einstellungen.",
+  "perm_btn": "Erlauben",
+  "perm_no": "Nicht jetzt"
  },
  "it": {
   "share_data": "Aiuta a migliorare TinyQuit condividendo dati anonimi (quante, limite e motivi). Mai il tuo nome né la tua email. Puoi cambiarlo nelle Impostazioni.",
@@ -1070,7 +1082,14 @@
   "m_add_title": "Quando ancora?",
   "m_add_hint": "Es.: dopo la palestra",
   "m_add_ok": "Aggiungi",
-  "cur": "Valuta"
+  "cur": "Valuta",
+  "perm_title": "Ti avvisiamo delle cose importanti",
+  "nw1": "Se la tua serie è in pericolo",
+  "nw2": "Quando vinci un premio o apri un mondo",
+  "nw3": "Se vai più veloce del solito",
+  "perm_d": "Al massimo 3 al giorno. Scegli quali nelle impostazioni.",
+  "perm_btn": "Consenti avvisi",
+  "perm_no": "Non ora"
  },
  "nl": {
   "share_data": "Help TinyQuit verbeteren door anonieme gegevens te delen (hoeveel, limiet en redenen). Nooit je naam of e-mail. Je kunt het wijzigen in Instellingen.",
@@ -1243,7 +1262,14 @@
   "m_add_title": "Wanneer nog meer?",
   "m_add_hint": "Bijv. na de sportschool",
   "m_add_ok": "Toevoegen",
-  "cur": "Valuta"
+  "cur": "Valuta",
+  "perm_title": "We laten je weten wat belangrijk is",
+  "nw1": "Als je reeks in gevaar is",
+  "nw2": "Als je een prijs wint of een wereld opent",
+  "nw3": "Als je sneller gaat dan normaal",
+  "perm_d": "Hooguit 3 per dag. Kies welke in de instellingen.",
+  "perm_btn": "Meldingen toestaan",
+  "perm_no": "Niet nu"
  },
  "pl": {
   "share_data": "Pomóż ulepszać TinyQuit, udostępniając anonimowe dane (ile, limit i powody). Nigdy imię ani e-mail. Możesz to zmienić w Ustawieniach.",
@@ -1416,7 +1442,14 @@
   "m_add_title": "Kiedy jeszcze?",
   "m_add_hint": "Np. po siłowni",
   "m_add_ok": "Dodaj",
-  "cur": "Waluta"
+  "cur": "Waluta",
+  "perm_title": "Damy znać o tym, co ważne",
+  "nw1": "Gdy Twoja seria jest zagrożona",
+  "nw2": "Gdy zdobędziesz nagrodę lub otworzysz świat",
+  "nw3": "Gdy idzie Ci szybciej niż zwykle",
+  "perm_d": "Najwyżej 3 dziennie. Wybierzesz je w ustawieniach.",
+  "perm_btn": "Zezwól",
+  "perm_no": "Nie teraz"
  },
  "tr": {
   "share_data": "Anonim veri paylaşarak TinyQuit’i geliştirmemize yardım et (kaç tane, limit ve nedenler). Asla adın ya da e-postan değil. Ayarlar’dan değiştirebilirsin.",
@@ -1589,7 +1622,14 @@
   "m_add_title": "Başka ne zaman?",
   "m_add_hint": "Örn.: spor salonundan çıkınca",
   "m_add_ok": "Ekle",
-  "cur": "Para birimi"
+  "cur": "Para birimi",
+  "perm_title": "Önemli şeyleri haber verelim",
+  "nw1": "Serin tehlikedeyse",
+  "nw2": "Ödül kazandığında ya da yeni bir dünya açıldığında",
+  "nw3": "Normalden hızlı gidiyorsan",
+  "perm_d": "Günde en fazla 3. Hangileri olacağını ayarlardan seç.",
+  "perm_btn": "İzin ver",
+  "perm_no": "Şimdi değil"
  },
  "id": {
   "share_data": "Bantu kembangkan TinyQuit dengan berbagi data anonim (berapa, batas, dan alasan). Tidak pernah nama atau emailmu. Bisa diubah di Pengaturan.",
@@ -1762,7 +1802,14 @@
   "m_add_title": "Kapan lagi?",
   "m_add_hint": "Mis.: setelah dari gym",
   "m_add_ok": "Tambah",
-  "cur": "Mata uang"
+  "cur": "Mata uang",
+  "perm_title": "Kami kabari yang penting saja",
+  "nw1": "Saat rentetanmu terancam",
+  "nw2": "Saat kamu dapat hadiah atau membuka dunia",
+  "nw3": "Kalau kamu lebih cepat dari biasanya",
+  "perm_d": "Paling banyak 3 per hari. Pilih yang mana di pengaturan.",
+  "perm_btn": "Izinkan",
+  "perm_no": "Nanti saja"
  },
  "ja": {
   "share_data": "匿名データ(本数・上限・理由)を共有してTinyQuitの改善に協力する。名前やメールは送りません。設定でいつでも変更できます。",
@@ -1935,7 +1982,14 @@
   "m_add_title": "ほかにはいつ？",
   "m_add_hint": "例：ジムのあと",
   "m_add_ok": "追加",
-  "cur": "通貨"
+  "cur": "通貨",
+  "perm_title": "大事なことだけお知らせ",
+  "nw1": "連続記録が途切れそうなとき",
+  "nw2": "ごほうびや新しいワールドを手に入れたとき",
+  "nw3": "いつもよりペースが速いとき",
+  "perm_d": "多くても1日3回。設定で選べます。",
+  "perm_btn": "通知を許可",
+  "perm_no": "あとで"
  },
  "zh": {
   "share_data": "分享匿名数据(数量、上限和原因)帮助改进TinyQuit。绝不包含你的名字或邮箱。可在设置中随时更改。",
@@ -2108,7 +2162,14 @@
   "m_add_title": "还有什么时候？",
   "m_add_hint": "例如：健身之后",
   "m_add_ok": "添加",
-  "cur": "货币"
+  "cur": "货币",
+  "perm_title": "只提醒重要的事",
+  "nw1": "连胜快要中断时",
+  "nw2": "获得奖励或解锁新世界时",
+  "nw3": "比平时抽得快时",
+  "perm_d": "每天最多 3 条，可在设置中选择。",
+  "perm_btn": "允许通知",
+  "perm_no": "暂不"
  },
  "ru": {
   "share_data": "Помогите улучшить TinyQuit, делясь анонимными данными (сколько, лимит и причины). Никогда — ваше имя или email. Можно изменить в настройках.",
@@ -2281,6 +2342,13 @@
   "m_add_title": "Когда ещё?",
   "m_add_hint": "Например, после спортзала",
   "m_add_ok": "Добавить",
-  "cur": "Валюта"
+  "cur": "Валюта",
+  "perm_title": "Сообщим о самом важном",
+  "nw1": "Если серия под угрозой",
+  "nw2": "Когда получаешь приз или открываешь мир",
+  "nw3": "Если идёшь быстрее обычного",
+  "perm_d": "Не больше 3 в день. Выбрать можно в настройках.",
+  "perm_btn": "Разрешить",
+  "perm_no": "Не сейчас"
  }
 }
