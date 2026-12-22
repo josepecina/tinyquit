@@ -36724,7 +36724,7 @@ i=A.bl1(p)
 h=A.bDA(i)
 g=h==null?null:B.dL[h]
 f=b.w==="vape"?"vapeas":"fumas"
-m=b.S||k>0?A.b4("Llevas {a} mundos completados: tu precio es {b}.",[k,A.kM(i)]):A.b4("Empiezas en {a}.",[A.kM(i)])
+m=b.S||k>0?A.b4("Mundos completados: {a}. Tu precio es {b}.",[k,A.kM(i)]):A.b4("Empiezas en {a}.",[A.kM(i)])
 if(j)e=A.b4("Como dejaste Premium, vuelves a empezar en {a} y baja un tramo cada mes que pagues, hasta el de tus mundos.",[A.kM(i)])
 else{e="Cuantos m\xe1s mundos superas (o sea, cuanto menos "+f+"), menos pagas. Mientras sigas con Premium, nunca sube."
 e=A.i(e,A.j(e))}if(g!=null){h.toString
@@ -116254,7 +116254,7 @@ i.push(B.dd)
 d6=a3.a.c.ca?" \xb7 "+A.i(d4,A.j(d4)):""
 i.push(A.ci(A.bQ(a4,A.o("TinyQuit 1.0.0 (v20 prueba) \xb7 beta"+d6,a4,a4,a4,A.R(12,d7?A.b(b0):B.y,a4,0,800),a4,a4,a4),B.I,!1,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a3.gayR(),a4,a4,a4,a4,a4,a4),a4,a4))
 d6=A.i(d5,A.j(d5))
-i.push(new A.aI(B.lZ,A.ci(A.o(d6+": 22/12/2026 20:35",a4,a4,a4,A.R(12,d7?A.b(b0):B.y,a4,0,800),a4,a4,a4),a4,a4),a4))
+i.push(new A.aI(B.lZ,A.ci(A.o(d6+": 22/12/2026 21:03",a4,a4,a4,A.R(12,d7?A.b(b0):B.y,a4,0,800),a4,a4,a4),a4,a4),a4))
 i.push(B.a_)
 return A.ac(i,B.ad,a4,B.i,B.k)}}
 A.aJM.prototype={
