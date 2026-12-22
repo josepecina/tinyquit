@@ -31,8 +31,8 @@ window.TQ_SETSAFE=function(t,r,b,l){ window.TQ_SAFE={t:t,r:r,b:b,l:l}; var d=doc
 var __P=null; try{ if(window.parent!==window && window.parent.__tqCode) __P=window.parent; }catch(e){}
 (function(){
   var done=false;
-  try{ if(__P && __P.__tqFont && window.FontFace){ [['Fredoka',__P.__tqFont.f,'300 700'],['Nunito',__P.__tqFont.n,'200 1000']].forEach(function(x){ if(x[1]){ var ff=new FontFace(x[0],x[1],{weight:x[2]}); document.fonts.add(ff); ff.load(); } }); done=true; } }catch(e){}
-  if(!done){ var st=document.createElement('style'); st.textContent="@font-face{font-family:'Fredoka';src:url('../fonts/Fredoka.ttf') format('truetype');font-weight:300 700}@font-face{font-family:'Nunito';src:url('../fonts/Nunito.ttf') format('truetype');font-weight:200 1000}"; document.head.appendChild(st); }
+  try{ if(__P && __P.__tqFont && window.FontFace){ [['Fredoka',__P.__tqFont.f,'300 700'],['Nunito',__P.__tqFont.n,'200 1000']].forEach(function(x){ if(x[1]){ var ff=new FontFace(x[0],x[1],{weight:x[2]}); document.fonts.add(ff); ff.load(); } }); if(__P.__tqFont.b) ['Fredoka','Nunito'].forEach(function(n){ var ff=new FontFace(n,__P.__tqFont.b,{weight:'400 800',unicodeRange:'U+0900-097F,U+200C-200D,U+20B9,U+25CC'}); document.fonts.add(ff); }); done=true; } }catch(e){}
+  if(!done){ var st=document.createElement('style'); st.textContent="@font-face{font-family:'Fredoka';src:url('../fonts/Fredoka.ttf') format('truetype');font-weight:300 700}@font-face{font-family:'Nunito';src:url('../fonts/Nunito.ttf') format('truetype');font-weight:200 1000}@font-face{font-family:'Fredoka';src:url('../fonts/Baloo2.ttf') format('truetype');font-weight:400 800;unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}@font-face{font-family:'Nunito';src:url('../fonts/Baloo2.ttf') format('truetype');font-weight:400 800;unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}"; document.head.appendChild(st); }
 })();
 (function(){
   var started=false;

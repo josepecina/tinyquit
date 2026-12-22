@@ -22,7 +22,8 @@
   const INK = '#22324F'; // Jose 8 dic: nada de gris claro en ningún texto (tinta o el color del mundo)
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // Jose 8 dic: «5º», sin punto ni «ª» pequeña rara
-  const ord = (n) => n + 'º';
+  // Ordinal según el idioma (en alemán «1.», en inglés «1st»…)
+  const ord = (n) => { const L = root.TQ_LANG || 'es'; if (L === 'en') { const d = n % 10, h = n % 100; return n + (h > 10 && h < 14 ? 'th' : d === 1 ? 'st' : d === 2 ? 'nd' : d === 3 ? 'rd' : 'th'); } if (L === 'fr') return n + (n === 1 ? 're' : 'e'); if (L === 'nl') return n + 'e'; if (L === 'it') return n + 'ª'; if (/^(de|pl|tr)$/.test(L)) return n + '.'; if (L === 'ru') return n + '-й'; if (L === 'ja') return n + '位'; if (L === 'zh') return '第' + n; if (L === 'id') return 'ke-' + n; if (/^(hi|ar|bn|vi|ko|pa|mr)$/.test(L)) return '#' + n; return n + 'º'; };
 
   /* ============================ MOTOR (Core) ============================ */
   // Canica de cristal: bota poco, rueda mucho, roza poco. Paso fijo de 1/120 s → misma semilla = misma carrera.
