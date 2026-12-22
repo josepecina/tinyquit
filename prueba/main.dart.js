@@ -116057,7 +116057,7 @@ i.push(B.dc)
 d6=a3.a.c.c9?" \xb7 "+A.i(d4,A.j(d4)):""
 i.push(A.ch(A.bQ(a4,A.o("TinyQuit 1.0.0 (v20 prueba) \xb7 beta"+d6,a4,a4,a4,A.Q(12,d7?A.b(b0):B.y,a4,0,800),a4,a4,a4),B.I,!1,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a3.gayP(),a4,a4,a4,a4,a4,a4),a4,a4))
 d6=A.i(d5,A.j(d5))
-i.push(new A.aK(B.m_,A.ch(A.o(d6+": 22/12/2026 13:26",a4,a4,a4,A.Q(12,d7?A.b(b0):B.y,a4,0,800),a4,a4,a4),a4,a4),a4))
+i.push(new A.aK(B.m_,A.ch(A.o(d6+": 22/12/2026 14:00",a4,a4,a4,A.Q(12,d7?A.b(b0):B.y,a4,0,800),a4,a4,a4),a4,a4),a4))
 i.push(B.a_)
 return A.ac(i,B.ad,a4,B.i,B.k)}}
 A.aJw.prototype={
@@ -140197,7 +140197,7 @@ return A.a([A.f7(0,"Celeste",A.b("#D6F0FF"),A.b("#7CC8F5"),A.b("#3E97D1"),B.h),A
 s($,"bJe","jh",()=>A.Cd(!1))
 s($,"bLZ","b74",()=>A.a([A.b("#BDE8FF"),A.b("#E6F6FF")],t.O))
 s($,"bKn","yx",()=>A.Cd(!1))
-s($,"bNm","bpi",()=>A.bv("'([^'\\\\\\n]{2,200})'|\"([^\"\\\\\\n]{2,200})\"|`([^`$\\\\\\n]{2,200})`",!0,!1))
+s($,"bNm","bpi",()=>A.bv("'([^'\\\\\\n]{0,200})'|\"([^\"\\\\\\n]{0,200})\"|`([^`$\\\\\\n]{0,200})`",!0,!1))
 s($,"bM0","oh",()=>A.b("#5A6785"))
 s($,"bM3","E6",()=>A.b("#45516D"))
 s($,"bM1","b75",()=>A.b("#D3E3F2"))
