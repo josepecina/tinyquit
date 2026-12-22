@@ -34442,8 +34442,10 @@ return s==null?null:s.xN()},
 ahl(a){var s=0,r=A.v(t.yp),q,p,o,n,m,l,k,j,i,h,g,f,e
 var $async$ahl=A.w(function(b,c){if(b===1)return A.r(c,r)
 for(;;)switch(s){case 0:if(a==="golf")p=A.a(["golf","golf_hoyos"],t.s)
-else{o=t.s
-p=a==="golf3d"?A.a(["golf3d","golf_hoyos"],o):A.a([a],o)}n=A.aZ(t.N)
+else if(a==="golf3d"){o=A.a(["golf3d","golf_hoyos"],t.s)
+p=o}else{o=t.s
+o=a==="canicas"?A.a(["canicas","canicas_pistas"],o):A.a([a],o)
+p=o}n=A.aZ(t.N)
 o=p.length,m=t.Qz,l=0
 case 3:if(!(l<p.length)){s=5
 break}k=p[l]
@@ -115892,7 +115894,7 @@ i.push(B.dc)
 d6=a3.a.c.c8?" \xb7 "+A.i(d4,A.j(d4)):""
 i.push(A.ch(A.bT(a4,A.o("TinyQuit 1.0.0 (v20 prueba) \xb7 beta"+d6,a4,a4,a4,A.R(12,d7?A.b(b0):B.z,a4,0,800),a4,a4,a4),B.J,!1,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a3.gayJ(),a4,a4,a4,a4,a4,a4),a4,a4))
 d6=A.i(d5,A.j(d5))
-i.push(new A.aN(B.lY,A.ch(A.o(d6+": 22/12/2026 10:41",a4,a4,a4,A.R(12,d7?A.b(b0):B.z,a4,0,800),a4,a4,a4),a4,a4),a4))
+i.push(new A.aN(B.lY,A.ch(A.o(d6+": 22/12/2026 10:43",a4,a4,a4,A.R(12,d7?A.b(b0):B.z,a4,0,800),a4,a4,a4),a4,a4),a4))
 i.push(B.a0)
 return A.ac(i,B.ad,a4,B.i,B.k)}}
 A.aJn.prototype={
