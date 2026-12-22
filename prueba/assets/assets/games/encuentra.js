@@ -541,7 +541,7 @@
     dressTiny(sc, i, o); sc.tinyVis = v; decoys(sc, i, o, R); sc._d = null;
     /* 9.0 (Jose 30 nov): la tarjeta de «Busca a Tiny» lo enseña EXACTAMENTE como está en el mapa: con lo que lleva en la
        mano (helado, cámara…) y en la misma postura (manos arriba o no). Si está tumbado o en el agua, de pie. */
-    { const c = sc.chars[i]; o.item = c.item || null; o.itemc = c.itemc; o.pose = (c.pose && !/^(lie|swim|float|dive|ride|skate)$/.test(c.pose)) ? c.pose : 'stand'; }
+    { const c = sc.chars[i]; o.item = c.item || null; o.itemc = c.itemc; o.dir = c.dir || 1; /* 9.0 (Jose 22 dic): la gorra, hacia el MISMO lado en la tarjeta y en el mapa */ o.pose = (c.pose && !/^(lie|swim|float|dive|ride|skate)$/.test(c.pose)) ? c.pose : 'stand'; }
     return i;
   }
   function buildWorld(scene, seed, diff) { const B = mkW(SC[scene] ? scene : 'playa', seed, diff); (SC[B.P.scene].layout)(B); return B.P; }
@@ -1719,12 +1719,12 @@
   function txt(ctx, s, x, y, size, color, weight, align) { ctx.font = `${weight || 600} ${size}px ${FD}`; ctx.fillStyle = color; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
   function vg(ctx, y0, y1, a, b) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
   function btn(ctx, b, label, c1, c2, edge, size, tc) { rr(ctx, b.x, b.y + 4, b.w, b.h, b.h / 2); ctx.fillStyle = edge; ctx.fill(); rr(ctx, b.x, b.y, b.w, b.h, b.h / 2); ctx.fillStyle = vg(ctx, b.y, b.y + b.h, c1, c2); ctx.fill(); rr(ctx, b.x + b.h * .3, b.y + 3, b.w - b.h * .6, b.h * .3, b.h * .15); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); txt(ctx, label, b.x + b.w / 2, b.y + b.h / 2 + 1, size || 18, tc || '#fff', 700); }
-  function portrait(ctx, o, x, y, s, face) { cloudChar(ctx, Object.assign({ x, y, s, pose: 'stand', tint: '#FFFFFF', cheeks: 'rgba(255,120,170,.95)', face: face || o.face || 'joy', dir: 1, seed: 0 }, { hat: o.hat, hatc: o.hatc, ring: o.ring, ringc: o.ringc, glasses: o.glasses, scarf: o.scarf, item: o.item || null, itemc: o.itemc, pose: o.pose || 'stand' }), 0); }
+  function portrait(ctx, o, x, y, s, face) { cloudChar(ctx, Object.assign({ x, y, s, pose: 'stand', tint: '#FFFFFF', cheeks: 'rgba(255,120,170,.95)', face: face || o.face || 'joy', dir: o.dir || 1, seed: 0 }, { hat: o.hat, hatc: o.hatc, ring: o.ring, ringc: o.ringc, glasses: o.glasses, scarf: o.scarf, item: o.item || null, itemc: o.itemc, pose: o.pose || 'stand' }), 0); }
   /* 9.0 (Jose 7 dic): Tiny SIEMPRE centrado en su recuadro según lo que de verdad ocupa (gorro, lo que lleva en la mano,
      postura): se dibuja una vez aparte, se mide la caja de píxeles y se centra (como Savy en TinySave). */
   const PBOX = {};
   function pbox(o, face) {
-    const k = JSON.stringify([o.hat, o.hatc, o.ring, o.glasses, o.scarf, o.item, o.pose, face || o.face]);
+    const k = JSON.stringify([o.hat, o.hatc, o.ring, o.glasses, o.scarf, o.item, o.pose, o.dir || 1, face || o.face]);
     if (PBOX[k]) return PBOX[k];
     let b = { l: -.75, r: .75, t: -1.35, b: .08 };
     try { const S = 100, cv = document.createElement('canvas'); cv.width = 420; cv.height = 420; const c2 = cv.getContext('2d'); portrait(c2, o, 210, 300, S, face);
@@ -1734,16 +1734,27 @@
     return (PBOX[k] = b);
   }
   function portraitFit(ctx, o, bx, by, bw, bh, pad, maxS, bob, face) {
-    const b = pbox(o, face), s = Math.min((bw - 2 * pad) / (b.r - b.l), (bh - 2 * pad) / (b.b - b.t), maxS || 999);
-    portrait(ctx, o, bx + bw / 2 - (b.l + b.r) / 2 * s, by + bh / 2 - (b.t + b.b) / 2 * s + (bob || 0), s, face);
+    let b = pbox(o, face), clip = false; const fit = (q) => Math.min((bw - 2 * pad) / (q.r - q.l), (bh - 2 * pad) / (q.b - q.t), maxS || 999);
+    if (o.item) { const b0 = pbox(Object.assign({}, o, { item: null }), face); if (fit(b) < fit(b0) * .72) { b = b0; clip = true; } } // caña, cometa…: Tiny grande y lo que sobresale se recorta
+    if (clip) { ctx.save(); rr(ctx, bx, by, bw, bh, Math.min(bw, bh) * .27); ctx.clip(); }
+    const s = Math.min((bw - 2 * pad) / (b.r - b.l), (bh - 2 * pad) / (b.b - b.t), maxS || 999);
+    portrait(ctx, o, bx + bw / 2 - (b.l + b.r) / 2 * s, by + bh / 2 - (b.t + b.b) / 2 * s + (bob || 0), s, face); if (clip) ctx.restore();
   }
   function speakerIcon(ctx, x, y, on) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#22324F'; ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-4, -3); ctx.lineTo(1, -7.5); ctx.lineTo(1, 7.5); ctx.lineTo(-4, 3); ctx.lineTo(-8, 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#22324F'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); if (on) { ctx.arc(2, 0, 5, -.8, .8); ctx.moveTo(2 + Math.cos(-.85) * 8.5, Math.sin(-.85) * 8.5); ctx.arc(2, 0, 8.5, -.85, .85); } else { ctx.moveTo(4, -4); ctx.lineTo(10, 4); ctx.moveTo(10, -4); ctx.lineTo(4, 4); } ctx.stroke(); ctx.restore(); }
   function music(G, on) { G.mus = on; G.playing = on; saveS(G); try { if (root.TQ_MUSIC) root.TQ_MUSIC(on); } catch (e) { /* nada */ } send({ ev: 'music', on }); }
   function fitT(ctx, str, x, y, size, maxW, color, weight, align) { let f = size; ctx.font = `${weight || 600} ${f}px ${FD}`; while (ctx.measureText(str).width > maxW && f > 8.5) { f -= .5; ctx.font = `${weight || 600} ${f}px ${FD}`; } txt(ctx, str, x, y, f, color, weight, align); }
   let GH = null;
-  function newGame(G) { G.fz = null; const seed = (Date.now() % 100000) + Math.floor(Math.random() * 1000); G.sc = newRound(SCENES[G.scene || 0].id, seed, G.diff); G.phase = 'brief'; G.t0 = 0; G.ms = 0; G.pen = 0; G.hints = 0; G.wrong = 0; G.hint = null; G.pops = []; G.fx = []; fitCam(G, true); send({ ev: 'play' }); }
+  function newGame(G) { G.fz = null; G.skyC = null; const seed = (Date.now() % 100000) + Math.floor(Math.random() * 1000); G.sc = newRound(SCENES[G.scene || 0].id, seed, G.diff); G.phase = 'brief'; G.t0 = 0; G.ms = 0; G.pen = 0; G.hints = 0; G.wrong = 0; G.hint = null; G.pops = []; G.fx = []; fitCam(G, true); send({ ev: 'play' }); }
   function fitCam(G, top) { const v = G.view, vw = v.x1 - v.x0, s = vw / SW; G.cam = { s, x: -(G.sc.W * s - vw) / 2, y: top ? 0 : G.cam ? G.cam.y : 0 }; G.cvel = null; clampCam(G); } // empieza en el centro: hay mapa a los dos lados
-  function viewArea(G) { const v = G.view, q = G.safe || v; return { x0: v.x0, y0: q.y0 + 96, x1: v.x1, y1: q.y1 - 84 }; }
+  function viewArea(G) { const v = G.view, q = G.safe || v; return { x0: v.x0, y0: q.y0 + 82, x1: v.x1, y1: q.y1 - 82 }; }
+  /* 9.0 (Jose 22 dic: «la banda amarilla fuera»): el paisaje ocupa toda la pantalla; si la cámara llega al tope, el cielo de
+     arriba y el suelo de abajo se alargan (la última fila de píxeles), así nada queda escondido detrás de las tarjetas. */
+  function stretchEdges(ctx, G, A, v) { const c = G.cam, D = GH.dpr * GH.k, cv = GH.canvas, py = (y) => Math.round((y * GH.k + GH.oy) * GH.dpr), top = A.y0 + c.y, bot = A.y0 + c.y + G.sc.H * c.s;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (top > v.y0 + .5) { const y = py(top) + 1;
+      if (!G.skyC && y > 0 && y < cv.height) { const t = root.document.createElement('canvas'); t.width = 9; t.height = 1; const q = t.getContext('2d', { willReadFrequently: true }); for (let i = 0; i < 9; i++) q.drawImage(cv, Math.round((i + .5) * cv.width / 9), y, 1, 1, i, 0, 1, 1); const d = q.getImageData(0, 0, 9, 1).data, L = []; for (let i = 0; i < 9; i++) L.push([d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2], `${d[i * 4]},${d[i * 4 + 1]},${d[i * 4 + 2]}`]); L.sort((m, n) => m[0] - n[0]); G.skyC = L[4][1]; } } // el color del cielo (el del medio: ni sol ni nubes)
+    if (bot < v.y1 - .5) { const y = py(bot) - 2; if (y > 0 && y < cv.height) ctx.drawImage(cv, 0, y, cv.width, 1, 0, y, cv.width, cv.height - y); }
+    ctx.restore(); }
   function clampCam(G) { const a = viewArea(G), c = G.cam, sc = G.sc, W = sc.W || SW; c.s = clamp(c.s, (a.x1 - a.x0) / Math.min(W, SW * 2.2), (a.x1 - a.x0) / SW * 3.2); const w = W * c.s, h = sc.H * c.s; c.x = w > a.x1 - a.x0 ? clamp(c.x, a.x1 - w - a.x0, 0) : (a.x1 - a.x0 - w) / 2; c.y = h > a.y1 - a.y0 ? clamp(c.y, a.y1 - h - a.y0, 0) : (a.y1 - a.y0 - h) / 2; }
   const toScene = (G, p) => { const a = viewArea(G), c = G.cam; return { x: (p.x - a.x0 - c.x) / c.s, y: (p.y - a.y0 - c.y) / c.s }; };
   const toScreen = (G, q) => { const a = viewArea(G), c = G.cam; return { x: a.x0 + c.x + q.x * c.s, y: a.y0 + c.y + q.y * c.s }; };
@@ -1786,26 +1797,26 @@
   }
   function gDraw(ctx, G) {
     const v = G.view, A = viewArea(G), c = G.cam, sc = G.sc;
-    ctx.fillStyle = vg(ctx, v.y0, v.y1, '#FDF3E1', '#F3E2C4'); ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    ctx.fillStyle = G.phase !== 'menu' && G.skyC ? `rgb(${G.skyC})` : '#BEE9FF'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     if (G.phase === 'menu') return menuDraw(ctx, G);
     // escena
-    ctx.save(); ctx.beginPath(); ctx.rect(A.x0, A.y0, A.x1 - A.x0, A.y1 - A.y0); ctx.clip(); const sh = G.shake > 0 ? Math.sin(G.t * 70) * 3 * G.shake / .3 : 0;
+    ctx.save(); const sh = G.shake > 0 ? Math.sin(G.t * 70) * 3 * G.shake / .3 : 0;
     ctx.translate(A.x0 + c.x + sh, A.y0 + c.y); ctx.scale(c.s, c.s);
-    drawAll(ctx, sc, G.t, { y0: -c.y / c.s, y1: (-c.y + A.y1 - A.y0) / c.s, x0: -c.x / c.s, x1: (-c.x + A.x1 - A.x0) / c.s });
-    if (G.hint && G.phase === 'play') { const h = G.hint, pulse = 1 + Math.sin(G.t * 4) * .04, a = h.t < 5 ? 1 : Math.max(0, 1 - (h.t - 5) / 5); ctx.save(); ctx.fillStyle = `rgba(20,30,50,${.38 * a})`; ctx.beginPath(); ctx.rect(-10, -10, (sc.W || SW) + 20, sc.H + 20); if (h.rect) { ctx.rect(h.x1, h.y0, h.x0 - h.x1, h.y1 - h.y0); } else { ctx.moveTo(h.x + h.r * pulse, h.y); ctx.arc(h.x, h.y, h.r * pulse, 0, Math.PI * 2, true); ctx.closePath(); } ctx.fill('evenodd'); ctx.strokeStyle = `rgba(255,212,92,${.95 * a})`; ctx.lineWidth = 3 / c.s; ctx.setLineDash([10 / c.s, 7 / c.s]); ctx.beginPath(); if (h.rect) ctx.rect(h.x0 + 2, h.y0 + 2, h.x1 - h.x0 - 4, h.y1 - h.y0 - 4); else ctx.arc(h.x, h.y, h.r * pulse, 0, 7); ctx.stroke(); ctx.restore(); }
+    drawAll(ctx, sc, G.t, { y0: (-c.y + v.y0 - A.y0) / c.s, y1: (-c.y + v.y1 - A.y0) / c.s, x0: -c.x / c.s, x1: (-c.x + A.x1 - A.x0) / c.s });
+    stretchEdges(ctx, G, A, v);
+    if (G.hint && G.phase === 'play') { const h = G.hint, pulse = 1 + Math.sin(G.t * 4) * .04, a = h.t < 5 ? 1 : Math.max(0, 1 - (h.t - 5) / 5); ctx.save(); ctx.fillStyle = `rgba(20,30,50,${.38 * a})`; ctx.beginPath(); ctx.rect(-2000, -2000, (sc.W || SW) + 4000, sc.H + 4000); if (h.rect) { ctx.rect(h.x1, h.y0, h.x0 - h.x1, h.y1 - h.y0); } else { ctx.moveTo(h.x + h.r * pulse, h.y); ctx.arc(h.x, h.y, h.r * pulse, 0, Math.PI * 2, true); ctx.closePath(); } ctx.fill('evenodd'); ctx.strokeStyle = `rgba(255,212,92,${.95 * a})`; ctx.lineWidth = 3 / c.s; ctx.setLineDash([10 / c.s, 7 / c.s]); ctx.beginPath(); if (h.rect) ctx.rect(h.x0 + 2, h.y0 + 2, h.x1 - h.x0 - 4, h.y1 - h.y0 - 4); else ctx.arc(h.x, h.y, h.r * pulse, 0, 7); ctx.stroke(); ctx.restore(); }
     if (G.phase === 'found') { const T0 = tinyOf(sc), t = { x: T0.x, y: T0.y, s: T0.s }; const u = Math.min(1, G.ft * 2); ctx.strokeStyle = '#FFD45C'; ctx.lineWidth = 4 / c.s; ctx.beginPath(); ctx.arc(t.x, t.y - t.s * .45, t.s * (.9 + .15 * Math.sin(G.t * 6)) * u, 0, 7); ctx.stroke(); for (const f of G.fx) { ctx.fillStyle = f.c; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.t * 8 + f.r); ctx.fillRect(-2.5, -1.5, 5, 3); ctx.restore(); } }
     ctx.restore();
     // barra de arriba: tarjeta de Tiny + tiempo
-    const o = sc.outfit, qs = G.safe || v, ty = qs.y0 + 8;
-    rr(ctx, 10, ty + 4, 222, 80, 22); ctx.fillStyle = 'rgba(30,50,80,.12)'; ctx.fill(); rr(ctx, 10, ty, 222, 80, 22); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    rr(ctx, 17, ty + 7, 66, 66, 18); ctx.fillStyle = vg(ctx, ty + 7, ty + 73, '#FFF6E4', '#FFE1B5'); ctx.fill(); portraitFit(ctx, o, 17, ty + 7, 66, 66, 6, 50);
-    txt(ctx, TQT('Busca a Tiny'), 92, ty + 20, 15.5, '#22324F', 700, 'left'); ctx.font = `500 12.5px ${FD}`; const words = TQT(o.text).split(' '); let l1 = '', l2 = ''; for (const w of words) { if (!l2 && ctx.measureText(l1 + ' ' + w).width < 130) l1 = (l1 + ' ' + w).trim(); else l2 = (l2 + ' ' + w).trim(); } txt(ctx, l1, 92, ty + 42, 12.5, '#5B6478', 500, 'left'); txt(ctx, l2, 92, ty + 59, 12.5, '#5B6478', 500, 'left');
-    rr(ctx, 240, ty + 4, 110, 80, 22); ctx.fillStyle = 'rgba(30,50,80,.12)'; ctx.fill(); rr(ctx, 240, ty, 110, 80, 22); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    ctx.strokeStyle = '#17A89A'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(260, ty + 28, 8, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(260, ty + 28); ctx.lineTo(260, ty + 23); ctx.moveTo(260, ty + 28); ctx.lineTo(264, ty + 30); ctx.stroke();
-    txt(ctx, mmss(G.ms + G.pen), 312, ty + 29, 22, '#22324F', 700); const bk = G.best[SCENES[G.scene || 0].id + ':' + G.diff]; txt(ctx, bk ? TQT('Récord') + ' ' + mmss(bk) : TQT('Sin récord'), 295, ty + 58, 12, '#5B6478', 600);
+    const o = sc.outfit, qs = G.safe || v, ty = qs.y0 + 4, TH = 70; G.topB = [{ x: 10, y: ty, w: 226, h: TH + 4 }, { x: 246, y: ty, w: 104, h: TH + 4 }];
+    for (const b of G.topB) { rr(ctx, b.x, ty + 4, b.w, TH, 21); ctx.fillStyle = 'rgba(30,50,80,.18)'; ctx.fill(); rr(ctx, b.x, ty, b.w, TH, 21); ctx.fillStyle = '#FFFFFF'; ctx.fill(); }
+    rr(ctx, 16, ty + 6, 58, 58, 16); ctx.fillStyle = vg(ctx, ty + 6, ty + 64, '#E3F4FF', '#BFE3FA'); ctx.fill(); portraitFit(ctx, o, 16, ty + 6, 58, 58, 5, 46);
+    fitT(ctx, TQT('Busca a Tiny'), 83, ty + 17, 15, 146, '#22324F', 700, 'left'); ctx.font = `500 12px ${FD}`; const words = TQT(o.text).split(' '); let l1 = '', l2 = ''; for (const w of words) { if (!l2 && ctx.measureText(l1 + ' ' + w).width < 142) l1 = (l1 + ' ' + w).trim(); else l2 = (l2 + ' ' + w).trim(); } fitT(ctx, l1, 83, ty + (l2 ? 36 : 43), 12, 146, '#5B6478', 500, 'left'); if (l2) fitT(ctx, l2, 83, ty + 52, 12, 146, '#5B6478', 500, 'left');
+    ctx.strokeStyle = '#17A89A'; ctx.lineWidth = 2.3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(266, ty + 26, 7.5, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(266, ty + 26); ctx.lineTo(266, ty + 21.5); ctx.moveTo(266, ty + 26); ctx.lineTo(269.6, ty + 28); ctx.stroke();
+    fitT(ctx, mmss(G.ms + G.pen), 310, ty + 27, 21, 66, '#22324F', 700); const bk = G.best[SCENES[G.scene || 0].id + ':' + G.diff]; fitT(ctx, bk ? TQT('Récord') + ' ' + mmss(bk) : TQT('Sin récord'), 298, ty + 51, 11.5, 90, '#5B6478', 600);
     // barra de abajo
-    const by = qs.y1 - 80; rr(ctx, v.x0, by, v.x1 - v.x0, v.y1 - by + 20, 24); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    { const nm = TQT(SCENES[G.scene || 0].name).replace(/^(El|La) /, ''); fitT(ctx, nm.charAt(0).toUpperCase() + nm.slice(1), 16, by + 26, 15, 68, '#22324F', 700, 'left'); } rr(ctx, 16, by + 42, 62, 22, 11); ctx.fillStyle = '#FFF3D6'; ctx.fill(); txt(ctx, TQT(DN[G.diff]), 47, by + 53.5, 11.5, '#B07A12', 700);
+    const by = qs.y1 - 78; G.botB = { x: 8, y: by + 5, w: 344, h: 66 }; rr(ctx, 8, by + 9, 344, 66, 26); ctx.fillStyle = 'rgba(30,50,80,.18)'; ctx.fill(); rr(ctx, 8, by + 5, 344, 66, 26); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    { const nm = TQT(SCENES[G.scene || 0].name).replace(/^(El|La) /, ''); fitT(ctx, nm.charAt(0).toUpperCase() + nm.slice(1), 20, by + 24, 14.5, 62, '#22324F', 700, 'left'); } rr(ctx, 19, by + 39, 60, 21, 10.5); ctx.fillStyle = '#E6F8F2'; ctx.fill(); fitT(ctx, TQT(DN[G.diff]), 49, by + 50, 11.5, 52, '#0F7F74', 700);
     G.soundB = { x: 88, y: by + 14, w: 44, h: 48 }; rr(ctx, 88, by + 14, 44, 48, 24); ctx.fillStyle = '#EEF3F7'; ctx.fill(); speakerIcon(ctx, 110, by + 38, !!G.playing);
     G.hintB = { x: 140, y: by + 14, w: 116, h: 48 }; btn(ctx, G.hintB, '', '#FFD45C', '#F5B92E', '#D9A21A');
     ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(162, by + 34, 7.5, 0, 7); ctx.fill(); ctx.fillRect(158.8, by + 40.5, 6.4, 5); txt(ctx, TQT('Pista'), 210, by + 31, 16, '#5A3E00', 700); txt(ctx, '+30 s', 210, by + 48, 11.5, '#8A6510', 700);
@@ -1896,7 +1907,7 @@
     if (inB(G.soundB, p)) { music(G, !G.playing); return; }
     if (inB(G.hintB, p)) { useHint(G); return; }
     if (inB(G.zoomB, p)) { const A = viewArea(G), base = (A.x1 - A.x0) / SW, zs = G.cam.s / base; G.zoomTo = { x: (-G.cam.x + (A.x1 - A.x0) / 2) / G.cam.s, y: (-G.cam.y + (A.y1 - A.y0) / 2) / G.cam.s, s: base * (zs > 2.2 ? 1 : zs > 1.15 ? 3 : 2) }; return; }
-    const A = viewArea(G); if (p.y < A.y0 || p.y > A.y1) return;
+    if (inB(G.botB, p) || (G.topB || []).some((b) => inB(b, p))) return; // las tarjetas no son paisaje
     const now = performance.now(); if (GH.lastTap && now - GH.lastTap.t < 300 && Math.hypot(p.x - GH.lastTap.x, p.y - GH.lastTap.y) < 30) { GH.lastTap = null; const q = toScene(G, p), base = (A.x1 - A.x0) / SW; G.zoomTo = { x: q.x, y: q.y, s: G.cam.s / base > 1.6 ? base : base * 2.4 }; return; }
     GH.lastTap = { t: now, x: p.x, y: p.y }; tapScene(G, p);
   }
