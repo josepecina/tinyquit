@@ -115892,7 +115892,7 @@ i.push(B.dc)
 d6=a3.a.c.c8?" \xb7 "+A.i(d4,A.j(d4)):""
 i.push(A.ch(A.bT(a4,A.o("TinyQuit 1.0.0 (v20 prueba) \xb7 beta"+d6,a4,a4,a4,A.R(12,d7?A.b(b0):B.z,a4,0,800),a4,a4,a4),B.J,!1,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a4,a3.gayJ(),a4,a4,a4,a4,a4,a4),a4,a4))
 d6=A.i(d5,A.j(d5))
-i.push(new A.aN(B.lY,A.ch(A.o(d6+": 22/12/2026 10:20",a4,a4,a4,A.R(12,d7?A.b(b0):B.z,a4,0,800),a4,a4,a4),a4,a4),a4))
+i.push(new A.aN(B.lY,A.ch(A.o(d6+": 22/12/2026 10:31",a4,a4,a4,A.R(12,d7?A.b(b0):B.z,a4,0,800),a4,a4,a4),a4,a4),a4))
 i.push(B.a0)
 return A.ac(i,B.ad,a4,B.i,B.k)}}
 A.aJn.prototype={
