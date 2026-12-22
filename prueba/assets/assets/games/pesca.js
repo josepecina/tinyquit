@@ -979,7 +979,7 @@
   function rodIcon(ctx, rod, x, y, locked) { ctx.save(); ctx.translate(x, y); if (locked) ctx.globalAlpha = .32; ctx.strokeStyle = rod.c; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-12, 10); ctx.quadraticCurveTo(0, -4, 13, -11); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(13, -11); ctx.lineTo(14, 2); ctx.stroke(); ctx.fillStyle = '#5E6874'; ctx.beginPath(); ctx.arc(-6, 8, 3.4, 0, 7); ctx.fill(); if (rod.id === 'maestra') { ctx.strokeStyle = '#E9C25A'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(-1, 2); ctx.lineTo(1, 1); ctx.moveTo(6, -4); ctx.lineTo(8, -5); ctx.stroke(); } ctx.restore(); }
   function music(s, on) { s.mus = on; s.playing = on; save(s); try { if (root.TQ_MUSIC) root.TQ_MUSIC(on); } catch (e) { /* nada */ } tqSend({ ev: 'music', on }); }
   function hud(ctx, s, C, v) {
-    const ty = v.y0 + 10, h = 36; UI.top = [];
+    const q = s.safe || v, ty = q.y0 + 10, h = 36; UI.top = [];
     // 7.3: botón ≡ para volver al menú de la pesca (no a «Tengo ganas»)
     const mB = { x: 10, y: ty, w: 40, h, k: 'menu' }, pB = { x: 56, y: ty, w: 114, h, k: 'place' }, tB = { x: 176, y: ty, w: 90, h, k: 'time' }, bB = { x: 272, y: ty, w: 40, h, k: 'book' }, sB = { x: 318, y: ty, w: 34, h, k: 'sound' }; UI.top.push(mB, pB, tB, bB, sB);
     pill(ctx, mB); ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); for (let k = -1; k <= 1; k++) { ctx.moveTo(mB.x + 13, ty + 18 + k * 5.5); ctx.lineTo(mB.x + 27, ty + 18 + k * 5.5); } ctx.stroke();
@@ -999,7 +999,7 @@
       ctx.strokeStyle = '#E3A21A'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 8, y0 + hh * (1 - CH.P1), 16, hh * (CH.P1 - CH.P0)); txt(ctx, Math.round((5 + pw * 43) * ROD(s).dist) + ' m', x, y0 - 16, 12.5, '#fff', 700); }
     if (s.bob && (s.phase === 'wait' || s.phase === 'bite') && (s.idleT < 2.2 || s.holding) && s.bobP) { const p = s.zw(s.bobP); ctx.globalAlpha = s.holding ? 1 : clamp(2.2 - s.idleT, 0, 1); ctx.font = `700 14px ${FD}`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(34,50,79,.7)'; ctx.textAlign = 'center'; ctx.strokeText(Math.round(s.bob.Z) + ' m', p.x, p.y - 22); txt(ctx, Math.round(s.bob.Z) + ' m', p.x, p.y - 22, 14, '#FFFFFF', 700); ctx.globalAlpha = 1; }
     // abajo: caña + cebos, todos del mismo tamaño
-    const by = Math.min(v.y1, 700) - 74, gap = 5, bw = Math.min(50, Math.floor((338 - 77 - gap * (BAITS.length - 1)) / BAITS.length)); let bx = 16; UI.baits = []; // 9.0: el ancho se reparte entre todos los cebos (con la mosca ya no cabían)
+    const by = Math.min(q.y1, 700) - 74, gap = 5, bw = Math.min(50, Math.floor((338 - 77 - gap * (BAITS.length - 1)) / BAITS.length)); let bx = 16; UI.baits = []; // 9.0: el ancho se reparte entre todos los cebos (con la mosca ya no cabían)
     rr(ctx, 10, by - 5, 340, 60, 22); ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fill();
     const rod = ROD(s); UI.rodB = { x: bx, y: by, w: 54, h: 50 }; rr(ctx, bx, by, 54, 50, 16); ctx.fillStyle = vgrad(ctx, by, by + 50, [[0, '#FFF6E4'], [1, '#FCE6C0']]); ctx.fill(); rodIcon(ctx, rod, bx + 27, by + 18, false); txt(ctx, TQT(rod.name), bx + 27, by + 40, 10, INK, 700); bx += 54 + gap + 2;
     ctx.fillStyle = 'rgba(34,50,79,.12)'; ctx.fillRect(bx - 4, by + 8, 1.5, 34);
@@ -1008,7 +1008,7 @@
       baitIcon(ctx, b.id, r.x + bw / 2, r.y + 18, 1, !open); fitTxt(ctx, open ? TQT(b.name) : `${s.n[b.need[0]] || 0}/${b.need[1]}`, r.x + bw / 2, r.y + 40, open ? 10 : 10.5, bw - 2, open ? INK : MUTED, on ? 700 : 600); bx += bw + gap; });
     if (s.flash > 0) { ctx.fillStyle = `rgba(255,230,150,${s.flash * .35})`; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); }
     for (const q of s.pops) { const u = q.t / 1.6, a = Math.min(1, q.t * 6, (1.6 - q.t) * 2), sc = 1 + Math.max(0, .3 - q.t) * 2; ctx.save(); ctx.globalAlpha = a; ctx.translate(q.x, q.y - u * 50); ctx.scale(sc, sc); ctx.font = `700 22px ${FD}`; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(34,50,79,.6)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(q.text, 0, 0); ctx.fillStyle = q.col; ctx.fillText(q.text, 0, 0); ctx.restore(); }
-    s.toasts.forEach((t, i) => { const a = Math.min(1, t.t * 4, (2.8 - t.t) * 2), y = v.y0 + 150 + i * 44; ctx.globalAlpha = a; ctx.font = `700 15px ${FD}`; const w = ctx.measureText(t.text).width + 40; fillRR(ctx, 180 - w / 2, y, w, 36, 18, t.col); txt(ctx, t.text, 180, y + 18.5, 15, '#fff', 700); ctx.globalAlpha = 1; });
+    s.toasts.forEach((t, i) => { const a = Math.min(1, t.t * 4, (2.8 - t.t) * 2), y = (s.safe || v).y0 + 150 + i * 44; ctx.globalAlpha = a; ctx.font = `700 15px ${FD}`; const w = ctx.measureText(t.text).width + 40; fillRR(ctx, 180 - w / 2, y, w, 36, 18, t.col); txt(ctx, t.text, 180, y + 18.5, 15, '#fff', 700); ctx.globalAlpha = 1; });
   }
   function fightBar(ctx, s, y) {
     const F = s.fight; rr(ctx, 16, y - 26, 328, 74, 22); ctx.fillStyle = 'rgba(255,255,255,.93)'; ctx.fill();
@@ -1047,7 +1047,7 @@
     const bk = s.book; bk.t = (bk.t || 0) + 1 / 60; const op = easeOut(clamp(bk.t / .35, 0, 1));
     ctx.fillStyle = `rgba(12,22,42,${.55 * op})`; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     ctx.save(); ctx.translate(180, 330); ctx.scale(lerp(.6, 1, op), lerp(.6, 1, op)); ctx.rotate((1 - op) * -.08); ctx.translate(-180, -330); ctx.globalAlpha = op;
-    const top = Math.max(v.y0 + 12, 10), bot = Math.min(v.y1 - 12, 640); rr(ctx, 10, top, 340, bot - top, 26); ctx.fillStyle = vgrad(ctx, top, bot, [[0, '#FFFBF3'], [1, '#FFF1DD']]); ctx.fill();
+    const qs = s.safe || v, top = Math.max(qs.y0 + 12, 10), bot = Math.min(qs.y1 - 12, 640); rr(ctx, 10, top, 340, bot - top, 26); ctx.fillStyle = vgrad(ctx, top, bot, [[0, '#FFFBF3'], [1, '#FFF1DD']]); ctx.fill();
     txt(ctx, TQT('Libro de peces'), 180, top + 26, 21, INK, 700); txt(ctx, tf('{a} especies', `${species(s)}/${FISH.length}`), 180, top + 48, 12.5, MUTED, 600);
     bk.close = { x: 304, y: top + 9, w: 36, h: 36 }; fillRR(ctx, 304, top + 9, 36, 36, 18, '#F0E6D4'); txt(ctx, '✕', 322, top + 28, 17, INK, 700);
     bk.tabs = []; [{ id: 'equipo', name: 'Equipo' }].concat(PLACES).forEach((p, i) => { const on = bk.place === p.id, w = 75, tx = 21 + (i % 4) * (w + 4), ty = top + 60 + Math.floor(i / 4) * 32; bk.tabs.push({ x: tx, y: ty, w, h: 28, p }); rr(ctx, tx, ty, w, 28, 14); ctx.fillStyle = on ? vgrad(ctx, ty, ty + 28, [[0, '#4FD1C1'], [1, '#17A89A']]) : '#F0E6D4'; ctx.fill(); ctx.font = `700 12px ${FD}`; const nm = TQT(p.name); const nm2 = ctx.measureText(nm).width > w - 10 ? nm.replace(/^(El|La) /, '') : nm; const lk = p.need && !placeOpen(s, p); if (lk) padlock(ctx, tx + 12, ty + 14, .72, on ? '#fff' : MUTED); fitTxt(ctx, nm2.charAt(0).toUpperCase() + nm2.slice(1), tx + w / 2 + (lk ? 7 : 0), ty + 14.5, 12, w - (lk ? 26 : 10), on ? '#fff' : lk ? MUTED : INK, 700); });
@@ -1221,8 +1221,7 @@
     if (!H) return; const c = H.container, cw = c.clientWidth || W; H.canvas.style.height = '0px';
     let ch = c.clientHeight; if (ch < 50) ch = (cw * LH) / W; const dpr = Math.min(2, root.devicePixelRatio || 1); /* 9.0: «va a tirones» → 2× como mucho */
     H.canvas.style.width = cw + 'px'; H.canvas.style.height = ch + 'px'; H.canvas.width = Math.round(cw * dpr); H.canvas.height = Math.round(ch * dpr);
-    H.k = Math.min(cw / W, ch / LH); H.ox = (cw - W * H.k) / 2; H.oy = (ch - LH * H.k) / 2; H.dpr = dpr;
-    H.s.view = { x0: -H.ox / H.k, y0: -H.oy / H.k, x1: (cw - H.ox) / H.k, y1: (ch - H.oy) / H.k };
+    const F = root.TQ_FIT(cw, ch, W, LH, false); H.k = F.k; H.ox = F.ox; H.oy = F.oy; H.dpr = dpr; H.s.view = F.view; H.s.safe = F.safe; root.__tqResize = resize;
   }
   function frame(now) {
     if (!H) return; const dt = Math.min(0.05, Math.max(0, (now - (H.last || now)) / 1000)); H.last = now;

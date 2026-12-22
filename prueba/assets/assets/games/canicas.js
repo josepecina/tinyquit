@@ -573,13 +573,15 @@
     if (race && race.gate && !tr.piezas.find((q) => q.t === 'salida').estilo) { const pen = tr.piezas.find((q) => q.t === 'salida'); ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = 0.16; ctx.setLineDash([0.4, 0.25]); strokePath(ctx, [[pen.x0, pen.y + 0.08], [pen.x1, pen.y + 0.08]]); ctx.setLineDash([]); }
     ctx.restore();
   }
-  function drawScene(ctx, s, tr, W, Hh) { const k = W / tr.ancho, top = s.cam;
-    drawBackdrop(ctx, s, tr, W, Hh, k, top);
+  /* 9.0 F8: en pantallas anchas (iPad tumbado) el recorrido no se estira: va centrado y se ve igual de alto; S = zona segura */
+  const SAFE = () => root.TQ_SAFE || { t: 0, r: 0, b: 0, l: 0 }, kOf = (W, Hh, tr) => Math.min(W / tr.ancho, Hh / (tr.ancho * 1.3));
+  function drawScene(ctx, s, tr, W, Hh) { const k = kOf(W, Hh, tr), top = s.cam - SAFE().t / k, dx = (W - tr.ancho * k) / 2;
+    drawBackdrop(ctx, s, tr, W, Hh, k, top); ctx.save(); ctx.translate(dx, 0); s.dx = dx;
     for (const q of tr.piezas) if (q.t === 'cartel') drawCartel(ctx, q, k, top, Hh);
-    if (s.phase === 'menu') return { k }; // menú: el paisaje del juego, sin el recorrido detrás de la tarjeta
+    if (s.phase === 'menu') { ctx.restore(); return { k }; } // menú: el paisaje del juego, sin el recorrido detrás de la tarjeta
     drawTrack(ctx, s, tr, W, Hh, k, top);
     if (s.race) { const R = PHYS.R * k; for (const m of s.race.mar) { if (m.held) continue; const p = m.b.getPosition(), y = (p.y - top) * k; if (y < -R * 2 || y > Hh + R * 2) continue; drawMarble(ctx, DATA.CANICAS[m.i], p.x * k, y, R, m.b.getAngle()); } }
-  }
+    ctx.restore(); }
   // miniatura de un recorrido para el carrusel del menú: su fondo con su primer tramo (se pinta una vez)
   const MINI = {};
   function mini(i, w, h) { const key = i + ':' + w + 'x' + h; if (MINI[key]) return MINI[key]; const tr = DATA.PISTAS[i], dpr = H ? H.dpr : 2, c = root.document.createElement('canvas'); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); const g = c.getContext('2d'); g.scale(dpr, dpr);
@@ -682,7 +684,7 @@
   function drawHud(ctx, s, W, Hh) { const r = s.race; if (!r) return; const rank = s.rank || ranking(r), pos = rank.findIndex((m) => m.i === s.me) + 1;
     // cuenta atrás (Jose 8 dic): se oscurece todo mientras dura y se aclara de golpe con el «¡Ya!»
     const dim = s.phase === 'cuenta' ? Math.min(1, s.cd / 0.25) : s.phase === 'carrera' && r.t < 0.45 ? 1 - r.t / 0.45 : 0;
-    if (dim > 0) { ctx.fillStyle = `rgba(16,22,44,${0.5 * dim})`; ctx.fillRect(0, 0, W, Hh); }
+    if (dim > 0) { ctx.fillStyle = `rgba(16,22,44,${0.5 * dim})`; ctx.fillRect(-999, -999, W + 1998, Hh + 1998); }
     const cw = 42, gap = 6, pad = 10, h = 66, w1 = pad * 2 + cw * 4 + gap * 3 + 10, w2 = 84, total = w1 + 8 + w2, x0 = Math.round((W - total) / 2), y0 = 12;
     card(ctx, x0, y0, w1, h, 20, 'rgba(255,255,255,.97)');
     const slots = [rank[0], rank[1], rank[2], r.mar[s.me]];
@@ -761,7 +763,7 @@
   function drawOver(ctx, s, W, Hh) { const res = s.result, ui = s.ui = {}, t = s.t - s.t0, a = Math.min(1, t / 0.35), won = res.pos === 1, T = DATA.TEMAS[DATA.PISTAS[s.cur].tema];
     const cw = Math.min(W - 24, 390), pad = 18, titH = 46, podH = 190, rowH = 54, unlH = res.unlocked ? 48 : 0, btnH = 56, gap = 14;
     const ch = pad + titH + gap + podH + gap + rowH + (unlH ? gap + unlH : 0) + gap + 4 + btnH + 7 + pad, cx = (W - cw) / 2, cy = Math.max(12, (Hh - ch) / 2);
-    ctx.fillStyle = `rgba(40,20,60,${0.3 * a})`; ctx.fillRect(0, 0, W, Hh);
+    ctx.fillStyle = `rgba(40,20,60,${0.3 * a})`; ctx.fillRect(-999, -999, W + 1998, Hh + 1998);
     ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 30);
     card(ctx, cx, cy, cw, ch, 28); ctx.save(); rr(ctx, cx, cy, cw, ch, 28); ctx.clip(); // todo lo de dentro, recortado por la tarjeta
     let y = cy + pad;
@@ -790,15 +792,16 @@
     const dt = Math.min(0.05, H.last ? Math.max(0, ts - H.last) / 1000 : 0); H.last = ts; const s = H.s, ctx = H.ctx, W = H.W, Hh = H.Hh;
     try { update(s, dt);
       ctx.setTransform(H.dpr, 0, 0, H.dpr, 0, 0);
-      const tr = DATA.PISTAS[s.phase === 'menu' ? (s.track >= 0 && DATA.PISTAS[s.track].piezas ? s.track : 0) : s.cur], k = W / tr.ancho, viewH = Hh / k, mk = tr.piezas.find((q) => q.t === 'marco');
+      const tr = DATA.PISTAS[s.phase === 'menu' ? (s.track >= 0 && DATA.PISTAS[s.track].piezas ? s.track : 0) : s.cur], k = kOf(W, Hh, tr), S = SAFE(), viewH = (Hh - S.t - S.b) / k, mk = tr.piezas.find((q) => q.t === 'marco');
       // cámara: sigue a la primera (un poco por encima del centro, para ver lo que viene); en el menú, quieta arriba
       const target = s.race && s.phase !== 'menu' ? leaderY(s) - viewH * 0.4 : -0.6;
       s.cam += (clamp(target, mk.y0, mk.y1 - viewH + 0.4) - s.cam) * Math.min(1, dt * 2.6); if (s.fijaCam != null) s.cam = s.fijaCam;
       drawScene(ctx, s, tr, W, Hh);
-      if (s.phase === 'menu') drawMenu(ctx, s, W, Hh); else drawHud(ctx, s, W, Hh);
-      if (s.phase === 'over') drawOver(ctx, s, W, Hh);
+      ctx.save(); ctx.translate(S.l, S.t); const Ws = W - S.l - S.r, Hs = Hh - S.t - S.b;
+      if (s.phase === 'menu') drawMenu(ctx, s, Ws, Hs); else drawHud(ctx, s, Ws, Hs);
+      if (s.phase === 'over') drawOver(ctx, s, Ws, Hs); ctx.restore();
     } catch (e) { if (!H.err) { H.err = 1; try { console.error('canicas', e); } catch (e2) { /* nada */ } } } }
-  function toL(e) { const r = H.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function toL(e) { const r = H.canvas.getBoundingClientRect(); return { x: e.clientX - r.left - SAFE().l, y: e.clientY - r.top - SAFE().t }; }
   function onDown(e) { if (!H) return; ac(); const s = H.s, p = toL(e), ui = s.ui || {}; H.down = p;
     if (s.phase === 'menu') { if (hit(ui.go, p, 4)) { s.pressed = 'go'; vib('press'); } else if (hit(ui.cT, p)) { H.drag = 'cT'; carDown(s.cT, p.x); } else if (hit(ui.cM, p)) { H.drag = 'cM'; carDown(s.cM, p.x); } }
     else if (s.phase === 'over' && s.t - s.t0 > 0.6 && hit(ui.next, p, 4)) { s.pressed = 'next'; vib('press'); } }
@@ -809,7 +812,7 @@
       return; }
     if (pr === 'go' && hit(ui.go, p, 12)) { if (ui.locked) { vib('error'); s.toast = { s: TQT('Elige un recorrido abierto'), t: s.t }; } else { vib('thud'); startRace(s); } }
     else if (pr === 'next' && hit(ui.next, p, 12)) { vib('click'); if (root.TQBridge) tqSend({ ev: 'next' }); else toMenu(s); } }
-  function resize() { if (!H) return; const el = H.container, W = el.clientWidth || 360, Hh = el.clientHeight || 640, dpr = Math.min(3, root.devicePixelRatio || 1);
+  function resize() { if (!H) return; root.__tqResize = resize; const el = H.container, W = el.clientWidth || 360, Hh = el.clientHeight || 640, dpr = Math.min(3, root.TQ_DPR || root.devicePixelRatio || 1);
     H.W = W; H.Hh = Hh; H.dpr = dpr; H.canvas.width = Math.round(W * dpr); H.canvas.height = Math.round(Hh * dpr); H.canvas.style.width = W + 'px'; H.canvas.style.height = Hh + 'px'; for (const k in MINI) delete MINI[k]; }
   function mount(el) { if (H) unmount(); const canvas = document.createElement('canvas'); canvas.style.display = 'block'; canvas.style.touchAction = 'none'; canvas.setAttribute('aria-label', TQT('Carrera de canicas'));
     el.appendChild(canvas); H = { container: el, canvas, ctx: canvas.getContext('2d'), s: createState(), raf: 0, last: 0 };

@@ -8,6 +8,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BEE9FF;-webkit-user-s
 </style></head>
 <body><div id="g"></div>
 <script>
+/* 9.0 F8 (Jose 22 dic: «el temporizador sale mas abajo que arriba»): textBaseline 'middle' NO es lo mismo en iPhone/iPad
+   (WebKit: 0,37 de la letra) que en Android y Chrome (0,305): por eso los numeros salian bajos solo en Apple. Aqui se
+   pinta siempre igual, con la medida de cada letra (barrera: _comun/qa/qa_lienzo.py). */
+(function(){ var C=CanvasRenderingContext2D.prototype, MID={Fredoka:.30496,Nunito:.2412};
+  ['fillText','strokeText'].forEach(function(n){ var o=C[n]; C[n]=function(s,x,y,w){
+    if(this.textBaseline!=='middle') return w===undefined?o.call(this,s,x,y):o.call(this,s,x,y,w);
+    var f=this.font, m=/([\d.]+)px/.exec(f), k=/Fredoka/.test(f)?MID.Fredoka:/Nunito/.test(f)?MID.Nunito:0;
+    if(!m||!k) return w===undefined?o.call(this,s,x,y):o.call(this,s,x,y,w);
+    this.textBaseline='alphabetic'; try{ if(w===undefined) o.call(this,s,x,y+m[1]*k); else o.call(this,s,x,y+m[1]*k,w); } finally { this.textBaseline='middle'; } }; }); })();
+/* Zonas seguras (barra de arriba, camara, linea de abajo, lateral del iPhone Duo): el juego se PINTA en toda la pantalla y lo
+   que se lee o se toca va dentro de TQ_SAFE. Lo manda la app (web_game.dart); TQ_FIT reparte el campo de cada juego. */
+window.TQ_SAFE={t:0,r:0,b:0,l:0};
+window.TQ_FIT=function(cw,ch,W,H,top){ var S=window.TQ_SAFE, w=cw-S.l-S.r, h=ch-S.t-S.b, k=Math.min(w/W,h/H), r=(h-H*k)/2;
+  var ox=S.l+(w-W*k)/2, oy=S.t+(top?Math.min(r,8):r);
+  return {k:k,ox:ox,oy:oy,view:{x0:-ox/k,y0:-oy/k,x1:(cw-ox)/k,y1:(ch-oy)/k},safe:{x0:(S.l-ox)/k,y0:(S.t-oy)/k,x1:(cw-S.r-ox)/k,y1:(ch-S.b-oy)/k}}; };
+window.TQ_SETSAFE=function(t,r,b,l){ window.TQ_SAFE={t:t,r:r,b:b,l:l}; var d=document.documentElement.style; d.setProperty('--st',t+'px'); d.setProperty('--sr',r+'px'); d.setProperty('--sb',b+'px'); d.setProperty('--sl',l+'px');
+  try{ if(window.__tqResize) window.__tqResize(); }catch(e){} };
 // 9.0 (Jose 30 nov: los juegos tienen que abrir al instante): en la web app, la app ya tiene en MEMORIA el código de todos
 // los juegos y las fuentes (window.parent.__tqCode / __tqFont): se montan desde ahí, sin pedir nada a internet.
 // En el móvil (o si la memoria aún no está) se cargan como siempre, de archivo.

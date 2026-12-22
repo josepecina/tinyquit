@@ -236,10 +236,9 @@
   function onKey(e) { if (!H) return; if (e.key === ' ' || e.key === 'Enter') { const s = H.s; if (s.phase === 'over' && root.TQBridge) tqSend({ ev: 'next' }); else if (s.phase === 'start' || s.phase === 'over') begin(s); else tap(s); } }
   function resize() {
     if (!H) return; const c = H.container, cw = c.clientWidth || CFG.W; H.canvas.style.height = '0px';
-    let ch = c.clientHeight; if (ch < 50) ch = (cw * CFG.H) / CFG.W; const dpr = Math.min(3, root.devicePixelRatio || 1);
+    let ch = c.clientHeight; if (ch < 50) ch = (cw * CFG.H) / CFG.W; const dpr = Math.min(3, root.TQ_DPR || root.devicePixelRatio || 1);
     H.canvas.style.width = cw + 'px'; H.canvas.style.height = ch + 'px'; H.canvas.width = Math.round(cw * dpr); H.canvas.height = Math.round(ch * dpr);
-    H.k = Math.min(cw / CFG.W, ch / CFG.H); H.ox = (cw - CFG.W * H.k) / 2; H.oy = Math.min((ch - CFG.H * H.k) / 2, 8); H.dpr = dpr; // v8: pegado arriba
-    H.s.view = { x0: -H.ox / H.k, y0: -H.oy / H.k, x1: (cw - H.ox) / H.k, y1: (ch - H.oy) / H.k };
+    const F = root.TQ_FIT(cw, ch, CFG.W, CFG.H, true); H.k = F.k; H.ox = F.ox; H.oy = F.oy; H.dpr = dpr; H.s.view = F.view; H.s.safe = F.safe; root.__tqResize = resize; /* pegado arriba, dentro de la zona segura */
   }
   function frame(now) {
     if (!H) return; const dt = Math.min(0.05, Math.max(0, (now - (H.last || now)) / 1000)); H.last = now;

@@ -1457,19 +1457,17 @@
     const ctx = canvas.getContext('2d');
     const st = createState();
     st.deco = makeDeco(20240917);
-    let raf = 0, last = 0, cssW = 0, cssH = 0, dpr = 1, activeId = null, scale = 1, offX = 0, offY = 0;
+    let raf = 0, last = 0, cssW = 0, cssH = 0, dpr = 1, activeId = null, scale = 1, offX = 0, offY = 0, lastSafe = '';
 
     function resize() {
       const cw = containerEl.clientWidth || CFG.W;
       const ch = fillMode ? containerEl.clientHeight || (cw * CFG.H) / CFG.W : (cw * CFG.H) / CFG.W;
-      dpr = Math.min(global.devicePixelRatio || 1, 3);
-      if (cw === cssW && ch === cssH && canvas.width === Math.round(cw * dpr)) return;
+      dpr = Math.min(global.TQ_DPR || global.devicePixelRatio || 1, 3);
+      const sf = JSON.stringify(global.TQ_SAFE); if (cw === cssW && ch === cssH && canvas.width === Math.round(cw * dpr) && sf === lastSafe) return; lastSafe = sf; global.__tqResize = resize;
       cssW = cw; cssH = ch;
       canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
       canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
-      scale = Math.min(cw / CFG.W, ch / CFG.H);
-      offX = (cw - CFG.W * scale) / 2; offY = Math.min((ch - CFG.H * scale) / 2, 8); // v8: pegado arriba
-      st.view = { x0: -offX / scale, y0: -offY / scale, x1: CFG.W + offX / scale, y1: CFG.H + offY / scale };
+      const F = global.TQ_FIT(cw, ch, CFG.W, CFG.H, true); scale = F.k; offX = F.ox; offY = F.oy; st.view = F.view; st.safe = F.safe;
     }
     function toLogical(e) {
       const r = canvas.getBoundingClientRect(), k = r.width / cssW || 1;

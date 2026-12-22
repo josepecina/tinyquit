@@ -182,8 +182,9 @@
     const L = hole(s), t = s.ht;
     // fondo: hierba alta con decoración
     const TH = themeOf(L);
-    ctx.fillStyle = TH.r1; ctx.fillRect(-60, -60, W0 + 120, H0 + 120);
-    for (let y = -60; y < H0 + 60; y += 26) { ctx.fillStyle = TH.r2; ctx.fillRect(-60, y, W0 + 120, 13); }
+    const vw = (H && H.s.view) || { x0: -60, y0: -60, x1: W0 + 60, y1: H0 + 60 }, rx = Math.min(-60, vw.x0 - 4), rw = Math.max(W0 + 60, vw.x1 + 4) - rx, ry = Math.min(-60, vw.y0 - 4), rb = Math.max(H0 + 60, vw.y1 + 4); /* 9.0 F8: la hierba llega a los bordes en cualquier pantalla */
+    ctx.fillStyle = TH.r1; ctx.fillRect(rx, ry, rw, rb - ry);
+    for (let y = -60 - 26 * Math.ceil((-60 - ry) / 26); y < rb; y += 26) { ctx.fillStyle = TH.r2; ctx.fillRect(rx, y, rw, 13); }
     s.deco.forEach((d) => {
       if (d.k === 'tree') { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(d.x, d.y + 10 * d.s, 13 * d.s, 5 * d.s, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#2F9E4E'; ctx.beginPath(); ctx.arc(d.x, d.y, 13 * d.s, 0, 7); ctx.fill(); ctx.fillStyle = '#43B862'; ctx.beginPath(); ctx.arc(d.x - 3 * d.s, d.y - 3 * d.s, 8 * d.s, 0, 7); ctx.fill(); }
       else if (d.k === 'flower') { ctx.fillStyle = d.c; for (let a = 0; a < 5; a++) { ctx.beginPath(); ctx.arc(d.x + Math.cos(a * 1.256) * 3, d.y + Math.sin(a * 1.256) * 3, 2.4, 0, 7); ctx.fill(); } ctx.fillStyle = '#FFB000'; ctx.beginPath(); ctx.arc(d.x, d.y, 1.8, 0, 7); ctx.fill(); }
@@ -502,7 +503,7 @@
     root.TQ_BALL = q.b.id; s.ui.ballMsg = null; tqSend({ ev: 'ball', id: q.b.id }); vib('tick'); return true; }
   // 7.3 (Jose, 11 nov): tarjeta de inicio más grande y ordenada, con sitio de sobra para el carrusel de bolas (DOM, ballsUI)
   function drawStart(ctx, s) {
-    ctx.fillStyle = 'rgba(34,50,79,.35)'; ctx.fillRect(-60, -60, W0 + 120, H0 + 120);
+    ctx.fillStyle = 'rgba(34,50,79,.35)'; ctx.fillRect(-3000, -3000, 6600, 6600);
     const hasB = !!(root.TQ_BALLS && root.TQBalls);
     ctx.fillStyle = 'rgba(34,50,79,.12)'; rr(ctx, 14, 20, 302, hasB ? 497 : 400, 28); ctx.fill();
     ctx.fillStyle = '#FFFFFF'; rr(ctx, 14, 14, 302, hasB ? 497 : 400, 28); ctx.fill();
@@ -522,7 +523,7 @@
   }
   function drawOver(ctx, s) {
     if (root.TQBridge) return; // en la app sale la tarjeta de fin de partida de la app (Otra vez · Salir · Compartir)
-    ctx.fillStyle = 'rgba(34,50,79,.35)'; ctx.fillRect(-60, -60, W0 + 120, H0 + 120);
+    ctx.fillStyle = 'rgba(34,50,79,.35)'; ctx.fillRect(-3000, -3000, 6600, 6600);
     ctx.fillStyle = '#FFFFFF'; rr(ctx, 22, 110, 286, 370, 28); ctx.fill();
     const d = s.total - s.par; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = s.newRec ? '#E0A800' : COL.ink; ctx.font = `700 ${s.newRec ? 20 : 24}px ${FD}`; ctx.fillText(s.newRec ? TQT('¡Nuevo récord en {n} hoyos!').replace('{n}', s.list.length) : TQT('¡Recorrido terminado!'), W0 / 2, 156);
@@ -571,8 +572,8 @@
   function onCancel() { if (H) { H.s.drag = null; H.s.aim = null; H.s.ui.pressed = null; } }
   function resize() {
     if (!H) return; const c = H.container, cw = c.clientWidth || W0; H.canvas.style.height = '0px'; let ch = c.clientHeight; if (ch < 50) ch = (cw * H0) / W0;
-    const dpr = Math.min(3, root.devicePixelRatio || 1); H.canvas.style.width = cw + 'px'; H.canvas.style.height = ch + 'px'; H.canvas.width = Math.round(cw * dpr); H.canvas.height = Math.round(ch * dpr);
-    H.k = Math.min(cw / W0, ch / H0); H.ox = (cw - W0 * H.k) / 2; H.oy = Math.min((ch - H0 * H.k) / 2, 8); H.dpr = dpr; // v8: pegado arriba
+    const dpr = Math.min(3, root.TQ_DPR || root.devicePixelRatio || 1); H.canvas.style.width = cw + 'px'; H.canvas.style.height = ch + 'px'; H.canvas.width = Math.round(cw * dpr); H.canvas.height = Math.round(ch * dpr);
+    const F = root.TQ_FIT(cw, ch, W0, H0, true); H.k = F.k; H.ox = F.ox; H.oy = F.oy; H.s.view = F.view; root.__tqResize = resize; H.dpr = dpr; // v8: pegado arriba
   }
   function frame(now) {
     if (!H) return; const dt = Math.min(0.05, Math.max(0, (now - (H.last || now)) / 1000)); H.last = now;
