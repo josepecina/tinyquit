@@ -29,7 +29,7 @@
       info: 'Inspirado en el hoyo 8 de Royal Troon: el green más estrecho del Open.', style: 'links',
       tee: { x: 0, z: 0 }, cup: { x: 1, z: -111 },
       green: { x: 0, z: -108, rx: 5.5, rz: 13, tilt: [-0.015, -0.01], bumps: [[-2.2, -102.5, 0.16, 2.8], [3.0, -116, -0.11, 2.6], [-1.5, -113.5, 0.06, 2.2]] },
-      bunkers: [[-8.8, -100, 3.2, 4.6, 0.8], [-9.2, -114, 3, 4, 0.8], [-3.6, -93.5, 3.2, 2.2, 0.7], [3.6, -94.5, 3, 2.2, 0.7], [8.3, -109, 1.7, 6.5, 1.4], [0, -124.5, 4, 2.2, 0.7]],
+      bunkers: [[-8.8, -100, 3.2, 4.6, 0.8], [-9.2, -114, 3, 4, 0.8], [-3.6, -93.5, 3.2, 2.2, 0.7], [4.2, -93.2, 3, 2.1, 0.7], [8.3, -109, 1.7, 6.5, 1.4], [0, -124.5, 4, 2.2, 0.7]],
       seaZ: -185, fair: [], flag: 'sco', scenery: [], pano: 'troon', // Ailsa Craig y la isla de Arran al fondo del mar (en el fondo pintado)
       bumps: [[0, -3, 7, 140, 70], [0, -108, 3.4, 160, 520], [-18, -108, 9, 80, 340], [21, -98, 5, 100, 420]],
       bounds: [-120, 120, 30, -260],
@@ -41,7 +41,7 @@
       info: 'Inspirado en el 18 del recorrido Negro, sede del Open de España: tres búnkeres a la izquierda en la caída del drive y un green elevado de tres niveles.', style: 'parkland',
       tee: { x: 0, z: 0 }, cup: { x: 3.5, z: -324 },
       green: { x: 2, z: -322, rx: 10, rz: 13, raise: 1.6, bank: 14, blend: 0.55, tilt: [0.004, -0.008], tiers: [[-315.5, 0.34, 1.1], [-328.5, 0.3, 1.1]], bumps: [[7, -321, 0.12, 3.5], [-3.5, -325, -0.08, 3]] },
-      bunkers: [[-18, -196, 4, 7, 0.7], [-21, -216, 3.5, 6, 0.7], [-17, -237, 4, 6.5, 0.7], [-11.5, -317, 3, 5.5, 1.0], [13, -327, 3, 4.5, 1.0]],
+      bunkers: [[-18, -196, 4, 7, 0.7], [-21, -216, 3.5, 6, 0.7], [-17, -237, 4, 6.5, 0.7], [-11.5, -317, 3, 5.5, 1.0], [14.4, -327, 3, 4.5, 1.0]],
       seaZ: null, fair: [[0, -25, 13], [0.5, -110, 16], [1.5, -200, 17], [3, -262, 15], [2.5, -298, 11]], flag: 'es', scenery: [['club', -18, -374, 34]], pano: 'madrid', club: { style: 'stucco', roof: 'hip', rc: 'terra', fl: 2, d: 14, pitch: 0.22 },
       bumps: [[0, -4, 1.5, 160, 90], [-35, -150, 3, 500, 3000], [32, -120, 2.5, 600, 2500], [2, -330, 5.5, 900, 2600], [-2, -60, -1.2, 300, 900]],
       undul: [0.45, 0.35], bounds: [-130, 130, 30, -420],
@@ -66,7 +66,7 @@
       info: 'Inspirado en el 17 de TPC Sawgrass: un green en una isla en medio del lago. O la clavas, o al agua.', style: 'parkland', flag: 'us', trees: ['palm', 'oak', 'palm'], pano: 'sawgrass', club: { style: 'cream', roof: 'hip', rc: 'terra', fl: 2, d: 22, pitch: 0.24, tower: true },
       tee: { x: 0, z: 0 }, cup: { x: 1.5, z: -124 },
       green: { x: 1, z: -123, rx: 9, rz: 11, tilt: [-0.006, 0.008], bank: 3, raise: 0.7, bumps: [[-3, -128, 0.08, 3.5], [4, -119, -0.06, 3]] },
-      bunkers: [[8.2, -117, 1.8, 1.5, 0.6]], seaZ: null, fair: [],
+      bunkers: [[9.9, -114.6, 1.5, 1.3, 0.6]], seaZ: null, fair: [],
       lakes: [[0, -118, 40, 34, 0.7]], island: [1, -123, 11.5, 13.5],
       bumps: [[0, 6, 3.2, 500, 400]], undul: [0.25, 0.2], bounds: [-120, 120, 30, -260], teeRaise: 1.5,
       scenery: [['club', -60, -230, 46], ['palm', -36, -150, 7], ['palm', 40, -140, 7], ['palm', 44, -100, 6]],
@@ -80,7 +80,7 @@
       green: { x: -166, z: -396, rx: 11, rz: 9, tilt: [0.01, 0.006], bank: 5, bumps: [[-172, -400, 0.15, 4], [-160, -392, -0.08, 3.5]] },
       bunkers: [[-178, -408, 3.2, 2.2, 0.8], [-170, -411, 2.8, 2, 0.8], [-160, -409, 2.6, 2, 0.8], [-153, -402, 2.2, 2.6, 0.8]], seaZ: null,
       fair: [[0, -25, 13], [-1, -150, 17], [-8, -235, 18], [-50, -295, 17], [-100, -340, 15], [-125, -358, 11]],
-      river: [[-30, -100, 2], [-33, -170, 2.4], [-42, -245, 2.6], [-78, -285, 2.8], [-125, -330, 2.8], [-138, -362, 3], [-152, -378, 3.2], [-185, -381, 3]],
+      river: [[-30, -100, 2], [-42, -245, 2.6], [-78, -285, 2.8], [-125, -330, 2.8], [-138, -362, 3], [-152, -378, 3.2], [-185, -381, 3]],
       via: [-6, -230],
       bumps: [[0, -10, 1.5, 300, 200], [-60, -180, -1.5, 900, 3000], [60, -200, 4, 800, 6000], [-170, -398, 1.6, 600, 600]],
       undul: [0.5, 0.4], bounds: [-240, 70, 30, -470],
@@ -93,7 +93,7 @@
       info: 'Inspirado en el 7 de Pebble Beach: un par 3 cortito y cuesta abajo hacia un green en la punta, con el Pacífico detrás.', style: 'parkland', flag: 'us', trees: ['cypress', 'cypress', 'pine'], pano: 'pebble', ocean: { z: -60, y: -4.6 },
       tee: { x: 0, z: 0 }, cup: { x: 2, z: -96 },
       green: { x: 2, z: -95, rx: 6, rz: 7.5, tilt: [0.01, 0.012], bank: 4, bumps: [[0, -98, 0.07, 2.5]] },
-      bunkers: [[-6, -88, 3, 2, 0.7], [-8.5, -97, 2.2, 4, 0.7], [2, -105, 4.5, 1.6, 0.6], [9, -94, 1.8, 4, 0.7], [5, -86.5, 2.4, 1.3, 0.6]], seaZ: null, fair: [[0, -20, 7], [1, -60, 9], [2, -82, 6]],
+      bunkers: [[-6, -88, 3, 2, 0.7], [-8.5, -97, 2.2, 4, 0.7], [2, -105, 4.5, 1.6, 0.6], [10.6, -94, 1.7, 4, 0.7], [5.4, -85.4, 2.4, 1.2, 0.6]], seaZ: null, fair: [[0, -20, 7], [1, -60, 9], [2, -82, 6]],
       lakes: [[48, -110, 36, 70, 6], [0, -186, 110, 62, 6], [-60, -140, 30, 30, 6]],
       bumps: [[0, 6, 11, 900, 3000], [2, -95, 2, 300, 300]], undul: [0.3, 0.25], bounds: [-120, 120, 30, -230],
       scenery: [['rock', 22, -120, 8], ['rock', 30, -95, 6], ['rock', -14, -122, 7], ['cypress', -30, -40, 11], ['cypress', -26, -70, 10]],
@@ -105,7 +105,7 @@
       info: 'Inspirado en el 18 de Carnoustie: el arroyo Barry cruza la calle dos veces y hay fuera de límites a la izquierda. Uno de los finales más duros del Open.', style: 'town', flag: 'sco', pano: 'carnoustie', club: { style: 'hotel', roof: 'flat', fl: 4, d: 20 },
       tee: { x: 0, z: 0 }, cup: { x: 3, z: -444 },
       green: { x: 2, z: -440, rx: 10, rz: 14, tilt: [0.004, -0.008], bank: 4, bumps: [[-2, -446, 0.1, 4], [6, -434, -0.07, 3.5]] },
-      bunkers: [[-12, -430, 3, 4, 1], [-11.5, -447, 2.6, 3.5, 1], [14.5, -438, 3, 4, 1]], seaZ: null, obL: -40,
+      bunkers: [[-12, -430, 3, 4, 1], [-11.5, -447, 2.6, 3.5, 1], [15.9, -438, 3, 4, 1]], seaZ: null, obL: -40,
       fair: [[0, -110, 14], [0, -250, 16], [2, -380, 15], [2, -414, 9]],
       river: [[60, -58, 3], [-24, -108, 3], [-29, -250, 3], [-31, -398, 3], [0, -421, 3.5], [45, -425, 3.5]],
       bumps: [[0, 6, 1, 300, 200], [30, -250, 1.2, 600, 3000]], undul: [0.25, 0.2], bounds: [-130, 130, 30, -500],
@@ -155,7 +155,7 @@
       info: 'Inspirado en el 5 del recorrido Oeste de Royal Melbourne: cruzas un valle hasta un green en la loma de enfrente. Si te quedas corto, la bola vuelve cuesta abajo; si te pasas, el putt de vuelta da miedo.', style: 'parkland', flag: 'au', trees: ['gum', 'gum', 'oak'], pano: 'melbourne', dry: 0.25,
       tee: { x: 0, z: 0 }, cup: { x: 2, z: -160 },
       green: { x: 1, z: -158, rx: 9, rz: 12, raise: 0.3, bank: 5, tilt: [0.004, -0.022], bumps: [[5, -164, 0.1, 3.5], [-3, -151, -0.06, 3]] },
-      bunkers: [[13.5, -150, 4.5, 3.5, 1.1], [-12.5, -157, 3, 6.5, 1.1], [-6, -145.5, 3.4, 2, 0.9], [12.2, -165, 2.6, 4.2, 1.0], [-5, -172.5, 4.5, 2.2, 1.0]], seaZ: null,
+      bunkers: [[15, -149.4, 4.5, 3.5, 1.1], [-12.5, -157, 3, 6.5, 1.1], [-6, -145.5, 3.4, 2, 0.9], [12.2, -165, 2.6, 4.2, 1.0], [-5, -172.5, 4.5, 2.2, 1.0]], seaZ: null,
       fair: [[0, -100, 9], [0.5, -132, 11], [1, -144, 9]],
       bumps: [[0, 2, 5, 900, 1400], [0, -82, -6.5, 3500, 900], [1, -166, 5.5, 1400, 700]], undul: [0.3, 0.25], bounds: [-110, 110, 30, -240],
       scenery: [['gum', -30, -60, 7], ['gum', 28, -95, 7], ['gum', -26, -192, 8], ['gum', 32, -186, 7], ['gum', -40, -125, 7]],
@@ -287,6 +287,7 @@
       scenery: [['cypress', 4, -232, 11], ['cypress', -10, -508, 9], ['club', 0, -565, 50], ['house', 48, -150, 12], ['house', 50, -260, 12], ['house', 46, -360, 12]],
     },
   ];
+  if (window.G3_MUNDO) HOLES.push(...window.G3_MUNDO.holes); // V10: los hoyos 22 a 45 (golf3d_mundo.js)
   let HOLE = HOLES[0], HI = 0;
   const BALL_R = 0.0214, CUP_R = 0.054, SEA_Y = -0.7; // el mar es un plano a -0,7 m: donde el suelo queda por debajo, hay agua
   /* ------------------------------------------------------------------ 2. terreno y superficies */
@@ -300,7 +301,8 @@
     if (HOLE.seaZ != null && z < HOLE.seaZ + 45) y -= (z - HOLE.seaZ - 45) ** 2 * 0.004;
     if (HOLE.land) { const L = HOLE.land, d = landD(x, z); // acantilados: fuera de la tierra el suelo cae en picado hasta el mar
       if (d > -3) { const t0 = Math.max(0, Math.min(1, (d + 3) / 3)); y -= 0.6 * t0 * t0; }
-      if (d > 0) { const t = Math.min(1, d / L.edge), r = 1 + 0.12 * Math.sin(x * 0.37 + z * 0.21) + 0.06 * Math.sin(x * 1.3 - z * 0.9); y -= L.drop * r * t * t * (3 - 2 * t) + Math.max(0, d - L.edge) * 0.08; } }
+      if (d > 0 && L.abs) { const t = Math.min(1, d / L.edge), k = t * t * (3 - 2 * t); y = y * (1 - k) + (HOLE.ocean.y - 3.2 - 0.6 * Math.sin(x * 0.37 + z * 0.21) - Math.max(0, d - L.edge) * 0.08) * k; } // V10: el fondo queda SIEMPRE por debajo del mar, haya la loma que haya
+      else if (d > 0) { const t = Math.min(1, d / L.edge), r = 1 + 0.12 * Math.sin(x * 0.37 + z * 0.21) + 0.06 * Math.sin(x * 1.3 - z * 0.9); y -= L.drop * r * t * t * (3 - 2 * t) + Math.max(0, d - L.edge) * 0.08; } }
     return y;
   }
   // ruido de valor suave (−0,5…0,5), barato y determinista
@@ -313,6 +315,7 @@
   // distancia al borde de la tierra (negativa dentro): varias «tiras» de tierra [x, z, medio ancho] con un borde irregular de roca
   function landD(x, z) { let best = 1e9; for (const P of HOLE.land.polys) { if (P.length === 1) { best = Math.min(best, Math.hypot(x - P[0][0], z - P[0][1]) - P[0][2]); continue; }
       for (let i = 0; i < P.length - 1; i++) { const [ax, az, aw] = P[i], [bx, bz, bw] = P[i + 1], vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))); best = Math.min(best, Math.hypot(x - ax - vx * t, z - az - vz * t) - (aw + (bw - aw) * t)); } }
+    { const B = HOLE.bounds; best = Math.max(best, 15 - Math.min(x - B[0], B[1] - x, B[2] - z, z - B[3])); } // V10: la costa acaba antes que el terreno (antes se veía el corte recto del mapa)
     return best + 1.8 * Math.sin(x * 0.29 + z * 0.13) + 1.1 * Math.sin(x * 0.71 - z * 0.47) + 0.6 * Math.sin(x * 1.9 + z * 1.4); }
   let G0, GY, TY, GB, MAPB;
   function derive() {
@@ -337,7 +340,7 @@
     const bk = G0.bank || 4, dg = ((x - G0.x) / (G0.rx + bk)) ** 2 + ((z - G0.z) / (G0.rz + bk)) ** 2;
     if (dg < 1) { const b0 = G0.blend || 0.55, w = G0.blend ? Math.min(1, (1 - Math.sqrt(dg)) / (1 - b0)) : dg < b0 ? 1 : 1 - (dg - b0) / (1 - b0), // con «blend»: talud más tendido (radial)
       s = w * w * (3 - 2 * w); y = y * (1 - s) + (GY + G0.tilt[0] * (x - G0.x) + G0.tilt[1] * (z - G0.z) + greenBumps(x, z)) * s; }
-    const dt = ((x - HOLE.tee.x) / 6) ** 2 + ((z - HOLE.tee.z) / 7) ** 2;
+    const dt = ((x - HOLE.tee.x) / 6) ** 2 + ((z - HOLE.tee.z) / (HOLE.teeRz || 7)) ** 2;
     if (dt < 1) { const w = dt < 0.5 ? 1 : 1 - (dt - 0.5) / 0.5, s = w * w * (3 - 2 * w); y = y * (1 - s) + TY * s; }
     for (const b of HOLE.bunkers) { const d = bunkerD(b, x, z); if (d < 1) y -= b[4] * (1 - d * d); }
     if (HOLE.burn) { const d = Math.abs(z - HOLE.burn.z) / (HOLE.burn.w * 0.5 + 1.2); if (d < 1) y -= 1.0 * (1 - d * d); }
@@ -639,6 +642,8 @@
     g.fillStyle = '#FFFFFF'; g.fillRect(w / 2 - hh * 0.17, 0, hh * 0.34, hh); g.fillRect(0, hh / 2 - hh * 0.17, w, hh * 0.34);
     g.fillStyle = '#C8102E'; g.fillRect(w / 2 - hh * 0.1, 0, hh * 0.2, hh); g.fillRect(0, hh / 2 - hh * 0.1, w, hh * 0.2); g.restore(); }
   function flagDraw(c) { return (g, w, hh) => { // bandera del país del hoyo
+    const M3 = window.G3_MUNDO && window.G3_MUNDO.flag(c, g, w, hh, starP); if (M3 === true) return; // V10
+    if (M3 === 'fj') { g.fillStyle = '#68BFE5'; g.fillRect(0, 0, w, hh); g.save(); ujack(g, w / 2, hh / 2); g.restore(); const x = w * 0.75, y = hh * 0.5, q = hh * 0.36; g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(x - q / 2, y - q * 0.6); g.lineTo(x + q / 2, y - q * 0.6); g.lineTo(x + q / 2, y + q * 0.1); g.quadraticCurveTo(x + q / 2, y + q * 0.5, x, y + q * 0.7); g.quadraticCurveTo(x - q / 2, y + q * 0.5, x - q / 2, y + q * 0.1); g.fill(); g.fillStyle = '#CE1126'; g.fillRect(x - q / 2, y - q * 0.6, q, q * 0.32); g.fillRect(x - 2, y - q * 0.4, 4, q); g.fillRect(x - q / 2, y - q * 0.02, q, 4); return; } // Fiyi (escudo simplificado)
     if (c === 'fr') { ['#0055A4', '#FFFFFF', '#EF4135'].forEach((k, i) => { g.fillStyle = k; g.fillRect((i * w) / 3, 0, w / 3 + 1, hh); }); return; }
     if (c === 'jp') { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, hh); g.fillStyle = '#BC002D'; g.beginPath(); g.arc(w / 2, hh / 2, hh * 0.3, 0, 7); g.fill(); return; }
     if (c === 'do') { const cw = hh * 0.16; g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, hh); [['#002D62', 0, 0], ['#CE1126', 1, 0], ['#CE1126', 0, 1], ['#002D62', 1, 1]].forEach(([k, i, j]) => { g.fillStyle = k; g.fillRect(i ? w / 2 + cw / 2 : 0, j ? hh / 2 + cw / 2 : 0, w / 2 - cw / 2, hh / 2 - cw / 2); });
@@ -667,7 +672,7 @@
   const FS = `precision highp float;
     varying vec3 vW; varying vec3 vN; varying float vD;
     uniform vec4 uGreen; uniform vec2 uTilt; uniform vec4 uBk[6]; uniform vec2 uTee; uniform float uSeaZ; uniform vec2 uCup; uniform float uTime; uniform vec4 uGB[3]; uniform vec3 uFw[6]; uniform float uFwN; uniform vec2 uBurn; uniform float uOB; uniform float uOBL; uniform vec4 uLk[3]; uniform vec4 uIs; uniform vec3 uRv[7]; uniform float uRvN;
-    uniform sampler2D uRough; uniform sampler2D uSand; uniform sampler2D uSlopeTex; uniform sampler2D uGN; uniform vec4 uGNBox; uniform vec4 uSlopeBox; uniform float uSlopeOn; uniform vec4 uCliff; uniform vec3 uRock; uniform float uDry; uniform vec3 uFog; uniform float uFogN; uniform float uFogF; uniform vec3 uSun; uniform float uWet; uniform float uHail;
+    uniform sampler2D uRough; uniform sampler2D uSand; uniform sampler2D uSlopeTex; uniform sampler2D uGN; uniform vec4 uGNBox; uniform vec4 uSlopeBox; uniform float uSlopeOn; uniform vec4 uCliff; uniform vec3 uRock; uniform float uDry; uniform vec4 uDirt; uniform vec3 uFog; uniform float uFogN; uniform float uFogF; uniform vec3 uSun; uniform float uWet; uniform float uHail;
     float bkR(vec4 b, float a){ float s = b.x*0.37 + b.y*0.91; return 1.0 + 0.12*sin(2.0*a+s) + 0.08*sin(3.0*a+s*1.7) + 0.05*sin(5.0*a+s*0.6); }
     float bkD(vec4 b, vec2 p){ vec2 d = (p - b.xy) / b.zw; return length(d) / bkR(b, atan(d.y, d.x)); }
     float hs(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); } // 7.3: sin sin() (en móviles dibujaba cuadros)
@@ -683,6 +688,7 @@
       col = mix(col, vec3(0.24,0.58,0.30), rt.r * 0.55 * (1.0 - far));
       col = mix(col, vec3(0.55,0.86,0.55), rt.g * 0.4 * (1.0 - far));
       col = mix(col, mix(vec3(0.74,0.68,0.36), vec3(0.84,0.76,0.44), m2) * (0.86 + 0.2 * m1), uDry * (0.7 + 0.3 * m1)); // hierba seca y dorada (tussock)
+      if (uDirt.w > 0.0) { float dq = uDirt.w > 0.95 ? 1.0 : smoothstep(0.0, 0.1, m1 * 0.75 + m2 * 0.25 - (0.72 - uDirt.w * 0.5)); col = mix(col, uDirt.rgb * (0.84 + 0.3 * m2) * (0.94 + 0.1 * texture2D(uSand, p / 2.2).r), dq); } // V10: desierto, lava o tierra roja entre la hierba
       vec2 tq = abs(p - uTee) - vec2(3.5, 4.5);
       float teeIn = 1.0 - smoothstep(-aa, aa, max(tq.x, tq.y));
       // calle: franjas de corte anchas en los dos sentidos (cuadros suaves) y algo de variación
@@ -950,6 +956,7 @@
   const angD = (a, c) => { let d = (a - c) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
   const bump = (a, c, w) => Math.exp(-((angD(a, c) / w) ** 2));
   const sn = (a, f, s) => Math.sin((a * Math.PI * f) / 180 + s);
+  if (window.G3_MUNDO) Object.assign(KIT, window.G3_MUNDO.kit({ THREE, mergeParts, blobGeo, C3, jc, fr1 }));
   function panoDraw(kind) { return (g, W, Hh) => {
     const HZ = PANO.HZ, X = (a) => ((((a / 360 + 0.5) % 1) + 1) % 1) * W;
     const layer = (col, fn, base) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, HZ + (base || 4)); for (let x = 0; x <= W; x += 3) { const a = (x / W) * 360 - 180; g.lineTo(x, HZ - Math.max(0, fn(a))); } g.lineTo(W, HZ + (base || 4)); g.closePath(); g.fill(); };
@@ -980,6 +987,7 @@
     const spire = (a, base, hgt, col, wd) => at(a, (x) => { g.fillStyle = col; g.fillRect(x - wd / 2, HZ - base - hgt * 0.6, wd, hgt * 0.6 + base); g.beginPath(); g.moveTo(x - wd / 2 - 1, HZ - base - hgt * 0.6); g.lineTo(x, HZ - base - hgt); g.lineTo(x + wd / 2 + 1, HZ - base - hgt * 0.6); g.fill(); });
     const sqTower = (a, base, hgt, col, wd) => at(a, (x) => { g.fillStyle = col; g.fillRect(x - wd / 2, HZ - base - hgt, wd, hgt + base); g.fillStyle = 'rgba(0,0,0,.15)'; for (let k = 0; k < 4; k++) g.fillRect(x - wd / 2 + k * (wd / 4) + 1, HZ - base - hgt - 3, wd / 8, 3); });
     // cielo: transparente (se ve el cielo de verdad detrás)
+    if (window.G3_MUNDO && window.G3_MUNDO.pano(kind, { g, W, HZ, layer, mtn, at, haze, lowLand, sea, forest, town, spire, sqTower, bump, sn, angD, fr1 })) return; // V10
     if (kind === 'madrid') { // Casa de Campo: Sierra de Guadarrama nevada al norte, el skyline de Madrid al este (Cuatro Torres, las torres KIO inclinadas, el Palacio Real y la Almudena)
       lowLand(haze('#7FA77A', 0.5), haze('#6E9A68', 0.3));
       const sierra = (a) => bump(a, -32, 34) * (78 + 34 * Math.abs(sn(a, 7, 1)) + 18 * Math.abs(sn(a, 17, 2)) + 9 * Math.abs(sn(a, 41, 0.4))) + bump(a, -16, 6) * 36 * Math.abs(sn(a, 90, 0)); // con los Siete Picos
@@ -1128,7 +1136,7 @@
     const gnT = new THREE.DataTexture(GNd, GNW, GNH, THREE.RGBAFormat); gnT.magFilter = THREE.LinearFilter; gnT.minFilter = THREE.LinearFilter; gnT.generateMipmaps = false; gnT.needsUpdate = true;
     st.slopeHeat = null; const SH = slopeHeat(), slopeT = new THREE.CanvasTexture(SH.c); slopeT.minFilter = THREE.LinearFilter;
     groundMat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, extensions: { derivatives: true }, uniforms: {
-      uGN: { value: gnT }, uGNBox: { value: new THREE.Vector4(GNx0, GNz0, GNx1, GNz1) }, uSlopeTex: { value: slopeT }, uSlopeBox: { value: new THREE.Vector4(SH.x0, SH.ze, SH.x1, SH.zs) }, uSlopeOn: { value: 0 }, uCliff: { value: new THREE.Vector4(HOLE.land ? 1 : 0, HOLE.ocean ? HOLE.ocean.y : -99, 0, 0) }, uRock: { value: new THREE.Color(HOLE.land ? HOLE.land.rock : '#8E8B84') }, uDry: { value: HOLE.dry || 0 },
+      uGN: { value: gnT }, uGNBox: { value: new THREE.Vector4(GNx0, GNz0, GNx1, GNz1) }, uSlopeTex: { value: slopeT }, uSlopeBox: { value: new THREE.Vector4(SH.x0, SH.ze, SH.x1, SH.zs) }, uSlopeOn: { value: 0 }, uCliff: { value: new THREE.Vector4(HOLE.land || HOLE.rockS ? 1 : 0, HOLE.ocean ? HOLE.ocean.y : -99, 0, 0) }, uRock: { value: new THREE.Color(HOLE.land ? HOLE.land.rock : HOLE.rock || '#8E8B84') }, uDry: { value: HOLE.dry || 0 }, uDirt: { value: (() => { if (!HOLE.dirt) return new THREE.Vector4(0, 0, 0, 0); const c = new THREE.Color(HOLE.dirt[0]); return new THREE.Vector4(c.r, c.g, c.b, HOLE.dirt[1]); })() },
       uGreen: { value: new THREE.Vector4(G0.x, G0.z, G0.rx, G0.rz) }, uTilt: { value: new THREE.Vector2(G0.tilt[0], G0.tilt[1]) }, uBk: { value: [0, 1, 2, 3, 4, 5].map((i) => { const b = HOLE.bunkers[i]; return b ? new THREE.Vector4(b[0], b[1], b[2], b[3]) : new THREE.Vector4(9999, 9999, 1, 1); }) }, uTee: { value: new THREE.Vector2(HOLE.tee.x, HOLE.tee.z - 0.5) },
       uSeaZ: { value: HOLE.seaZ == null ? -1e5 : HOLE.seaZ }, uCup: { value: new THREE.Vector2(HOLE.cup.x, HOLE.cup.z) }, uTime: { value: 0 }, uGB: { value: [0, 1, 2].map((i) => (GB[i] ? new THREE.Vector4(GB[i][0], GB[i][1], GB[i][2], GB[i][3]) : new THREE.Vector4(0, 0, 0, 1))) }, uFw: { value: [0, 1, 2, 3, 4, 5].map((i) => (HOLE.fair[i] ? new THREE.Vector3(HOLE.fair[i][0], HOLE.fair[i][1], HOLE.fair[i][2]) : new THREE.Vector3())) }, uFwN: { value: HOLE.fair.length }, uBurn: { value: new THREE.Vector2(HOLE.burn ? HOLE.burn.z : 0, HOLE.burn ? HOLE.burn.w : 0) }, uOB: { value: HOLE.ob != null ? HOLE.ob : -1e5 }, uOBL: { value: HOLE.obL != null ? HOLE.obL : -1e5 },
       uLk: { value: [0, 1, 2].map((i) => { const L = (HOLE.lakes || [])[i]; return L ? new THREE.Vector4(L[0], L[1], L[2], L[3]) : new THREE.Vector4(0, 0, 0, 0); }) }, uIs: { value: HOLE.island ? new THREE.Vector4(...HOLE.island) : new THREE.Vector4(0, 0, 0, 0) },
@@ -1144,7 +1152,7 @@
     const T = {}; Object.keys(KIT).forEach((k) => (T[k] = []));
     const addT = (kind, x, z, s, coll) => { const K = KIT[kind]; s = s || 1; T[kind].push({ x, y: h(x, z) - 0.12, z, s, ry: rnd() * 6.28, lx: (rnd() - 0.5) * 0.08, lz: (rnd() - 0.5) * 0.08 }); if (coll !== false && K.cy > 2) st.trees.push({ x, z, cy: h(x, z) + K.cy * s, r: K.r * s, trunk: 0.3 * s }); };
     const fz = (z) => { const F = HOLE.fair; for (let i = 0; i < F.length - 1; i++) if (z <= F[i][1] && z >= F[i + 1][1]) { const t = (z - F[i][1]) / (F[i + 1][1] - F[i][1]); return [F[i][0] + (F[i + 1][0] - F[i][0]) * t, F[i][2] + (F[i + 1][2] - F[i][2]) * t]; } if (F.length && z > F[0][1]) return [F[0][0], F[0][2]]; return null; };
-    const okSpot = (x, z, gap) => { const [bx0, bx1, bz0, bz1] = HOLE.bounds; return x > bx0 + 3 && x < bx1 - 3 && z < bz0 - 3 && z > bz1 + 3 && surf(x, z) === 'rough' && (!HOLE.land || landD(x, z) < -3) && Math.hypot(x - G0.x, z - G0.z) > G0.rz + (gap || 7) && Math.hypot(x - HOLE.tee.x, z - HOLE.tee.z) > 9; };
+    const okSpot = (x, z, gap) => { const [bx0, bx1, bz0, bz1] = HOLE.bounds; return x > bx0 + 3 && x < bx1 - 3 && z < bz0 - 3 && z > bz1 + 3 && surf(x, z) === 'rough' && (!HOLE.land || landD(x, z) < -3) && (!HOLE.rockS || Math.max(Math.abs(h(x + 1.5, z) - h(x - 1.5, z)), Math.abs(h(x, z + 1.5) - h(x, z - 1.5))) < 1.6) && Math.hypot(x - G0.x, z - G0.z) > G0.rz + (gap || 7) && Math.hypot(x - HOLE.tee.x, z - HOLE.tee.z) > 9; };
     const zEnd = Math.min(HOLE.cup.z, G0.z - G0.rz);
     if (HOLE.style === 'links' || HOLE.style === 'town') {
       for (let k = 0; k < (HOLE.oaks != null ? HOLE.oaks : 40); k++) { const z = -10 + rnd() * (zEnd - 40), f = fz(z) || [HOLE.cup.x, 12], x = f[0] + (k % 2 ? 1 : -1) * (f[1] + 34 + rnd() * 50); if (okSpot(x, z)) addT('oak', x, z, 0.7 + rnd() * 0.4); }
@@ -1166,6 +1174,7 @@
       else if (k === 'bridge') stoneBridge(x, z, 9.5, 2.8);
       else if (k === 'club' || k === 'red') { const o = Object.assign({ fl: 2, d: 14, roof: 'hip', style: 'stone' }, k === 'red' ? HOLE.red : HOLE.club, { x, z, w: wd, club: k === 'club' }); o.y = baseY(x, z, wd, o.d); o.rot = Math.atan2(HOLE.cup.x - x, HOLE.cup.z - z); building(o); }
       else if (k === 'house') { const i = Math.abs(Math.round(x * 7 + z)), d = 9, rot = HOLE.houseFace === 'x' ? (x > 0 ? -Math.PI / 2 : Math.PI / 2) : Math.atan2(HOLE.cup.x - x, HOLE.cup.z - z), o = HOLE.houseStyle === 'pastel' ? { x, z, w: wd, d, fl: 1 + (i % 2), style: ['pink', 'sky', 'butter', 'mint'][i % 4], roof: 'hip', rc: 'white', pitch: 0.34, rot, dc: ['#3E7FA6', '#2F6E5E', '#C8566A', '#5E5BA6'][i % 4] } : { x, z, w: wd, d, fl: 2 + (i % 2), style: ['stone', 'sand', 'grey'][i % 3], roof: 'gable', rc: 'slate', chim: true, rot, dc: ['#2F5D45', '#8A3B32', '#2F4F7A', '#22324F'][i % 4] }; o.y = HOLE.houseFace === 'x' ? Math.min(h(x - 4, z - wd / 2), h(x - 4, z + wd / 2), h(x + 4, z)) - 0.15 : baseY(x, z, wd, d); building(o); }
+      else if (window.G3_MUNDO && window.G3_MUNDO.pieza(k, x, z, wd, { THREE, S, h, meshH, C3, building, HOLE, st, canvasTex, stoneMat: () => texMat('bridge', 256, 256, facadeDrawStone()) })) { /* V10: faro, ruinas, barca, mono */ }
       else if (KIT[k]) addT(k, x, z, wd / (2 * KIT[k].r), k !== 'tussock');
     }
     if (HOLE.wall) stoneWall(HOLE.wall, -12, zEnd - 40);
@@ -1198,7 +1207,7 @@
     const k = W.kind, sky = S.userData.sky.material.uniforms, u = groundMat.uniforms;
     const grey = k === 'lluvia' || k === 'granizo' ? 1 : k === 'nublado' ? 0.55 : 0;
     sky.uTop.value.set('#8AD6FF').lerp(new THREE.Color('#9AA9BC'), grey); sky.uMid.value.set('#BEE9FF').lerp(new THREE.Color('#C3CDD8'), grey); sky.uLow.value.set('#E6F7FF').lerp(new THREE.Color('#DDE3EA'), grey);
-    u.uFog.value.set('#DDF2FF').lerp(new THREE.Color('#D3DAE2'), grey); st.fogN = u.uFogN.value = 140 * WEATHERS[k].fog; st.fogF = u.uFogF.value = 420 * WEATHERS[k].fog; u.uWet.value = k === 'lluvia' ? 1 : 0;
+    u.uFog.value.set('#DDF2FF').lerp(new THREE.Color('#D3DAE2'), grey); const fK = WEATHERS[k].fog * (HOLE.fogK || 1); st.fogN = u.uFogN.value = 140 * fK; st.fogF = u.uFogF.value = 420 * fK; if (S.fog) { S.fog.near = 140 * (HOLE.fogK || 1); S.fog.far = 420 * (HOLE.fogK || 1); } u.uWet.value = k === 'lluvia' ? 1 : 0;
     S.userData.clouds.forEach((c, i) => { c.material.color.set(grey ? '#E4E9EF' : '#FFFFFF'); c.visible = k !== 'sol' || i % 2 === 0; });
     sunLight.intensity = grey ? 0.32 : 0.78; u.uHail.value = k === 'granizo' ? 1 : 0;
     if (S.fog) S.fog.color.copy(u.uFog.value);
@@ -1215,7 +1224,7 @@
   function aimCam() {
     // detrás de la bola mirando al objetivo. Si una duna, un talud o el borde de un búnker tapa la bola o el hoyo,
     // prueba más cerca y más alto hasta ver las dos cosas (si se puede); encuadra la bola abajo y la bandera arriba.
-    const b = st.b, putt = CLUBS[st.club].id === 'putt', base = putt ? 2.2 : 4.6, up = putt ? 0.8 : 0.95, dx = Math.sin(st.yaw), dz = Math.cos(st.yaw), gy = meshH(b.x, b.z), by = gy + BALL_R * 2;
+    const b = st.b, putt = CLUBS[st.club].id === 'putt', base = putt ? 2.2 : 4.6, up = putt ? 0.8 : 0.95 + (HOLE.camUp && Math.hypot(b.x - HOLE.tee.x, b.z - HOLE.tee.z) < 6 ? HOLE.camUp : 0), dx = Math.sin(st.yaw), dz = Math.cos(st.yaw), gy = meshH(b.x, b.z), by = gy + BALL_R * 2;
     const key = [b.x.toFixed(2), b.z.toFixed(2), st.yaw.toFixed(3), st.club].join(); if (st.acK === key) return [st.acP.clone(), st.acL.clone()];
     const cx = HOLE.cup.x, cz = HOLE.cup.z, fy = h(cx, cz) + 1.3, cdx = cx - b.x, cdz = cz - b.z, cdl = Math.hypot(cdx, cdz) || 1, wantFlag = false && cdl > 0; // 7.3 (Jose, 10 nov): sin «imán»: la cámara de apuntar es siempre la misma, apuntes donde apuntes // 7.3: solo si apuntas hacia la bandera (si no, la cámara no «tira» hacia el hoyo)
     let best = null; const rx = -dz, rz = dx; // derecha de la línea de tiro
@@ -1232,7 +1241,7 @@
     }
     if (!best) best = { pos: new THREE.Vector3(b.x + dx * base, gy + up + 7, b.z + dz * base), r: 7, flag: false };
     const pos = best.pos, hd = Math.hypot(pos.x - b.x, pos.z - b.z), dep = Math.atan2(pos.y - by, hd);
-    let pitch = dep - (putt ? 0.2 : 0.17); // bola a ~70 % de la altura
+    let pitch = dep - (putt ? 0.2 : 0.17) + (up > 1 ? HOLE.look || 0 : 0); // bola a ~70 % de la altura
     if (wantFlag) { const fd = Math.atan2(pos.y - fy, Math.hypot(pos.x - cx, pos.z - cz)); if (fd - pitch < -0.25) pitch = Math.max(fd + 0.25, dep - 0.25); } // que la bandera quepa arriba
     const tx = b.x - dx * 30, tz = b.z - dz * 30, hx = tx - pos.x, hz = tz - pos.z, hl = Math.hypot(hx, hz) || 1;
     const look = new THREE.Vector3(pos.x + (hx / hl) * 10 * Math.cos(pitch), pos.y - 10 * Math.sin(pitch), pos.z + (hz / hl) * 10 * Math.cos(pitch));
@@ -1452,7 +1461,7 @@
       for (let j = 0; j < hh; j++) for (let i2 = 0; i2 < w; i2++) {
         const x = MAPB.x0 + ((i2 + 0.5) / w) * (MAPB.x1 - MAPB.x0), z = MAPB.z1 + ((j + 0.5) / hh) * (MAPB.z0 - MAPB.z1), s = surf(x, z);
         let col = s === 'green' ? [160, 238, 156] : s === 'ante' || s === 'tee' || s === 'fair' ? [136, 226, 140] : s === 'sand' ? [247, 229, 184] : s === 'beach' ? [242, 226, 184] : s === 'sea' ? [91, 184, 245] : s === 'ob' ? [120, 170, 110] : [92, 203, 106];
-        if (s === 'rough' && HOLE.land && landD(x, z) > 0.5) col = MAPROCK(); else if (s === 'rough' && HOLE.dry) col = [150, 196, 100];
+        if (s === 'rough' && HOLE.land && landD(x, z) > 0.5) col = MAPROCK(); else if (s === 'rough' && HOLE.dirt && HOLE.dirt[1] > 0.6) col = dirtRGB(); else if (s === 'rough' && HOLE.dry) col = [150, 196, 100];
         const o = (j * w + i2) * 4; im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = 255;
       }
       g.putImageData(im, 0, 0);
@@ -1464,6 +1473,7 @@
     HOLE = H0; derive();
     return THUMB[H.id];
   }
+  const dirtRGB = () => { const c = new THREE.Color(HOLE.dirt[0]); return [c.r * 255, c.g * 255, c.b * 255]; };
   const MAPROCK = () => { const c = new THREE.Color(HOLE.land.rock); return [c.r * 255, c.g * 255, c.b * 255]; };
   // 7.3: lo pesado del mapa se hace poco a poco entre fotogramas (≤ 5 ms cada uno): primero un mapa rápido y luego el bueno
   let BG = null;
@@ -1476,7 +1486,7 @@
     for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) {
       const x = MAPB.x0 + (i / w) * (MAPB.x1 - MAPB.x0), z = MAPB.z1 + (j / hh) * (MAPB.z0 - MAPB.z1), s = surf(x, z);
       let col = s === 'green' ? [160, 238, 156] : s === 'ante' || s === 'tee' || s === 'fair' ? [136, 226, 140] : s === 'sand' ? [247, 229, 184] : s === 'beach' ? [242, 226, 184] : s === 'sea' ? [91, 184, 245] : [92, 203, 106];
-      if (s === 'rough') { const t = Math.sin(x * 2.1) * Math.cos(z * 1.7); col = HOLE.land && landD(x, z) > 0.5 ? MAPROCK() : HOLE.dry ? [150, 196, 100] : col; col = [col[0] + t * 8, col[1] + t * 8, col[2] + t * 6]; }
+      if (s === 'rough') { const t = Math.sin(x * 2.1) * Math.cos(z * 1.7); col = HOLE.land && landD(x, z) > 0.5 ? MAPROCK() : HOLE.dirt && HOLE.dirt[1] > 0.6 ? dirtRGB() : HOLE.dry ? [150, 196, 100] : col; col = [col[0] + t * 8, col[1] + t * 8, col[2] + t * 6]; }
       const e = 0.4, l = s === 'sea' ? 1 : Math.max(0.6, Math.min(1.4, 1 + (h(x - e, z) - h(x + e, z)) * 0.5 + (h(x, z - e) - h(x, z + e)) * 0.35)), o = (j * w + i) * 4;
       im.data[o] = col[0] * l; im.data[o + 1] = col[1] * l; im.data[o + 2] = col[2] * l; im.data[o + 3] = 255;
       if (i === w - 1 && j % 6 === 5) yield 0;

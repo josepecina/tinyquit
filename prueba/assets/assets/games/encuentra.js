@@ -107,6 +107,7 @@
     if (co === 'tail' && front) { ctx.fillStyle = '#3FB8A8'; ctx.beginPath(); ctx.moveTo(-44 * k, 22 * k); ctx.quadraticCurveTo(0, 40 * k, 44 * k, 22 * k); ctx.quadraticCurveTo(50 * k, 50 * k, 64 * k, 56 * k); ctx.lineTo(70 * k, 40 * k); ctx.lineTo(80 * k, 62 * k); ctx.quadraticCurveTo(30 * k, 66 * k, -44 * k, 36 * k); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.5 * k; for (let i = -3; i < 4; i++) { ctx.beginPath(); ctx.arc(i * 12 * k, 30 * k, 6 * k, 0, Math.PI); ctx.stroke(); } }
     if (co === 'tutu' && front) { ctx.fillStyle = 'rgba(255,170,200,.9)'; ctx.beginPath(); for (let i = 0; i <= 12; i++) { const x = -54 * k + i * 9 * k; ctx.lineTo(x, i % 2 ? 40 * k : 28 * k); } ctx.lineTo(54 * k, 20 * k); ctx.lineTo(-54 * k, 20 * k); ctx.fill(); }
   }
+  const EXT = { behind: null, front: null }; // lo rellena encuentra_mundos.js
   function cloudChar(ctx, c, t) {
     const k = c.s / 96, bob = c.pose === 'swim' || c.pose === 'float' ? Math.sin(t * 2 + (c.seed || 0)) * 1.5 : c.pose === 'up' ? -Math.abs(Math.sin(t * 3 + c.seed)) * 4 : 0;
     const fill = c.tint || '#FFFFFF', edge = c.edge || 'rgba(140,160,190,.45)';
@@ -120,9 +121,9 @@
     // agua: solo se ve la mitad de arriba
     const M = c.mask, wl = c.water ? 36 - c.water * 78 : 999; // línea del agua (en unidades de la nube)
     const paint = () => {
-      if (!M) { costume(ctx, k, c, false); itemBehind(ctx, k, c); itemBehind2(ctx, k, c); itemBehind3(ctx, k, c, t); ring(ctx, k, c, false); }
+      if (!M) { costume(ctx, k, c, false); itemBehind(ctx, k, c); itemBehind2(ctx, k, c); itemBehind3(ctx, k, c, t); if (EXT.behind) EXT.behind(ctx, k, c, t); ring(ctx, k, c, false); }
       if (M) cloudBody(ctx, k, M, M); else { cloudBody(ctx, k, fill, edge); arms(ctx, k, c, fill, edge); }
-      if (!M) { costume(ctx, k, c, true); ring(ctx, k, c, true); face(ctx, k, c); extras(ctx, k, c); extras3(ctx, k, c); hat(ctx, k, c); hat2(ctx, k, c); hat3(ctx, k, c); itemFront(ctx, k, c); itemFront2(ctx, k, c); itemFront3(ctx, k, c); }
+      if (!M) { costume(ctx, k, c, true); ring(ctx, k, c, true); face(ctx, k, c); extras(ctx, k, c); extras3(ctx, k, c); hat(ctx, k, c); hat2(ctx, k, c); hat3(ctx, k, c); itemFront(ctx, k, c); itemFront2(ctx, k, c); itemFront3(ctx, k, c); if (EXT.front) EXT.front(ctx, k, c, t); }
     };
     if (c.water) {
       if (!M) { ctx.save(); ctx.beginPath(); ctx.rect(-90 * k, wl * k, 180 * k, 90 * k); ctx.clip(); ctx.globalAlpha = .38; paint(); ctx.restore(); }
@@ -1939,5 +1940,7 @@
     GH.raf = root.requestAnimationFrame(frame);
   }
   function unmount() { if (!GH) return; root.cancelAnimationFrame(GH.raf); if (GH.ro) GH.ro.disconnect(); else root.removeEventListener('resize', resize); if (GH.canvas.parentNode) GH.canvas.parentNode.removeChild(GH.canvas); GH = null; }
+  // V10 (24 dic): los escenarios 9-20 viven en encuentra_mundos.js y usan estas piezas (KIT). EXT = ropa y cosas en la mano nuevas.
+  root.TQEncKit = { RNG, clamp, lerp, mix, dark, light, gr, grx, rr, ell, rgbaF, INK, TINT, CAPC, FCOL, gshadow, pattern, grains, skyClouds, gulls, city, strokePath, cloudChar, rider, DRAW, SC, SCENES, EXT };
   root.TQEncuentra = { SW, build, draw, visible, placeTiny, dressTiny, cloudChar, RNG, newRound, tinyOutfit, mount, unmount, again: () => { if (GH) newGame(GH.G); }, _debug: { get G() { return GH && GH.G; }, found: () => GH && found(GH.G), hint: () => GH && useHint(GH.G), play: () => { if (GH) { newGame(GH.G); GH.G.phase = 'play'; } } } };
 })(typeof window !== 'undefined' ? window : this);
