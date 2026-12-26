@@ -25,6 +25,10 @@ window.TQ_FIT=function(cw,ch,W,H,top){ var S=window.TQ_SAFE, w=cw-S.l-S.r, h=ch-
   return {k:k,ox:ox,oy:oy,view:{x0:-ox/k,y0:-oy/k,x1:(cw-ox)/k,y1:(ch-oy)/k},safe:{x0:(S.l-ox)/k,y0:(S.t-oy)/k,x1:(cw-S.r-ox)/k,y1:(ch-S.b-oy)/k}}; };
 window.TQ_SETSAFE=function(t,r,b,l){ window.TQ_SAFE={t:t,r:r,b:b,l:l}; var d=document.documentElement.style; d.setProperty('--st',t+'px'); d.setProperty('--sr',r+'px'); d.setProperty('--sb',b+'px'); d.setProperty('--sl',l+'px');
   try{ if(window.__tqResize) window.__tqResize(); }catch(e){} };
+/* V10 (Jose 25 dic): efectos y música se encienden y apagan con los botones de la barra de arriba de la app, para ESTE juego.
+   TQ_SOUND(efectos, música): efectos = se duerme el audio del juego (también el ambiente del golf); música = la del juego, si tiene. */
+window.TQ_ACS=[]; (function(){ var A=window.AudioContext||window.webkitAudioContext; if(!A) return; var W=function(o){ var c=o?new A(o):new A(); window.TQ_ACS.push(c); if(window.TQ_SFX===false){ try{ c.suspend(); }catch(e){} } return c; }; W.prototype=A.prototype; window.AudioContext=W; window.webkitAudioContext=W; })();
+window.TQ_SOUND=function(fx,mus){ window.TQ_SFX=!!fx; window.TQ_NOSFX=!fx; window.TQ_ACS.forEach(function(c){ try{ if(fx) c.resume(); else c.suspend(); }catch(e){} }); window.TQ_MUS=!!mus; try{ if(window.TQ_SETMUS) window.TQ_SETMUS(!!mus); }catch(e){} };
 // 9.0 (Jose 30 nov: los juegos tienen que abrir al instante): en la web app, la app ya tiene en MEMORIA el código de todos
 // los juegos y las fuentes (window.parent.__tqCode / __tqFont): se montan desde ahí, sin pedir nada a internet.
 // En el móvil (o si la memoria aún no está) se cargan como siempre, de archivo.

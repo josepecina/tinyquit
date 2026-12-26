@@ -501,16 +501,26 @@
     return L.sort((a, b) => a.z - b.z);
   }
   const DRAW = { towel, castle, net, tower, palm, wind: windbreak, deck: deckchair, boat, rock, buoys, kite, ball: ballO, crab, shell, star, goal, mat, picnic, shower, sculpt: sculpture, banana, pedalo, paddle };
-  function inRect(o, r, mx, my) { if (!r) return true; if (o.big) return true; const x = o.x != null ? o.x : 0, y = o.y != null ? o.y : 0, w = o.cw || mx, h = o.ch || my; return x > r.x0 - w && x < r.x1 + w && y > r.y0 - 40 && y < r.y1 + h; }
+  function inRect(o, r, mx, my) { if (!r) return true; if (o.big) return true; const x = o.x != null ? o.x : 0, y = o.y != null ? o.y : 0, w = Math.max(o.cw || mx, (o.w || 0) * .5 + 30), h = Math.max(o.ch || my, (o.h || 0) + 40); /* V10: una pieza grande se mide por SU tamaño (los campitos del estadio salían tarde) */ return x > r.x0 - w && x < r.x1 + w && y > r.y0 - 40 && y < r.y1 + h; }
   function draw(ctx, sc, t, opt) {
     opt = opt || {}; const r = opt.rect;
     if (!opt.noBg) (SC[sc.scene] && SC[sc.scene].bg ? SC[sc.scene].bg : background)(ctx, sc, t, r || { x0: 0, x1: sc.W, y0: 0, y1: sc.H });
     for (const o of sc.items) if (o.z <= -1 && inRect(o, r, 120, 120)) DRAW[o.k](ctx, o, t);
     for (const d of (sc._d || (sc._d = drawables(sc)))) {
       if (d.c) { const c = d.c; if (c.item !== 'kite' && !inRect(c, r, 60, 80)) continue; if (opt.maskTiny) c.mask = c.isTiny ? '#FF00FF' : null; cloudChar(ctx, c, t); c.mask = null; }
-      else { if (d.o.k !== 'kite' && !inRect(d.o, r, 200, 220)) continue; if (d.f) d.f(ctx, t); else DRAW[d.o.k](ctx, d.o, t); }
+      else { if (d.o.k !== 'kite' && !inRect(d.o, r, 200, 220)) continue; if (d.f) d.f(ctx, t); else DRAW[d.o.k](ctx, d.o, t, d.o.L ? r : undefined); }
     }
     if (!opt.noBg && SC[sc.scene] && SC[sc.scene].over) SC[sc.scene].over(ctx, sc, t, r || { x0: 0, x1: sc.W, y0: 0, y1: sc.H });
+  }
+  // lo mismo que draw(), pero por trozos: paso 0 = fondo; luego n cosas cada vez; al final, lo de encima. Devuelve el paso siguiente o -1 si ha acabado
+  function drawPart(ctx, sc, t, r, i, n) {
+    const D = sc._d || (sc._d = drawables(sc)), X = SC[sc.scene];
+    if (!i) { (X && X.bg ? X.bg : background)(ctx, sc, t, r); for (const o of sc.items) if (o.z <= -1 && inRect(o, r, 120, 120)) DRAW[o.k](ctx, o, t); return 1; }
+    let k = i - 1, done = 0; for (; k < D.length && done < n; k++) { const d = D[k];
+      if (d.c) { if (d.c.item !== 'kite' && !inRect(d.c, r, 60, 80)) continue; cloudChar(ctx, d.c, t); }
+      else { if (d.o.k !== 'kite' && !inRect(d.o, r, 200, 220)) continue; if (d.f) d.f(ctx, t); else DRAW[d.o.k](ctx, d.o, t, d.o.L ? r : undefined); }
+      done++; }
+    if (k < D.length) return k + 1; if (X && X.over) X.over(ctx, sc, t, r); return -1;
   }
   // ¿Se ve Tiny? píxeles visibles con todo dibujado / píxeles de Tiny solo
   function visible(sc, idx) {
@@ -1709,6 +1719,7 @@
 
   // ------------------------------------------------------------------ EL JUEGO (WebView): menú → partida → encontrado
   const W = 360, LH = 640, KEY = 'tq.encuentra', FD = '"Fredoka","Trebuchet MS",sans-serif';
+  const HINT_S = { facil: 45, medio: 75, dificil: 120 }, hintTxt = (d) => '+' + (HINT_S[d] < 60 ? HINT_S[d] + ' s' : Math.floor(HINT_S[d] / 60) + ':' + String(HINT_S[d] % 60).padStart(2, '0')); // V10 (Jose 25 dic): cuanto más difícil, más suma la pista
   const DN = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' }, DIFFS = ['facil', 'medio', 'dificil'];
   const SCENES = [{ id: 'playa', name: 'La playa' }, { id: 'parque', name: 'El parque' }, { id: 'feria', name: 'La feria' }, { id: 'mercado', name: 'El mercado' }, { id: 'nieve', name: 'La nieve' }, { id: 'mar', name: 'El fondo del mar' }, { id: 'selva', name: 'La selva' }, { id: 'camping', name: 'El camping' }];
   function TQT(s) { try { const d = root.TQ_TR; return (d && typeof d[s] === 'string' && d[s]) || s; } catch (e) { return s; } }
@@ -1719,7 +1730,7 @@
   const sceneOpen = (G, i) => i === 0 || !root.TQ_APP || !!G.done[SCENES[i - 1].id + ':dificil']; // demo: todo abierto; app: se abre al superar el anterior en difícil
   function txt(ctx, s, x, y, size, color, weight, align) { ctx.font = `${weight || 600} ${size}px ${FD}`; ctx.fillStyle = color; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
   function vg(ctx, y0, y1, a, b) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
-  function btn(ctx, b, label, c1, c2, edge, size, tc) { rr(ctx, b.x, b.y + 4, b.w, b.h, b.h / 2); ctx.fillStyle = edge; ctx.fill(); rr(ctx, b.x, b.y, b.w, b.h, b.h / 2); ctx.fillStyle = vg(ctx, b.y, b.y + b.h, c1, c2); ctx.fill(); rr(ctx, b.x + b.h * .3, b.y + 3, b.w - b.h * .6, b.h * .3, b.h * .15); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); txt(ctx, label, b.x + b.w / 2, b.y + b.h / 2 + 1, size || 18, tc || '#fff', 700); }
+  function btn(ctx, b, label, c1, c2, edge, size, tc) { rr(ctx, b.x, b.y + 4, b.w, b.h, b.h / 2); ctx.fillStyle = edge; ctx.fill(); rr(ctx, b.x, b.y, b.w, b.h, b.h / 2); ctx.fillStyle = vg(ctx, b.y, b.y + b.h, c1, c2); ctx.fill(); rr(ctx, b.x + b.h * .3, b.y + 3, b.w - b.h * .6, b.h * .3, b.h * .15); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); if (label) fitT(ctx, label, b.x + b.w / 2, b.y + b.h / 2 + 1, size || 18, b.w - 24, tc || '#fff', 700); }
   function portrait(ctx, o, x, y, s, face) { cloudChar(ctx, Object.assign({ x, y, s, pose: 'stand', tint: '#FFFFFF', cheeks: 'rgba(255,120,170,.95)', face: face || o.face || 'joy', dir: o.dir || 1, seed: 0 }, { hat: o.hat, hatc: o.hatc, ring: o.ring, ringc: o.ringc, glasses: o.glasses, scarf: o.scarf, item: o.item || null, itemc: o.itemc, pose: o.pose || 'stand' }), 0); }
   /* 9.0 (Jose 7 dic): Tiny SIEMPRE centrado en su recuadro según lo que de verdad ocupa (gorro, lo que lleva en la mano,
      postura): se dibuja una vez aparte, se mide la caja de píxeles y se centra (como Savy en TinySave). */
@@ -1741,11 +1752,10 @@
     const s = Math.min((bw - 2 * pad) / (b.r - b.l), (bh - 2 * pad) / (b.b - b.t), maxS || 999);
     portrait(ctx, o, bx + bw / 2 - (b.l + b.r) / 2 * s, by + bh / 2 - (b.t + b.b) / 2 * s + (bob || 0), s, face); if (clip) ctx.restore();
   }
-  function speakerIcon(ctx, x, y, on) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#22324F'; ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-4, -3); ctx.lineTo(1, -7.5); ctx.lineTo(1, 7.5); ctx.lineTo(-4, 3); ctx.lineTo(-8, 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#22324F'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); if (on) { ctx.arc(2, 0, 5, -.8, .8); ctx.moveTo(2 + Math.cos(-.85) * 8.5, Math.sin(-.85) * 8.5); ctx.arc(2, 0, 8.5, -.85, .85); } else { ctx.moveTo(4, -4); ctx.lineTo(10, 4); ctx.moveTo(10, -4); ctx.lineTo(4, 4); } ctx.stroke(); ctx.restore(); }
   function music(G, on) { G.mus = on; G.playing = on; saveS(G); try { if (root.TQ_MUSIC) root.TQ_MUSIC(on); } catch (e) { /* nada */ } send({ ev: 'music', on }); }
   function fitT(ctx, str, x, y, size, maxW, color, weight, align) { let f = size; ctx.font = `${weight || 600} ${f}px ${FD}`; while (ctx.measureText(str).width > maxW && f > 8.5) { f -= .5; ctx.font = `${weight || 600} ${f}px ${FD}`; } txt(ctx, str, x, y, f, color, weight, align); }
   let GH = null;
-  function newGame(G) { G.skyC = null; const seed = (Date.now() % 100000) + Math.floor(Math.random() * 1000); G.sc = newRound(SCENES[G.scene || 0].id, seed, G.diff); G.phase = 'brief'; G.t0 = 0; G.fz = null; G.ms = 0; G.pen = 0; G.hints = 0; G.wrong = 0; G.hint = null; G.pops = []; G.fx = []; fitCam(G, true); send({ ev: 'play' }); }
+  function newGame(G) { G.skyC = null; const seed = (Date.now() % 100000) + Math.floor(Math.random() * 1000); G.sc = newRound(SCENES[G.scene || 0].id, seed, G.diff); G.phase = 'brief'; G.t0 = 0; G.fz = null; G.ms = 0; G.pen = 0; G.hints = 0; G.wrong = 0; G.hint = null; G.hintP = null; G.pops = []; G.fx = []; fitCam(G, true); send({ ev: 'play' }); }
   function fitCam(G, top) { const v = G.view, vw = v.x1 - v.x0, s = vw / SW; G.cam = { s, x: -(G.sc.W * s - vw) / 2, y: top ? 0 : G.cam ? G.cam.y : 0 }; G.cvel = null; clampCam(G); } // empieza en el centro: hay mapa a los dos lados
   function viewArea(G) { const v = G.view, q = G.safe || v; return { x0: v.x0, y0: q.y0 + 82, x1: v.x1, y1: q.y1 - 82 }; }
   /* 9.0 (Jose 22 dic: «la banda amarilla fuera»): el paisaje ocupa toda la pantalla; si la cámara llega al tope, el cielo de
@@ -1773,7 +1783,7 @@
     G.wrong++; G.pen += 3000; G.pops.push({ x: p.x, y: p.y, t: 0, text: '+3 s', col: '#FF6B5A' }); G.shake = .3;
   }
   function found(G) {
-    const sid = SCENES[G.scene || 0].id; G.phase = 'found'; G.ft = 0; G.ms = G.ms + G.pen; const key = sid + ':' + G.diff, rec = !G.best[key] || G.ms < G.best[key]; G.isRec = rec; if (rec) G.best[key] = G.ms; G.done[key] = true; saveS(G);
+    const sid = SCENES[G.scene || 0].id; G.phase = 'found'; G.ft = 0; G.ms = G.ms + G.pen; const key = sid + ':' + G.diff, rec = !G.hints && (!G.best[key] || G.ms < G.best[key]); G.isRec = rec; if (rec) G.best[key] = G.ms; /* con pista nunca hay récord (Jose 25 dic) */ G.done[key] = true; saveS(G);
     const T = tinyOf(G.sc), c = T.c; c.pose = c.water ? c.pose : 'up'; T.P._d = null;
     for (let i = 0; i < 70; i++) G.fx.push({ x: T.x, y: c.y - c.s * .5, vx: (Math.random() - .5) * 220, vy: -Math.random() * 260 - 60, t: 0, c: ['#FF8FB1', '#FFD45C', '#7FD0C4', '#3B8FD0', '#FF9E57'][i % 5], r: Math.random() * 6 });
     /* 9.0 (Jose 7 dic): zoom GRANDE y RECTO hacia Tiny (antes la escala y la posición iban cada una a su ritmo y la cámara
@@ -1782,13 +1792,31 @@
     send({ ev: 'vib', p: [30, 40, 90] });
     send({ game: 'encuentra', ev: 'found', scene: sid, diff: G.diff, ms: G.ms, hints: G.hints, wrong: G.wrong, record: rec });
   }
+  /* V10 (Jose 25 dic): cada pista va DENTRO de la anterior (mitad → cuarto → círculo dentro del cuarto → círculo más pequeño dentro
+     del otro) y Tiny ENTERO está siempre dentro: si pisa la línea que parte el mapa, la línea se aparta. Barrera: pistas_ok.py */
+  function hintArea(sc, n, prev) {
+    const T = tinyOf(sc), W = sc.W || SW, s = T.s, tx = T.x, ty = T.y - s * .5, mx = s * .85, my = s * .95;
+    if (n < 2) {
+      let q = prev && prev.rect ? prev : { x0: 0, x1: W, y0: sc.Z.horizon || 0, y1: sc.H };
+      let { x0, x1, y0, y1 } = q; y0 = Math.min(y0, ty - my); y1 = Math.max(y1, ty + my);
+      if (x1 - x0 > (y1 - y0) * .8) { const m = (x0 + x1) / 2; if (tx < m) x1 = Math.max(m, tx + mx); else x0 = Math.min(m, tx - mx); }
+      else { const m = (y0 + y1) / 2; if (ty < m) y1 = Math.max(m, ty + my); else y0 = Math.min(m, ty - my); }
+      return { rect: true, x0, x1, y0, y1, t: 0 };
+    }
+    const body = Math.hypot(mx, my) * .82, box = prev.rect ? prev : prev.box, r = Math.max(prev.rect ? 170 : prev.r / 1.45, body * 1.12), sl = Math.max(0, r - body);
+    const okC = (x, y) => prev.rect ? x - r >= box.x0 && x + r <= box.x1 && y - r >= box.y0 && y + r <= box.y1 : Math.hypot(x - prev.x, y - prev.y) + r <= prev.r + .01;
+    let best = null; for (let k = 0; k < 40 && !best; k++) { const a = Math.random() * 6.2832, o = sl * (.4 + Math.random() * .58), x = tx + Math.cos(a) * o, y = ty + Math.sin(a) * o; if (okC(x, y)) best = [x, y]; }
+    if (!best) { if (prev.rect) { const qx = clamp(tx, Math.min(box.x0 + r, (box.x0 + box.x1) / 2), Math.max(box.x1 - r, (box.x0 + box.x1) / 2)), qy = clamp(ty, Math.min(box.y0 + r, (box.y0 + box.y1) / 2), Math.max(box.y1 - r, (box.y0 + box.y1) / 2)), d = Math.hypot(qx - tx, qy - ty), u = d > sl ? sl / d : 1; best = [tx + (qx - tx) * u, ty + (qy - ty) * u]; } // Tiny en una esquina: el círculo se acaba en la línea del cuarto
+      else { const u = Math.min(1, sl / Math.max(.01, prev.r - body)); best = [tx + (prev.x - tx) * u, ty + (prev.y - ty) * u]; } }
+    return { x: best[0], y: best[1], r, box, t: 0 };
+  }
+  // el borde de un círculo de pista, sin pasarse nunca del cuarto en el que está
+  function hintPath(ctx, h, r, back) { const n = 72, B = h.box; for (let i = 0; i <= n; i++) { const a = (back ? n - i : i) / n * Math.PI * 2, x = clamp(h.x + Math.cos(a) * r, B.x0 + 2, B.x1 - 2), y = clamp(h.y + Math.sin(a) * r, B.y0 + 2, B.y1 - 2); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); }
   function useHint(G) {
-    const sc = G.sc, T = tinyOf(sc), W = sc.W || SW, n = G.hints; G.hints++; G.pen += 30000; G.pops.push({ x: 180, y: (G.safe || G.view).y1 - 120, t: 0, text: '+30 s', col: '#F5B92E' });
-    const tx = T.x, ty = T.y - T.s * .4, A = viewArea(G), base = (A.x1 - A.x0) / SW, top = sc.Z.horizon || 0;
-    if (n < 2) { let x0 = 0, x1 = W, y0 = top, y1 = sc.H; for (let q = 0; q <= n; q++) { if (x1 - x0 > (y1 - y0) * .8) { const m = (x0 + x1) / 2; if (tx < m) x1 = m; else x0 = m; } else { const m = (y0 + y1) / 2; if (ty < m) y1 = m; else y0 = m; } } G.hint = { rect: true, x0, x1, y0, y1, t: 0 };
-    } else { const r = Math.max(170 / Math.pow(1.45, n - 2), T.s * 1.8), a = Math.random() * 6.28, off = r * (.5 + Math.random() * .3); G.hint = { x: tx + Math.cos(a) * off, y: ty + Math.sin(a) * off, r, t: 0 }; }
+    const n = G.hints, sec = HINT_S[G.diff] || 45; G.hints++; G.pen += sec * 1000; G.pops.push({ x: 180, y: (G.safe || G.view).y1 - 120, t: 0, text: hintTxt(G.diff), col: '#F5B92E' });
+    const A = viewArea(G), base = (A.x1 - A.x0) / SW; G.hint = hintArea(G.sc, n, G.hintP); G.hintP = G.hint;
     const h = G.hint, cx = h.rect ? (h.x0 + h.x1) / 2 : h.x, cy = h.rect ? (h.y0 + h.y1) / 2 : h.y, ww = h.rect ? h.x1 - h.x0 : h.r * 2.6, hh2 = h.rect ? h.y1 - h.y0 : h.r * 2.6;
-    flyTo(G, cx, cy, clamp(Math.min((A.x1 - A.x0) / ww, (A.y1 - A.y0) / hh2), base, base * 3.2), .9);
+    flyTo(G, cx, cy, clamp(Math.min((A.x1 - A.x0) / ww, (A.y1 - A.y0) / hh2), base * .5, base * 3.2), .9);
   }
   function gUpdate(G, dt) {
     G.t += dt; if (G.phase === 'play') G.ms += dt * 1000; if (G.shake > 0) G.shake -= dt;
@@ -1801,6 +1829,23 @@
       c.s = z.a.s * Math.pow(z.b.s / z.a.s, e); const u = same ? e : (c.s - z.a.s) / (z.b.s - z.a.s); c.x = lerp(z.a.x, z.b.x, u); c.y = lerp(z.a.y, z.b.y, u); if (z.t >= 1) { Object.assign(c, z.b); G.fz = null; } }
     if (G.phase === 'found') { G.ft += dt; if (G.ft > 1.6 && !G.res) G.res = { t: 0 }; if (G.res) G.res.t += dt; }
   }
+  /* V10 (Jose 25 dic: «en carnaval se laguea un poco»): MISMA calidad, sin tirones. Si el móvil no llega a ~50 imágenes por segundo, el paisaje se
+     pinta a tamaño real en un lienzo aparte algo más grande que la pantalla, repartido en varios fotogramas, y al arrastrar se mueve ese lienzo:
+     el dedo va siempre fino y lo que está vivo se refresca 10-25 veces por segundo. En un móvil que llega, se pinta como siempre. */
+  function smoothScene(ctx, G, A, R, sh) {
+    const B = GH.buf || (GH.buf = { a: null, b: null, n: 3 }), c = G.cam, D = GH.dpr * GH.k, S = D * c.s, cv = GH.canvas, sc = G.sc, w = Math.ceil(cv.width * 1.26), h = Math.ceil(cv.height * 1.2);
+    const mk = () => { const q = root.document.createElement('canvas'); q.width = w; q.height = h; return { cv: q, g: q.getContext('2d') }; };
+    if (B.sc !== sc || B.w !== w || B.h !== h) { B.sc = sc; B.w = w; B.h = h; if (!B.a || B.a.cv.width !== w || B.a.cv.height !== h) { B.a = mk(); B.b = mk(); } B.a.ok = false; B.step = -1; }
+    const covers = (q) => q.ok && q.x0 <= Math.max(0, R.x0) + .5 && q.x0 + w / q.S >= Math.min(sc.W, R.x1) - .5 && q.y0 <= Math.max(0, R.y0) + .5 && q.y0 + h / q.S >= Math.min(sc.H, R.y1) - .5;
+    const start = (q) => { const vx = G.cvel ? G.cvel.x : 0, vy = G.cvel ? G.cvel.y : 0, la = .05 * B.n / c.s; // un poco por delante hacia donde va el dedo
+      q.S = S; q.x0 = (R.x0 + R.x1) / 2 - w / S / 2 - clamp(vx * la, -w / S * .08, w / S * .08); q.y0 = (R.y0 + R.y1) / 2 - h / S / 2 - clamp(vy * la, -h / S * .07, h / S * .07); q.x0 = Math.round(q.x0 * S) / S; q.y0 = Math.round(q.y0 * S) / S; q.t = G.t; q.ok = false; q.i = 0; q.g.setTransform(1, 0, 0, 1, 0, 0); q.g.clearRect(0, 0, w, h); q.g.setTransform(S, 0, 0, S, -q.x0 * S, -q.y0 * S); };
+    const part = (q, n) => { q.g.save(); q.i = drawPart(q.g, sc, q.t, { x0: q.x0, x1: q.x0 + w / S0(q), y0: q.y0, y1: q.y0 + h / S0(q) }, q.i, n); q.g.restore(); if (q.i < 0) q.ok = true; }, S0 = (q) => q.S;
+    if (!covers(B.a)) { if (Math.abs((B.b.S || 0) / S - 1) < .001 && B.step > 0 && covers(Object.assign({}, B.b, { ok: true }))) { while (B.b.i >= 0) part(B.b, 1e9); } else { start(B.b); while (B.b.i >= 0) part(B.b, 1e9); } const t = B.a; B.a = B.b; B.b = t; B.step = -1; } // el dedo ha ido más lejos que el margen: se pinta entero (como antes)
+    else { if (!(B.step > 0)) { start(B.b); B.step = 1; B.cnt = Math.ceil((sc._d || (sc._d = drawables(sc))).length / Math.max(1, (sc.W * sc.H) / ((w / S) * (h / S))) / (B.n - 1)) + 4; }
+      part(B.b, B.cnt); if (B.b.i < 0) { const t = B.a; B.a = B.b; B.b = t; B.step = -1; const f = GH.fr || .016; if (f > .0205 && B.n < 8) B.n++; else if (f < .0175 && B.n > 2) B.n--; } }
+    const q = B.a, z = S / q.S; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const px = (A.x0 + c.x + sh + q.x0 * c.s) * D + GH.ox * GH.dpr, py = (A.y0 + c.y + q.y0 * c.s) * D + GH.oy * GH.dpr;
+    if (Math.abs(z - 1) < .0005) ctx.drawImage(q.cv, Math.round(px), Math.round(py)); else ctx.drawImage(q.cv, px, py, w * z, h * z); ctx.restore(); return true;
+  }
   function gDraw(ctx, G) {
     const v = G.view, A = viewArea(G), c = G.cam, sc = G.sc;
     ctx.fillStyle = G.phase !== 'menu' && G.skyC ? `rgb(${G.skyC})` : '#BEE9FF'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
@@ -1808,9 +1853,9 @@
     // escena
     ctx.save(); const sh = G.shake > 0 ? Math.sin(G.t * 70) * 3 * G.shake / .3 : 0;
     ctx.translate(A.x0 + c.x + sh, A.y0 + c.y); ctx.scale(c.s, c.s);
-    drawAll(ctx, sc, G.t, { y0: (-c.y + v.y0 - A.y0) / c.s, y1: (-c.y + v.y1 - A.y0) / c.s, x0: -c.x / c.s, x1: (-c.x + A.x1 - A.x0) / c.s });
+    { const R = { y0: (-c.y + v.y0 - A.y0) / c.s, y1: (-c.y + v.y1 - A.y0) / c.s, x0: -c.x / c.s, x1: (-c.x + A.x1 - A.x0) / c.s }; if (!GH.slow || !smoothScene(ctx, G, A, R, sh)) drawAll(ctx, sc, G.t, R); }
     stretchEdges(ctx, G, A, v);
-    if (G.hint && G.phase === 'play') { const h = G.hint, pulse = 1 + Math.sin(G.t * 4) * .04, a = h.t < 5 ? 1 : Math.max(0, 1 - (h.t - 5) / 5); ctx.save(); ctx.fillStyle = `rgba(20,30,50,${.38 * a})`; ctx.beginPath(); ctx.rect(-2000, -2000, (sc.W || SW) + 4000, sc.H + 4000); if (h.rect) { ctx.rect(h.x1, h.y0, h.x0 - h.x1, h.y1 - h.y0); } else { ctx.moveTo(h.x + h.r * pulse, h.y); ctx.arc(h.x, h.y, h.r * pulse, 0, Math.PI * 2, true); ctx.closePath(); } ctx.fill('evenodd'); ctx.strokeStyle = `rgba(255,212,92,${.95 * a})`; ctx.lineWidth = 3 / c.s; ctx.setLineDash([10 / c.s, 7 / c.s]); ctx.beginPath(); if (h.rect) ctx.rect(h.x0 + 2, h.y0 + 2, h.x1 - h.x0 - 4, h.y1 - h.y0 - 4); else ctx.arc(h.x, h.y, h.r * pulse, 0, 7); ctx.stroke(); ctx.restore(); }
+    if (G.hint && G.phase === 'play') { const h = G.hint, pulse = 1 + Math.sin(G.t * 4) * .04, a = h.t < 5 ? 1 : Math.max(0, 1 - (h.t - 5) / 5); ctx.save(); ctx.fillStyle = `rgba(20,30,50,${.38 * a})`; ctx.beginPath(); ctx.rect(-2000, -2000, (sc.W || SW) + 4000, sc.H + 4000); if (h.rect) { ctx.rect(h.x1, h.y0, h.x0 - h.x1, h.y1 - h.y0); } else hintPath(ctx, h, h.r * pulse, true); ctx.fill('evenodd'); ctx.strokeStyle = `rgba(255,212,92,${.95 * a})`; ctx.lineWidth = 3 / c.s; ctx.setLineDash([10 / c.s, 7 / c.s]); ctx.beginPath(); if (h.rect) ctx.rect(h.x0 + 2, h.y0 + 2, h.x1 - h.x0 - 4, h.y1 - h.y0 - 4); else hintPath(ctx, h, h.r * pulse); ctx.stroke(); ctx.restore(); }
     if (G.phase === 'found') { const T0 = tinyOf(sc), t = { x: T0.x, y: T0.y, s: T0.s }; const u = Math.min(1, G.ft * 2); ctx.strokeStyle = '#FFD45C'; ctx.lineWidth = 4 / c.s; ctx.beginPath(); ctx.arc(t.x, t.y - t.s * .45, t.s * (.9 + .15 * Math.sin(G.t * 6)) * u, 0, 7); ctx.stroke(); for (const f of G.fx) { ctx.fillStyle = f.c; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.t * 8 + f.r); ctx.fillRect(-2.5, -1.5, 5, 3); ctx.restore(); } }
     ctx.restore();
     // barra de arriba: tarjeta de Tiny + tiempo
@@ -1824,33 +1869,37 @@
     { const bk = G.best[SCENES[G.scene || 0].id + ':' + G.diff]; fitT(ctx, bk ? TQT('Récord') + ' ' + mmss(bk) : TQT('Sin récord'), 298, ty + 55.5, 11.5, 88, '#5B6478', 600); }
     // barra de abajo: sitio y dificultad (dos pastillas iguales y alineadas) · sonido · pista · lupa, todo con el mismo alto (48)
     const by = qs.y1 - 78; G.botB = { x: 8, y: by + 5, w: 344, h: 66 }; rr(ctx, 8, by + 9, 344, 66, 24); ctx.fillStyle = 'rgba(30,50,80,.18)'; ctx.fill(); rr(ctx, 8, by + 5, 344, 66, 24); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-    { const nm = TQT(SCENES[G.scene || 0].name).replace(/^(El|La) /, ''), dc = { facil: ['#E4F8E7', '#2E8A46'], medio: ['#FFF0DC', '#B5640F'], dificil: ['#FFE6E2', '#B8382A'] }[G.diff]; rr(ctx, 18, by + 14, 70, 22, 11); ctx.fillStyle = '#EEF3F7'; ctx.fill(); fitT(ctx, nm.charAt(0).toUpperCase() + nm.slice(1), 53, by + 25.3, 12, 58, '#22324F', 700); rr(ctx, 18, by + 40, 70, 22, 11); ctx.fillStyle = dc[0]; ctx.fill(); fitT(ctx, TQT(DN[G.diff]), 53, by + 51.3, 12, 58, dc[1], 700); }
+    { const nm = TQT(SCENES[G.scene || 0].name).replace(/^(El|La) /, ''), dc = { facil: ['#E4F8E7', '#2E8A46'], medio: ['#FFF0DC', '#B5640F'], dificil: ['#FFE6E2', '#B8382A'] }[G.diff]; rr(ctx, 18, by + 14, 104, 22, 11); ctx.fillStyle = '#EEF3F7'; ctx.fill(); fitT(ctx, nm.charAt(0).toUpperCase() + nm.slice(1), 70, by + 25.3, 13, 90, '#22324F', 700); rr(ctx, 18, by + 40, 104, 22, 11); ctx.fillStyle = dc[0]; ctx.fill(); fitT(ctx, TQT(DN[G.diff]), 70, by + 51.3, 13, 90, dc[1], 700); }
     const soft = (x, y, w, h) => { rr(ctx, x, y + 4, w, h, h / 2); ctx.fillStyle = '#C5D5E6'; ctx.fill(); rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = vg(ctx, y, y + h, '#FFFFFF', '#E9F1F8'); ctx.fill(); };
-    G.soundB = { x: 94, y: by + 12, w: 46, h: 52 }; soft(98, by + 17, 38, 38); ctx.save(); ctx.translate(117, by + 36); ctx.scale(.86, .86); speakerIcon(ctx, -1, 0, !!G.playing); ctx.restore();
-    G.hintB = { x: 146, y: by + 14, w: 110, h: 44 }; btn(ctx, G.hintB, '', '#FFD45C', '#F5B92E', '#D9A21A');
-    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(167, by + 32.5, 7, 0, 7); ctx.fill(); rr(ctx, 164, by + 40.5, 6, 4.5, 1.5); ctx.fill(); fitT(ctx, TQT('Pista'), 214, by + 29, 15.5, 66, '#5A3E00', 700); txt(ctx, '+30 s', 214, by + 45.5, 11.5, '#7A5608', 700);
+    G.hintB = { x: 132, y: by + 14, w: 122, h: 44 }; btn(ctx, G.hintB, '', '#FFD45C', '#F5B92E', '#D9A21A');
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(158, by + 32.5, 7.6, 0, 7); ctx.fill(); rr(ctx, 155, by + 41, 6, 4.5, 1.5); ctx.fill(); fitT(ctx, TQT('Pista'), 208, by + 28.5, 16, 74, '#5A3E00', 700); txt(ctx, hintTxt(G.diff), 208, by + 45.5, 12.5, '#7A5608', 700);
     G.zoomB = { x: 266, y: by + 14, w: 76, h: 44 }; soft(266, by + 14, 76, 44); ctx.strokeStyle = '#22324F'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(285, by + 34.5, 7.2, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(290.4, by + 39.9); ctx.lineTo(295, by + 44.5); ctx.stroke();
     { const zs = (G.fz ? G.fz.b.s : c.s) / ((A.x1 - A.x0) / SW), k = zs > 2.2 ? '−' : '+'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(282, by + 34.5); ctx.lineTo(288, by + 34.5); if (k === '+') { ctx.moveTo(285, by + 31.5); ctx.lineTo(285, by + 37.5); } ctx.stroke(); fitT(ctx, zs.toFixed(1).replace('.0', '').replace('.', root.TQ_DEC || ',') + '×', 317, by + 36.5, 14, 36, '#22324F', 700); }
     for (const p of G.pops) { const a = 1 - p.t / 1.2; ctx.globalAlpha = a; ctx.font = `700 20px ${FD}`; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(34,50,79,.6)'; ctx.textAlign = 'center'; ctx.strokeText(p.text, p.x, p.y - p.t * 40); txt(ctx, p.text, p.x, p.y - p.t * 40, 20, p.col, 700); ctx.globalAlpha = 1; }
     if (G.phase === 'brief') briefDraw(ctx, G); if (G.res) resDraw(ctx, G);
   }
   function card(ctx, y, h, a) { const v = GH.G.view; ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,22,42,.5)'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); rr(ctx, 30, y + 6, 300, h, 28); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fill(); rr(ctx, 30, y, 300, h, 28); ctx.fillStyle = vg(ctx, y, y + h, '#FFFFFF', '#FFF6E9'); ctx.fill(); }
+  /* parte un texto en las líneas que hagan falta (como mucho n), equilibradas; si aun así una palabra no cabe, baja la letra */
+  function linesT(ctx, str, size, maxW, n, weight) {
+    let f = size; for (;;) { ctx.font = `${weight || 600} ${f}px ${FD}`; const W2 = (q) => ctx.measureText(q).width, ws = String(str).split(' '), fits = (lim) => { const L = ['']; for (const w of ws) { const q = (L[L.length - 1] + ' ' + w).trim(); if (W2(q) <= lim || !L[L.length - 1]) L[L.length - 1] = q; else L.push(w); } return L; };
+      const L = fits(maxW); if ((L.length <= n && L.every((q) => W2(q) <= maxW)) || f <= 9) { if (L.length < 2) return { L, f }; let lo = maxW * .4, hi = maxW; for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2, q = fits(m); if (q.length <= L.length && q.every((z) => W2(z) <= m)) hi = m; else lo = m; } return { L: fits(hi), f }; } f -= .5; }
+  }
   function briefDraw(ctx, G) {
-    const o = G.sc.outfit, y = 150; card(ctx, y, 330, 1);
-    txt(ctx, TQT('Hoy Tiny lleva…'), 180, y + 34, 20, '#22324F', 700);
+    const o = G.sc.outfit, wear = linesT(ctx, TQT(o.text), 17, 252, 2, 700), ex = (wear.L.length - 1) * 21, y = 150 - ex / 2, cx = 180; card(ctx, y, 330 + ex, 1);
+    fitT(ctx, TQT('Hoy Tiny lleva…'), cx, y + 34, 20, 260, '#22324F', 700);
     rr(ctx, 120, y + 56, 120, 112, 30); ctx.fillStyle = vg(ctx, y + 56, y + 168, '#FFF6E4', '#FFDCA8'); ctx.fill(); portraitFit(ctx, o, 120, y + 56, 120, 112, 10, 86, Math.sin(G.t * 3) * 2);
-    txt(ctx, TQT(o.text), 180, y + 192, 17, '#E8833A', 700);
-    txt(ctx, G.diff === 'facil' ? TQT('Toca a Tiny cuando lo veas') : TQT('Arrastra y pellizca para moverte'), 180, y + 220, 13.5, '#5B6478', 500);
-    txt(ctx, TQT('Fallar suma 3 s · Pista suma 30 s'), 180, y + 240, 12.5, '#8A90A2', 500);
-    G.goB = { x: 80, y: y + 262, w: 200, h: 50 }; btn(ctx, G.goB, TQT('¡A buscar!'), '#4FD1C1', '#17A89A', '#0F7F74', 19);
+    wear.L.forEach((q, i) => txt(ctx, q, cx, y + 192 + i * 21, wear.f, '#E8833A', 700));
+    fitT(ctx, G.diff === 'facil' ? TQT('Toca a Tiny cuando lo veas') : TQT('Arrastra y pellizca para moverte'), cx, y + 220 + ex, 13.5, 256, '#5B6478', 500);
+    fitT(ctx, TQT('Fallar suma 3 s · Pista suma {a}').replace('{a}', hintTxt(G.diff).slice(1)), cx, y + 240 + ex, 12.5, 256, '#8A90A2', 500);
+    G.goB = { x: 80, y: y + 262 + ex, w: 200, h: 50 }; btn(ctx, G.goB, TQT('¡A buscar!'), '#4FD1C1', '#17A89A', '#0F7F74', 19);
   }
   function resDraw(ctx, G) {
     const a = Math.min(1, G.res.t * 3), y = 140 + (1 - a) * 30; card(ctx, y, 350, a);
-    if (G.isRec) { ctx.save(); ctx.translate(286, y + 26); ctx.rotate(.22 - (1 - Math.min(1, G.res.t * 2)) * .8); const s = 1 + Math.max(0, .4 - G.res.t) * 1.2; ctx.scale(s, s); rr(ctx, -42, -14, 84, 28, 14); ctx.fillStyle = vg(ctx, -14, 14, '#FF9A72', '#F2643F'); ctx.fill(); txt(ctx, TQT('¡Récord!'), 0, 1, 13.5, '#fff', 700); ctx.restore(); }
-    txt(ctx, TQT('¡Encontrado!'), 180, y + 40, 24, '#22324F', 700); portraitFit(ctx, G.sc.outfit, 110, y + 56, 140, 100, 4, 80);
+    if (G.isRec) { ctx.save(); ctx.translate(286, y + 26); ctx.rotate(.22 - (1 - Math.min(1, G.res.t * 2)) * .8); const s = 1 + Math.max(0, .4 - G.res.t) * 1.2; ctx.scale(s, s); rr(ctx, -42, -14, 84, 28, 14); ctx.fillStyle = vg(ctx, -14, 14, '#FF9A72', '#F2643F'); ctx.fill(); fitT(ctx, TQT('¡Récord!'), 0, 1, 13.5, 72, '#fff', 700); ctx.restore(); }
+    fitT(ctx, TQT('¡Encontrado!'), 180, y + 40, 24, 250, '#22324F', 700); portraitFit(ctx, G.sc.outfit, 110, y + 56, 140, 100, 4, 80);
     txt(ctx, mmss(G.ms), 180, y + 176, 34, '#17A89A', 700);
-    txt(ctx, `${TQT(DN[G.diff])} · ${G.hints} ${TQT(G.hints === 1 ? 'pista' : 'pistas')} · ${G.wrong} ${TQT(G.wrong === 1 ? 'fallo' : 'fallos')}`, 180, y + 208, 13.5, '#5B6478', 600);
-    const bk = G.best[SCENES[G.scene || 0].id + ':' + G.diff]; txt(ctx, TQT('Tu récord') + ': ' + mmss(bk), 180, y + 230, 13.5, '#E8833A', 700);
+    fitT(ctx, `${TQT(DN[G.diff])} · ${G.hints} ${TQT(G.hints === 1 ? 'pista' : 'pistas')} · ${G.wrong} ${TQT(G.wrong === 1 ? 'fallo' : 'fallos')}`, 180, y + 208, 13.5, 268, '#5B6478', 600);
+    const bk = G.best[SCENES[G.scene || 0].id + ':' + G.diff]; fitT(ctx, G.hints && !bk ? TQT('Sin pistas cuenta para el récord') : TQT('Tu récord') + ': ' + mmss(bk), 180, y + 230, 13.5, 256, '#E8833A', 700);
     G.againB = { x: 50, y: y + 266, w: 124, h: 50 }; G.menuB = { x: 186, y: y + 266, w: 124, h: 50 };
     btn(ctx, G.againB, TQT('Otra vez'), '#4FD1C1', '#17A89A', '#0F7F74', 17); btn(ctx, G.menuB, TQT('Menú'), '#F5F7FA', '#E3E8EF', '#C6CED8', 17, '#22324F'); ctx.globalAlpha = 1;
   }
@@ -1868,11 +1917,10 @@
     ctx.save(); ctx.translate(v.x0 - SW * ms * .075, v.y0 + oy); ctx.scale(ms, ms); draw(ctx, G.menuSc, G.t, { rect: { x0: 0, x1: G.menuSc.W, y0: -oy / ms, y1: (-oy + v.y1 - v.y0) / ms } }); ctx.restore();
     rr(ctx, 16, 22, 328, 608, 30); ctx.fillStyle = 'rgba(40,30,20,.18)'; ctx.fill(); rr(ctx, 16, 16, 328, 608, 30); ctx.fillStyle = vg(ctx, 16, 624, '#FFFFFF', '#FFF4E2'); ctx.fill(); // tarjeta OPACA
     portrait(ctx, { hat: 'cap', hatc: '#E8543C', glasses: 'sun', face: 'joy' }, 62, 82 + Math.sin(G.t * 2) * 2, 52);
-    txt(ctx, TQT('Encuentra a Tiny'), 100, 52, 22, '#22324F', 700, 'left'); txt(ctx, TQT('¿Lo encuentras antes que nadie?'), 100, 76, 12, '#8A90A2', 600, 'left');
-    G.msB = { x: 302, y: 28, w: 34, h: 34 }; rr(ctx, 302, 28, 34, 34, 17); ctx.fillStyle = '#F2EEE6'; ctx.fill(); speakerIcon(ctx, 319, 45, !!G.playing);
+    fitT(ctx, TQT('Encuentra a Tiny'), 100, 52, 25, 230, '#22324F', 700, 'left'); fitT(ctx, TQT('¿Lo encuentras antes que nadie?'), 100, 77, 13.5, 230, '#8A90A2', 600, 'left');
     const scId = SCENES[G.scene || 0].id;
     DIFFS.forEach((d, i) => { const b = { x: 26 + i * 105, y: 108, w: 98, h: 58, d }, on = G.diff === d, open = diffOpen(G, scId, d), c = DCOL[d]; G.menuHits.push(b); rr(ctx, b.x, b.y + 4, b.w, b.h, 18); ctx.fillStyle = on ? c[2] : 'rgba(0,0,0,.06)'; ctx.fill(); rr(ctx, b.x, b.y, b.w, b.h, 18); ctx.fillStyle = on ? vg(ctx, b.y, b.y + b.h, c[0], c[1]) : open ? '#FFFFFF' : '#F1ECE3'; ctx.fill(); if (!on) { ctx.strokeStyle = c[1]; ctx.lineWidth = 2; rr(ctx, b.x + 1, b.y + 1, b.w - 2, b.h - 2, 17); ctx.stroke(); }
-      txt(ctx, (open ? '' : '🔒 ') + TQT(DN[d]), b.x + b.w / 2, b.y + 21, 16, on ? '#fff' : open ? c[2] : '#8A90A2', 700); const bk = G.best[scId + ':' + d]; txt(ctx, bk ? '⏱ ' + mmss(bk) : '—', b.x + b.w / 2, b.y + 42, 12, on ? '#FFFFFF' : '#8A90A2', 600); });
+      fitT(ctx, (open ? '' : '🔒 ') + TQT(DN[d]), b.x + b.w / 2, b.y + 21, 16, b.w - 14, on ? '#fff' : open ? c[2] : '#8A90A2', 700); const bk = G.best[scId + ':' + d]; txt(ctx, bk ? '⏱ ' + mmss(bk) : '—', b.x + b.w / 2, b.y + 42, 12, on ? '#FFFFFF' : '#8A90A2', 600); });
     txt(ctx, TQT('Escenarios'), 30, 190, 15, '#22324F', 700, 'left'); txt(ctx, `${SCENES.length}`, 330, 190, 12, '#8A90A2', 700, 'right');
     // lista que se desliza hacia abajo (caben los 20 que vendrán)
     const L0 = 204, L1 = 530, rowH = 100, total = SCENES.length * rowH; G.mmax = Math.max(0, total - (L1 - L0)); G.mscroll = clamp(G.mscroll || 0, 0, G.mmax); G.listR = { y0: L0, y1: L1 };
@@ -1881,7 +1929,7 @@
       rr(ctx, 26, y + 3, 308, 90, 18); ctx.fillStyle = 'rgba(0,0,0,.06)'; ctx.fill(); rr(ctx, 26, y, 308, 90, 18); ctx.fillStyle = on ? '#E6F8F2' : '#FFFFFF'; ctx.fill(); if (on) { ctx.strokeStyle = '#17A89A'; ctx.lineWidth = 3; rr(ctx, 26, y, 308, 90, 18); ctx.stroke(); }
       thumb(ctx, sn.id, 34, y + 8, 116, 74); if (!open) { ctx.save(); rr(ctx, 34, y + 8, 116, 74, 14); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(34, y + 8, 116, 74); ctx.restore(); txt(ctx, '🔒', 92, y + 45, 20, '#22324F', 700); }
       fitT(ctx, `${i + 1}. ${TQT(sn.name)}`, 162, y + 26, 15, 164, '#22324F', 700, 'left');
-      DIFFS.forEach((d, k) => { const bk = G.best[sn.id + ':' + d], cx = 162 + k * 56; rr(ctx, cx, y + 44, 50, 22, 11); ctx.fillStyle = bk ? DCOL[d][1] : '#F1ECE3'; ctx.fill(); txt(ctx, bk ? mmss(bk) : '—', cx + 25, y + 55.5, 11, bk ? '#FFFFFF' : '#8A90A2', 700); });
+      DIFFS.forEach((d, k) => { const bk = G.best[sn.id + ':' + d], cx = 162 + k * 56; rr(ctx, cx, y + 44, 50, 22, 11); const dn = G.done[sn.id + ':' + d]; ctx.fillStyle = bk || dn ? DCOL[d][1] : '#F1ECE3'; ctx.fill(); txt(ctx, bk ? mmss(bk) : dn ? '✓' : '—', cx + 25, y + 55.5, 11, bk || dn ? '#FFFFFF' : '#8A90A2', 700); });
       fitT(ctx, open ? (G.done[sn.id + ':dificil'] ? TQT('¡Superado!') : TQT('Disponible')) : TQT('Supera el anterior en difícil'), 162, y + 78, 10.5, 164, open ? '#17A89A' : '#8A90A2', 600, 'left'); });
     ctx.restore();
     if (G.mmax > 0) { const fr = (L1 - L0) / total, by = L0 + (G.mscroll / total) * (L1 - L0); rr(ctx, 337, by, 3, fr * (L1 - L0), 1.5); ctx.fillStyle = 'rgba(34,50,79,.25)'; ctx.fill(); }
@@ -1909,11 +1957,10 @@
     const left = Object.keys(GH.ptr).length; if (GH.multi) { if (!left) { GH.multi = false; GH.lastGesture = performance.now(); } return; } // con dos dedos nunca se toca nada
     if (P.moved && performance.now() - P.tl < 90) { if (G.phase === 'menu') G.mvel = clamp(P.vy, -2600, 2600); else if (G.phase === 'play' || G.phase === 'found') G.cvel = { x: clamp(P.vx, -2400, 2400), y: clamp(P.vy, -2400, 2400) }; }
     if (P.moved || performance.now() - P.t0 > 450 || performance.now() - (GH.lastGesture || 0) < 300) return;
-    if (G.phase === 'menu') { if (inB(G.msB, p)) { music(G, !G.playing); return; } for (const b of G.menuHits || []) if (inB(b, p)) { if (b.d) { if (diffOpen(G, SCENES[G.scene || 0].id, b.d)) { G.diff = b.d; saveS(G); } } else if (b.sc != null && sceneOpen(G, b.sc)) { G.scene = b.sc; saveS(G); } return; } if (inB(G.playB, p)) { newGame(G); if (G.mus) music(G, true); } return; }
+    if (G.phase === 'menu') { for (const b of G.menuHits || []) if (inB(b, p)) { if (b.d) { if (diffOpen(G, SCENES[G.scene || 0].id, b.d)) { G.diff = b.d; saveS(G); } } else if (b.sc != null && sceneOpen(G, b.sc)) { G.scene = b.sc; saveS(G); } return; } if (inB(G.playB, p)) { newGame(G); if (G.mus) music(G, true); } return; }
     if (G.res) { if (inB(G.againB, p)) { G.res = null; newGame(G); } else if (inB(G.menuB, p)) { G.res = null; G.phase = 'menu'; } return; }
     if (G.phase === 'brief') { if (inB(G.goB, p)) G.phase = 'play'; return; }
     if (G.phase !== 'play') return;
-    if (inB(G.soundB, p)) { music(G, !G.playing); return; }
     if (inB(G.hintB, p)) { useHint(G); return; }
     if (inB(G.zoomB, p)) { if (G.fz) return; const A = viewArea(G), base = (A.x1 - A.x0) / SW, zs = G.cam.s / base; flyTo(G, (-G.cam.x + (A.x1 - A.x0) / 2) / G.cam.s, (-G.cam.y + (A.y1 - A.y0) / 2) / G.cam.s, base * (zs > 2.2 ? 1 : zs > 1.15 ? 3 : 2), .6); send({ ev: 'vib', p: [12] }); return; }
     if (inB(G.botB, p) || (G.topB || []).some((b) => inB(b, p))) return; // las tarjetas no son paisaje
@@ -1928,13 +1975,14 @@
     const F = root.TQ_FIT(cw, ch, W, LH, false); GH.k = F.k; GH.ox = F.ox; GH.oy = F.oy; GH.dpr = dpr; GH.G.view = F.view; GH.G.safe = F.safe; root.__tqResize = resize; if (GH.G.sc) clampCam(GH.G);
   }
   function frame(now) {
-    if (!GH) return; const dt = Math.min(.05, Math.max(0, (now - (GH.last || now)) / 1000)); GH.last = now; gUpdate(GH.G, dt);
+    if (!GH) return; const dt = Math.min(.05, Math.max(0, (now - (GH.last || now)) / 1000)); { const G = GH.G, raw = (now - (GH.last || now)) / 1000; if (G.phase === 'play' && raw > 0 && raw < .25) { GH.fr = GH.fr ? GH.fr * .94 + raw * .06 : raw; if (GH.sc !== G.sc) { GH.sc = G.sc; GH.fn = 0; } if (GH.force === undefined && !GH.slow && ++GH.fn > 40 && GH.fr > .0205) GH.slow = true; } } GH.last = now; gUpdate(GH.G, dt);
     const ctx = GH.ctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, GH.canvas.width, GH.canvas.height); ctx.setTransform(GH.k * GH.dpr, 0, 0, GH.k * GH.dpr, GH.ox * GH.dpr, GH.oy * GH.dpr); gDraw(ctx, GH.G);
     GH.raf = root.requestAnimationFrame(frame);
   }
   function mount(el) {
     if (GH) unmount(); const canvas = root.document.createElement('canvas'); canvas.style.display = 'block'; canvas.style.touchAction = 'none'; el.appendChild(canvas);
-    const d = loadS(); GH = { container: el, canvas, ctx: canvas.getContext('2d'), ptr: {}, k: 1, ox: 0, oy: 0, G: { phase: 'menu', t: 0, best: d.best || {}, done: d.done || {}, diff: d.diff || 'facil', mus: d.mus !== false, scene: d.scene || 0, pops: [], fx: [] } };
+    const d = loadS(); GH = { container: el, canvas, ctx: canvas.getContext('2d'), ptr: {}, k: 1, ox: 0, oy: 0, G: { phase: 'menu', t: 0, best: d.best || {}, done: d.done || {}, diff: d.diff || 'facil', mus: root.TQ_MUS !== undefined ? root.TQ_MUS : d.mus !== false, scene: d.scene || 0, pops: [], fx: [] } };
+    root.TQ_SETMUS = (on) => { if (GH) music(GH.G, on); }; // botón de música de la barra de la app
     resize(); canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onUp); canvas.addEventListener('wheel', onWheel, { passive: false });
     if (root.ResizeObserver) { GH.ro = new root.ResizeObserver(resize); GH.ro.observe(el); } else root.addEventListener('resize', resize);
     GH.raf = root.requestAnimationFrame(frame);
@@ -1942,5 +1990,5 @@
   function unmount() { if (!GH) return; root.cancelAnimationFrame(GH.raf); if (GH.ro) GH.ro.disconnect(); else root.removeEventListener('resize', resize); if (GH.canvas.parentNode) GH.canvas.parentNode.removeChild(GH.canvas); GH = null; }
   // V10 (24 dic): los escenarios 9-20 viven en encuentra_mundos.js y usan estas piezas (KIT). EXT = ropa y cosas en la mano nuevas.
   root.TQEncKit = { RNG, clamp, lerp, mix, dark, light, gr, grx, rr, ell, rgbaF, INK, TINT, CAPC, FCOL, gshadow, pattern, grains, skyClouds, gulls, city, strokePath, cloudChar, rider, DRAW, SC, SCENES, EXT };
-  root.TQEncuentra = { SW, build, draw, visible, placeTiny, dressTiny, cloudChar, RNG, newRound, tinyOutfit, mount, unmount, again: () => { if (GH) newGame(GH.G); }, _debug: { get G() { return GH && GH.G; }, found: () => GH && found(GH.G), hint: () => GH && useHint(GH.G), play: () => { if (GH) { newGame(GH.G); GH.G.phase = 'play'; } } } };
+  root.TQEncuentra = { SW, build, draw, visible, placeTiny, dressTiny, cloudChar, RNG, newRound, tinyOutfit, mount, unmount, again: () => { if (GH) newGame(GH.G); }, _debug: { get G() { return GH && GH.G; }, found: () => GH && found(GH.G), hint: () => GH && useHint(GH.G), hintArea, HINT_S, canvas: () => GH.canvas, smooth: (on) => { if (on === null) { GH.force = undefined; GH.slow = false; return; } GH.force = on; GH.slow = on; }, frame: () => { const ctx = GH.ctx; ctx.setTransform(GH.k * GH.dpr, 0, 0, GH.k * GH.dpr, GH.ox * GH.dpr, GH.oy * GH.dpr); gDraw(ctx, GH.G); }, play: () => { if (GH) { newGame(GH.G); GH.G.phase = 'play'; } } } };
 })(typeof window !== 'undefined' ? window : this);

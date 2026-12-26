@@ -361,6 +361,9 @@
   function fairD(x, z) { // distancia a la calle (negativa dentro)
     const F = HOLE.fair; let best = 1e9; for (let i = 0; i < F.length - 1; i++) { const [ax, az, aw] = F[i], [bx, bz, bw] = F[i + 1], vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))); best = Math.min(best, Math.hypot(x - ax - vx * t, z - az - vz * t) - (aw + (bw - aw) * t)); } return best; }
   const inFair = (x, z) => HOLE.fair.length > 1 && fairD(x, z) < 0;
+  // green con forma propia (V10, África): radio en cada dirección, en proporción a su elipse
+  function gk(x, z) { const K = G0.shape; if (!K) return 1; const a = (Math.atan2((z - G0.z) / G0.rz, (x - G0.x) / G0.rx) / (2 * Math.PI) + 0.5) * K.length, i = Math.floor(a), t = a - i, n = K.length; return K[i % n] * (1 - t) + K[(i + 1) % n] * t; }
+  const inGreen = (x, z, e) => { const k = G0.shape ? gk(x, z) : 1; return ((x - G0.x) / (G0.rx + e)) ** 2 + ((z - G0.z) / (G0.rz + e)) ** 2 < k * k; };
   const inEll = (x, z, cx, cz, rx, rz) => ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2 < 1;
   function surf(x, z) {
     if (FLAT) return FLAT;
@@ -370,8 +373,8 @@
     if (HOLE.ob != null && x > HOLE.ob) return 'ob';
     if (HOLE.obL != null && x < HOLE.obL) return 'ob';
     for (const b of HOLE.bunkers) if (bunkerD(b, x, z) < 1) return 'sand';
-    if (inEll(x, z, G0.x, G0.z, G0.rx, G0.rz)) return 'green';
-    if (inEll(x, z, G0.x, G0.z, G0.rx + 3, G0.rz + 3)) return 'ante';
+    if (inGreen(x, z, 0)) return 'green';
+    if (inGreen(x, z, 3)) return 'ante';
     if (Math.abs(x - HOLE.tee.x) < 3.5 && z < HOLE.tee.z + 4 && z > HOLE.tee.z - 5) return 'tee';
     if (inFair(x, z)) return 'fair';
     return 'rough';
@@ -671,7 +674,7 @@
   const VS = 'varying vec3 vW; varying vec3 vN; varying float vD;\n void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }';
   const FS = `precision highp float;
     varying vec3 vW; varying vec3 vN; varying float vD;
-    uniform vec4 uGreen; uniform vec2 uTilt; uniform vec4 uBk[6]; uniform vec2 uTee; uniform float uSeaZ; uniform vec2 uCup; uniform float uTime; uniform vec4 uGB[3]; uniform vec3 uFw[6]; uniform float uFwN; uniform vec2 uBurn; uniform float uOB; uniform float uOBL; uniform vec4 uLk[3]; uniform vec4 uIs; uniform vec3 uRv[7]; uniform float uRvN;
+    uniform vec4 uGreen; uniform sampler2D uGShape; uniform float uGShapeOn; uniform vec2 uTilt; uniform vec4 uBk[6]; uniform vec2 uTee; uniform float uSeaZ; uniform vec2 uCup; uniform float uTime; uniform vec4 uGB[3]; uniform vec3 uFw[6]; uniform float uFwN; uniform vec2 uBurn; uniform float uOB; uniform float uOBL; uniform vec4 uLk[3]; uniform vec4 uIs; uniform vec3 uRv[7]; uniform float uRvN;
     uniform sampler2D uRough; uniform sampler2D uSand; uniform sampler2D uSlopeTex; uniform sampler2D uGN; uniform vec4 uGNBox; uniform vec4 uSlopeBox; uniform float uSlopeOn; uniform vec4 uCliff; uniform vec3 uRock; uniform float uDry; uniform vec4 uDirt; uniform vec3 uFog; uniform float uFogN; uniform float uFogF; uniform vec3 uSun; uniform float uWet; uniform float uHail;
     float bkR(vec4 b, float a){ float s = b.x*0.37 + b.y*0.91; return 1.0 + 0.12*sin(2.0*a+s) + 0.08*sin(3.0*a+s*1.7) + 0.05*sin(5.0*a+s*0.6); }
     float bkD(vec4 b, vec2 p){ vec2 d = (p - b.xy) / b.zw; return length(d) / bkR(b, atan(d.y, d.x)); }
@@ -694,12 +697,12 @@
       // calle: franjas de corte anchas en los dos sentidos (cuadros suaves) y algo de variación
       float sw = clamp(fwidth(p.y) / 2.6, 0.01, 0.5); float stripe = smoothstep(0.5 - sw, 0.5 + sw, fract(p.y / 2.6)) * (1.0 - far * 0.85);
       vec3 fair = mix(vec3(0.53,0.89,0.55), vec3(0.47,0.85,0.51), stripe);
-      vec2 gd = (p - uGreen.xy) / (uGreen.zw + 3.0); float gdl = length(gd); float ante = 1.0 - smoothstep(1.0 - aa*0.06, 1.0 + aa*0.06, gdl);
+      vec2 gg = (p - uGreen.xy) / uGreen.zw; float gks = uGShapeOn > 0.5 ? texture2D(uGShape, vec2(atan(gg.y, gg.x) / 6.2831853 + 0.5 + 0.5 / 128.0, 0.5)).r : 1.0; vec2 gd = (p - uGreen.xy) / (uGreen.zw + 3.0); float gdl = length(gd) / gks; float ante = 1.0 - smoothstep(1.0 - aa*0.06, 1.0 + aa*0.06, gdl);
       float fd = 1e5; for (int i = 0; i < 5; i++) { if (float(i) >= uFwN - 1.0) break; vec3 A = uFw[i], B = uFw[i + 1]; vec2 v = B.xy - A.xy; float t = clamp(dot(p - A.xy, v) / dot(v, v), 0.0, 1.0); fd = min(fd, length(p - A.xy - v * t) - mix(A.z, B.z, t)); }
       float fwIn = 1.0 - smoothstep(-aa, aa, fd);
       col = mix(col, vec3(0.36,0.76,0.42), (1.0 - smoothstep(0.0, 1.6 + aa, fd)) * (1.0 - fwIn) * 0.75); // primer corte
       col = mix(col, fair, max(max(teeIn, ante), fwIn));
-      vec2 gg = (p - uGreen.xy) / uGreen.zw; float gl = length(gg); float gin = 1.0 - smoothstep(1.0 - aa*0.06, 1.0 + aa*0.06, gl);
+      float gl = length(gg) / gks; float gin = 1.0 - smoothstep(1.0 - aa*0.06, 1.0 + aa*0.06, gl);
       float coll = (1.0 - smoothstep(1.0 + 1.0 / min(uGreen.z, uGreen.w) - aa*0.05, 1.0 + 1.0 / min(uGreen.z, uGreen.w) + aa*0.05, gl)) * (1.0 - gin);
       col = mix(col, vec3(0.48,0.86,0.50), coll); // collar del green
       vec3 greenC = vec3(0.60,0.92,0.58); // v8: green liso, sin rayas (las caídas se ven en el mapa)
@@ -1134,10 +1137,12 @@
     for (let j = 0; j < GNH; j++) for (let i = 0; i < GNW; i++) { const i0 = Math.max(0, i - 1), i1 = Math.min(GNW - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(GNH - 1, j + 1), dx = (GHt[j * GNW + i1] - GHt[j * GNW + i0]) / ((i1 - i0) * GNsx), dz = (GHt[j1 * GNW + i] - GHt[j0 * GNW + i]) / ((j1 - j0) * GNsz), L = Math.hypot(dx, 1, dz), o = (j * GNW + i) * 4;
       GNd[o] = Math.max(0, Math.min(255, Math.round(((-dx / L) * 4 * 0.5 + 0.5) * 255))); GNd[o + 1] = Math.max(0, Math.min(255, Math.round(((-dz / L) * 4 * 0.5 + 0.5) * 255))); GNd[o + 2] = 0; GNd[o + 3] = 255; }
     const gnT = new THREE.DataTexture(GNd, GNW, GNH, THREE.RGBAFormat); gnT.magFilter = THREE.LinearFilter; gnT.minFilter = THREE.LinearFilter; gnT.generateMipmaps = false; gnT.needsUpdate = true;
+    const gsD = new Uint8Array(128 * 4); for (let i = 0; i < 128; i++) { const v = Math.round((G0.shape ? G0.shape[i] : 1) * 255); gsD[i * 4] = gsD[i * 4 + 1] = gsD[i * 4 + 2] = v; gsD[i * 4 + 3] = 255; }
+    const gsT = new THREE.DataTexture(gsD, 128, 1, THREE.RGBAFormat); gsT.magFilter = gsT.minFilter = THREE.LinearFilter; gsT.wrapS = THREE.RepeatWrapping; gsT.generateMipmaps = false; gsT.needsUpdate = true;
     st.slopeHeat = null; const SH = slopeHeat(), slopeT = new THREE.CanvasTexture(SH.c); slopeT.minFilter = THREE.LinearFilter;
     groundMat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, extensions: { derivatives: true }, uniforms: {
       uGN: { value: gnT }, uGNBox: { value: new THREE.Vector4(GNx0, GNz0, GNx1, GNz1) }, uSlopeTex: { value: slopeT }, uSlopeBox: { value: new THREE.Vector4(SH.x0, SH.ze, SH.x1, SH.zs) }, uSlopeOn: { value: 0 }, uCliff: { value: new THREE.Vector4(HOLE.land || HOLE.rockS ? 1 : 0, HOLE.ocean ? HOLE.ocean.y : -99, 0, 0) }, uRock: { value: new THREE.Color(HOLE.land ? HOLE.land.rock : HOLE.rock || '#8E8B84') }, uDry: { value: HOLE.dry || 0 }, uDirt: { value: (() => { if (!HOLE.dirt) return new THREE.Vector4(0, 0, 0, 0); const c = new THREE.Color(HOLE.dirt[0]); return new THREE.Vector4(c.r, c.g, c.b, HOLE.dirt[1]); })() },
-      uGreen: { value: new THREE.Vector4(G0.x, G0.z, G0.rx, G0.rz) }, uTilt: { value: new THREE.Vector2(G0.tilt[0], G0.tilt[1]) }, uBk: { value: [0, 1, 2, 3, 4, 5].map((i) => { const b = HOLE.bunkers[i]; return b ? new THREE.Vector4(b[0], b[1], b[2], b[3]) : new THREE.Vector4(9999, 9999, 1, 1); }) }, uTee: { value: new THREE.Vector2(HOLE.tee.x, HOLE.tee.z - 0.5) },
+      uGreen: { value: new THREE.Vector4(G0.x, G0.z, G0.rx, G0.rz) }, uGShape: { value: gsT }, uGShapeOn: { value: G0.shape ? 1 : 0 }, uTilt: { value: new THREE.Vector2(G0.tilt[0], G0.tilt[1]) }, uBk: { value: [0, 1, 2, 3, 4, 5].map((i) => { const b = HOLE.bunkers[i]; return b ? new THREE.Vector4(b[0], b[1], b[2], b[3]) : new THREE.Vector4(9999, 9999, 1, 1); }) }, uTee: { value: new THREE.Vector2(HOLE.tee.x, HOLE.tee.z - 0.5) },
       uSeaZ: { value: HOLE.seaZ == null ? -1e5 : HOLE.seaZ }, uCup: { value: new THREE.Vector2(HOLE.cup.x, HOLE.cup.z) }, uTime: { value: 0 }, uGB: { value: [0, 1, 2].map((i) => (GB[i] ? new THREE.Vector4(GB[i][0], GB[i][1], GB[i][2], GB[i][3]) : new THREE.Vector4(0, 0, 0, 1))) }, uFw: { value: [0, 1, 2, 3, 4, 5].map((i) => (HOLE.fair[i] ? new THREE.Vector3(HOLE.fair[i][0], HOLE.fair[i][1], HOLE.fair[i][2]) : new THREE.Vector3())) }, uFwN: { value: HOLE.fair.length }, uBurn: { value: new THREE.Vector2(HOLE.burn ? HOLE.burn.z : 0, HOLE.burn ? HOLE.burn.w : 0) }, uOB: { value: HOLE.ob != null ? HOLE.ob : -1e5 }, uOBL: { value: HOLE.obL != null ? HOLE.obL : -1e5 },
       uLk: { value: [0, 1, 2].map((i) => { const L = (HOLE.lakes || [])[i]; return L ? new THREE.Vector4(L[0], L[1], L[2], L[3]) : new THREE.Vector4(0, 0, 0, 0); }) }, uIs: { value: HOLE.island ? new THREE.Vector4(...HOLE.island) : new THREE.Vector4(0, 0, 0, 0) },
       uRv: { value: [0, 1, 2, 3, 4, 5, 6].map((i) => { const R2 = (HOLE.river || [])[i]; return R2 ? new THREE.Vector3(R2[0], R2[1], R2[2]) : new THREE.Vector3(); }) }, uRvN: { value: (HOLE.river || []).length }, uRough: { value: roughT }, uSand: { value: sandT },
@@ -1577,7 +1582,7 @@
     const f = P(HOLE.cup.x, HOLE.cup.z); g.strokeStyle = '#22324F'; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(f[0], f[1]); g.lineTo(f[0], f[1] - 16 * u); g.stroke(); g.fillStyle = '#FF5A6E'; g.beginPath(); g.moveTo(f[0], f[1] - 16 * u); g.lineTo(f[0] + 11 * u, f[1] - 12.5 * u); g.lineTo(f[0], f[1] - 9 * u); g.fill();
     g.fillStyle = '#22324F'; g.beginPath(); g.arc(bq[0], bq[1], 5.5 * u, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(bq[0], bq[1], 4 * u, 0, 7); g.fill();
     g.restore();
-    if (big && st.slopeOn) { // leyenda de colores
+    if (false) { // leyenda de colores: FUERA (Jose 25 dic): las caídas ya no se enseñan
       const items = [['#7FE38A', T('Llano')], ['#FFD84D', T('Cae poco')], ['#FF9A3D', T('Cae')], ['#FF5A6E', T('Cae mucho')]]; g.font = '600 24px Fredoka, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
       let tw = 24; for (const [, t] of items) tw += 30 + g.measureText(t).width + 16; g.fillStyle = 'rgba(255,255,255,.94)'; rrect(g, w / 2 - tw / 2, hh - 146, tw, 50, 25); g.fill();
       let xx = w / 2 - tw / 2 + 18; for (const [c2, t] of items) { g.fillStyle = c2; g.beginPath(); g.arc(xx + 11, hh - 121, 11, 0, 7); g.fill(); g.fillStyle = '#22324F'; g.fillText(t, xx + 28, hh - 120); xx += 30 + g.measureText(t).width + 16; } }
@@ -1657,11 +1662,13 @@
       return { power: sw.charge, mult: mP, ratio, ex: yawErr ? Math.sign(yawErr) : 0, yawErr, v: (up / dt) * 1000 }; }
     return { power: Math.min(1.05, sw.charge * mult), mult, ratio, ex, v: (up / dt) * 1000 };
   }
+  // V10 (Jose 25 dic): la línea que se ve tras lanzar muere en el hoyo: si la bola va a chocar con la bandera o a hacer corbata, no se chiva antes
+  function toCup(pts) { const c = HOLE.cup, i = pts.findIndex((q) => Math.hypot(q.x - c.x, q.z - c.z) < CUP_R); return i < 0 ? pts : pts.slice(0, i).concat([{ x: c.x, z: c.z }]); }
   function flickShot() {
     const sw = st.swing; if (!sw || !sw.flick || sw.done) return; sw.done = true;
     const r = flickResult(sw), putt = CLUBS[st.club].id === 'putt'; learnFlick(r.v, putt); const bp = project(st.b.x, st.b.y + BALL_R, st.b.z), f = sw.flick;
     if (putt) { const v0 = puttV0(r.power) * Math.sqrt(r.mult), yw = st.yaw - r.yawErr; st.puttShot = { v0, yaw: yw, sim: puttSim(v0, yw) }; }
-    st.flickFx = { pts: putt ? st.puttShot.sim.pts.filter((q, i) => i % 6 === 0).map((q) => ({ x: q.x, y: h(q.x, q.z) + 0.02, z: q.z })) : predict(r.power, r.ex), col: r.mult > 1 ? '255,90,110' : r.mult < 1 ? '91,184,245' : '76,217,100', t: performance.now() };
+    st.flickFx = { pts: putt ? toCup(st.puttShot.sim.pts).filter((q, i, L) => i % 6 === 0 || i === L.length - 1).map((q) => ({ x: q.x, y: h(q.x, q.z) + 0.02, z: q.z })) : predict(r.power, r.ex), col: r.mult > 1 ? '255,90,110' : r.mult < 1 ? '91,184,245' : '76,217,100', t: performance.now() };
     const pTxt = r.mult === 1 ? T('¡Lanzamiento perfecto!') : r.mult > 1 ? TF('Muy rápido: +{n} %', { n: Math.round((r.mult - 1) * 100) }) : TF('Flojo: −{n} %', { n: Math.round((1 - r.mult) * 100) });
     const dTxt = r.ex > 0 ? ' · ' + T(putt ? 'se abre' : 'se va a la derecha') : r.ex < 0 ? ' · ' + T(putt ? 'se cierra' : 'se cierra a la izquierda') : '';
     toast(pTxt + dTxt); st.hitQ = Math.max(0, 1 - Math.abs(r.mult - 1) * 3 - Math.abs(r.ex) * 0.45); if (r.mult === 1 && !r.ex) SND.perfect();
@@ -1752,8 +1759,8 @@
       const live = sw.lastUp != null && sw.t - sw.lastUp < 0.15 ? tempoOf(sw.charge, sw.t) : sw.tempo, tp = Math.max(-1.6, Math.min(1.6, live || 0)); el.g3tdot.style.left = 50 + (tp / 1.6) * 46 + '%'; el.g3tdot.style.background = Math.abs(tp) < 0.3 ? '#4CD964' : '#FF8A5A'; }
     if (st.toastT > 0) { st.toastT -= dt; el.g3toast.textContent = st.toast; el.g3toast.style.opacity = Math.min(1, st.toastT * 2); } else el.g3toast.style.opacity = 0;
     if (st.msgT > 0) { st.msgT -= dt; el.g3msg.textContent = st.msg; el.g3msg.style.opacity = Math.min(1, st.msgT * 2); } else el.g3msg.style.opacity = 0;
-    el.g3mini.style.display = st.phase === 'intro' || st.phase === 'end' ? 'none' : ''; el.g3top.style.display = el.g3menu.style.display === 'flex' ? 'none' : ''; el.g3mode.style.display = 'none'; el.g3slope.style.display = 'none'; el.g3help.style.display = st.phase === 'aim' && el.g3mini.style.display !== 'none' ? '' : 'none'; // 7.3: «Caídas» fuera; el «?» solo al apuntar, con el minimapa
-    if (Math.floor(st.t * 5) !== st.ambF) { st.ambF = Math.floor(st.t * 5); ambUpdate(st.t); }
+    el.g3mini.style.display = st.phase === 'intro' ? 'none' : ''; /* V10 (Jose 25 dic): al meterla se queda, como los demás botones */ el.g3top.style.display = el.g3menu.style.display === 'flex' ? 'none' : ''; el.g3mode.style.display = 'none'; el.g3slope.style.display = 'none'; el.g3help.style.display = st.phase === 'aim' && el.g3mini.style.display !== 'none' ? '' : 'none'; // 7.3: «Caídas» fuera; el «?» solo al apuntar, con el minimapa
+    if (Math.floor(st.t * 5) !== st.ambF) { st.ambF = Math.floor(st.t * 5); if (!AMB.on && window.TQ_SFX !== false && AC && st.phase !== 'intro') ambStart(); ambUpdate(st.t); }
     if (Math.floor(st.t * 10) !== st.mapF) { st.mapF = Math.floor(st.t * 10); drawMap(el.g3mini, false); }
   }
   function label(g, k, x, y, t) { g.font = `600 ${14 * k}px Fredoka, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(t).width + 20 * k; g.fillStyle = 'rgba(255,255,255,.95)'; rrect(g, x - w / 2, y - 13 * k, w, 26 * k, 13 * k); g.fill(); g.fillStyle = '#22324F'; g.fillText(t, x, y + k); }
@@ -2003,5 +2010,5 @@
     canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
     requestAnimationFrame(frame);
   }
-  window.TQGolf3D = { mount, again: () => showMenu(), _st: st, _dbg: { puttSim: (v0, yaw) => puttSim(v0, yaw), prof: () => { const o = {}; let t = performance.now(); st.gTile = null; greenTile(); o.gTile = performance.now() - t; t = performance.now(); st.slopeHeat = null; slopeHeat(); o.heat = performance.now() - t; t = performance.now(); paintMap(720, 1080); o.map = performance.now() - t; t = performance.now(); drawMap(el.g3mini, false); o.draw = performance.now() - t; return o; }, step: (dt) => { st.t += dt; for (let i = 0; i < 8; i++) physics(dt / 8); if (st.phase === "sunk") st.sinkT += dt; updateCam(dt); }, cam: () => [camPos.toArray().map((v) => +v.toFixed(2)), camLook.toArray().map((v) => +v.toFixed(2))], physics, resetBall, launch, surf, h, pickClub, yawToCup, cupD, predict, setWeather, newRound, W, HOLE, CLUBS, HOLES, loadHole, setHole: (i) => { HI = i; HOLE = HOLES[i]; derive(); st.trees = []; }, hole: () => HOLE, startCharge, release, tempoOf, simPutt, meshH, aimCam: () => aimCam(), flat: (v) => { FLAT = v; }, renderer: () => R, scene: () => S, camera: () => cam, setCam: (p, l) => { camPos.set(...p); camLook.set(...l); st.paused = true; }, h } };
+  window.TQGolf3D = { mount, again: () => showMenu(), _st: st, _dbg: { gk: (x, z) => gk(x, z), toCup: (p) => toCup(p), puttSim: (v0, yaw) => puttSim(v0, yaw), prof: () => { const o = {}; let t = performance.now(); st.gTile = null; greenTile(); o.gTile = performance.now() - t; t = performance.now(); st.slopeHeat = null; slopeHeat(); o.heat = performance.now() - t; t = performance.now(); paintMap(720, 1080); o.map = performance.now() - t; t = performance.now(); drawMap(el.g3mini, false); o.draw = performance.now() - t; return o; }, step: (dt) => { st.t += dt; for (let i = 0; i < 8; i++) physics(dt / 8); if (st.phase === "sunk") st.sinkT += dt; updateCam(dt); }, cam: () => [camPos.toArray().map((v) => +v.toFixed(2)), camLook.toArray().map((v) => +v.toFixed(2))], physics, resetBall, launch, surf, h, pickClub, yawToCup, cupD, predict, setWeather, newRound, W, HOLE, CLUBS, HOLES, loadHole, setHole: (i) => { HI = i; HOLE = HOLES[i]; derive(); st.trees = []; }, hole: () => HOLE, startCharge, release, tempoOf, simPutt, meshH, aimCam: () => aimCam(), flat: (v) => { FLAT = v; }, renderer: () => R, scene: () => S, camera: () => cam, setCam: (p, l) => { camPos.set(...p); camLook.set(...l); st.paused = true; }, h } };
 })();

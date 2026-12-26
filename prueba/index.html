@@ -34,6 +34,24 @@
   <meta name="theme-color" content="#E63B4C">
 </head>
 <body>
+<!-- V10 · PANTALLA DE CARGA de la web de prueba: la misma de la app (lib/ui/splash.dart). La mete subir_prueba.sh detrás de <body>. -->
+<style>
+#carga{position:fixed;inset:0;z-index:9;overflow:hidden;background:linear-gradient(#6EC4FD 0,#AEE0FD 50%,#EAF2F4 80%);--lw:clamp(160px,min(68vw,36vh),420px);--ph:max(47vh,50vw);--s:calc(min(100vw,100vh)*.38);--sy:calc(35.6vh - var(--ph)*.108);--bw:clamp(190px,64vw,420px);transition:opacity .2s}
+#carga img{position:absolute;display:block}
+#carga .r{width:calc(var(--s)*1.84);left:calc(81vw - var(--s)*.92);top:calc(var(--sy) - var(--s)*.92);opacity:.72;animation:cgira 140s linear infinite}
+#carga .o{width:var(--s);left:calc(81vw - var(--s)*.5);top:calc(var(--sy) - var(--s)*.5)}
+#carga .n1{width:36vw;left:-8vw;top:10vh;opacity:.9;animation:cnube 9s ease-in-out infinite alternate}
+#carga .n2{width:24vw;left:52vw;top:6vh;opacity:.75;animation:cnube 7s ease-in-out infinite alternate-reverse}
+#carga .p{height:var(--ph);width:calc(var(--ph)*2);left:calc(50vw - var(--ph));bottom:0}
+#carga .l{width:var(--lw);left:calc(50% - var(--lw)/2);top:calc(50% - var(--lw)*.3516);animation:cflota 4s ease-in-out infinite}
+#carga .b{position:absolute;width:var(--bw);height:22px;padding:4.5px;box-sizing:border-box;left:calc(50% - var(--bw)/2);bottom:5.5vh;background:#fff;border-radius:99px;box-shadow:0 3px 0 rgba(23,90,52,.25)}
+#carga .v{height:100%;background:#D9EEDD;border-radius:99px;overflow:hidden}
+#carga i{display:block;height:100%;width:13px;min-width:13px;border-radius:99px;background:linear-gradient(#8BF09A,#3FC45B)}
+@keyframes cgira{to{transform:rotate(360deg)}}@keyframes cnube{to{transform:translateX(3vw)}}@keyframes cflota{50%{transform:translateY(-7px)}}
+</style>
+<div id="carga"><img class="r" src="assets/assets/images/carga/rayos.webp" alt=""><img class="o" src="assets/assets/images/carga/sol.webp" alt=""><img class="n1" src="assets/assets/images/carga/nube.webp" alt=""><img class="n2" src="assets/assets/images/carga/nube.webp" alt=""><img class="p" src="assets/assets/images/carga/paisaje.webp" alt=""><img class="l" src="assets/assets/images/splash-logo.png" alt="TinyQuit"><div class="b"><div class="v"><i></i></div></div></div>
+<script>(function(){var c=document.getElementById('carga'),i=c.querySelector('i'),t0=Date.now(),k=setInterval(function(){i.style.width=(62*(1-Math.exp(-(Date.now()-t0)/2600)))+'%';},80);addEventListener('flutter-first-frame',function(){clearInterval(k);i.style.width='62%';setTimeout(function(){c.style.opacity=0;setTimeout(function(){c.remove();},220);},60);});setTimeout(function(){if(c.parentNode&&document.querySelector('flutter-view'))c.remove();},25000);})();</script>
+
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

@@ -394,7 +394,7 @@
     drawCard(ctx, s.best > 0 ? 316 : 300);
     rr(ctx, CFG.W / 2 - 44, 136, 88, 22, 11, '#F1EDFF');
     ctx.font = `600 11px ${FB}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = COL.purple; ctx.fillText(TQT('MINIJUEGO'), CFG.W / 2, 147.5);
-    outlinedText(ctx, TQT('Rayos de sol'), CFG.W / 2, 186 + Math.sin(s.t * 1.6), `700 34px ${FD}`, COL.ink, 'rgba(255,210,63,.6)', 6);
+    { ctx.font = `700 34px ${FD}`; s.tf = Math.min(34, 34 * 236 / Math.max(1, ctx.measureText(TQT('Rayos de sol')).width)); } outlinedText(ctx, TQT('Rayos de sol'), CFG.W / 2, 186 + Math.sin(s.t * 1.6), `700 ${s.tf}px ${FD}`, COL.ink, 'rgba(255,210,63,.6)', 6);
     ctx.font = `600 14px ${FB}`; ctx.fillStyle = COL.muted; ctx.textAlign = 'center';
     const lines = wrapLines(ctx, TQT('Mantén el dedo y muévelo a los lados para apuntar. Las nubes de tormenta entran por cualquier lado: convierte sus gotas y el granizo en nubecitas blancas. ¡Que no lleguen 3 al suelo!'), 226);
     lines.forEach((ln, k) => ctx.fillText(ln, CFG.W / 2, 222 + k * 19));

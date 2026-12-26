@@ -4,14 +4,17 @@
 (function () {
   'use strict';
   const L = 'HOYO DE LEYENDA · ';
+  /* V10 (Jose 25 dic): el green del Extreme 19th con la forma de África de verdad. 128 radios (de −180° a 180°, en proporción a la elipse rx × rz) sacados de la costa real;
+     el norte es el fondo del green. Sirve para cualquier forma: green.shape = lista de 128 números entre 0 y 1. */
+  const AFRICA = [.884,.938,.983,.998,.997,.999,1.000,.999,.989,.963,.936,.922,.922,.911,.901,.894,.864,.832,.803,.779,.757,.736,.718,.702,.689,.661,.585,.553,.535,.520,.507,.495,.490,.506,.526,.533,.536,.539,.543,.549,.556,.565,.576,.588,.601,.611,.619,.619,.613,.607,.603,.600,.597,.595,.594,.595,.599,.605,.613,.624,.644,.671,.734,.885,.902,.879,.857,.826,.791,.761,.736,.714,.695,.684,.690,.707,.745,.789,.817,.823,.816,.808,.805,.818,.873,.891,.897,.920,.949,.968,.983,.990,.990,.988,.987,.978,.930,.854,.799,.723,.677,.619,.485,.426,.399,.378,.360,.352,.347,.342,.339,.336,.334,.328,.314,.299,.286,.275,.268,.271,.281,.305,.348,.366,.429,.655,.774,.836];
   const holes = [
     /* ---------- 22–27 ---------- */
     {
       // Extreme 19th, Legend Golf & Safari (Limpopo): par 3 de 361 m; salida en lo alto del monte Hanglip (solo se llega en helicóptero), unos 400 m por encima del green.
       id: 'extreme19', num: 19, par: 3, len: 361, name: 'El salto del Hanglip', course: 'Legend Golf & Safari', where: 'Limpopo · Sudáfrica', tag: L + 'ÁFRICA',
-      info: 'Inspirado en el Extreme 19th de Legend Golf & Safari: el par 3 más loco del mundo. Se sale desde lo alto de una montaña a la que solo se llega en helicóptero. ¡Mira cómo cae!', style: 'parkland', flag: 'za', trees: ['acacia', 'acacia', 'bush'], pano: 'hanglip', dry: 0.7, rockS: 1, rock: '#B5714E', dirt: ['#C98B5C', 0.32], incl: 0, camUp: 1.8, look: -0.07, teeRz: 3, fogK: 2.4,
-      tee: { x: 0, z: 0 }, cup: { x: 3, z: -360 }, green: { x: 0, z: -356, rx: 17, rz: 19, tilt: [0.004, -0.006], bank: 5, bumps: [[-6, -364, 0.14, 5], [7, -348, -0.08, 4]] },
-      bunkers: [[-24, -350, 3.5, 7, 0.9], [23, -362, 3, 6, 0.9], [0, -381, 7, 2.4, 0.9], [-13, -331.5, 4, 2.2, 0.8], [14, -332, 4, 2.2, 0.8]], seaZ: null, fair: [[0, -215, 22], [0, -280, 26], [0, -322, 18]],
+      info: 'Inspirado en el Extreme 19th de Legend Golf & Safari: el par 3 más loco del mundo. Se sale desde lo alto de una montaña a la que solo se llega en helicóptero. ¡Mira cómo cae! Y abajo, un green con la forma de África.', style: 'parkland', flag: 'za', trees: ['acacia', 'acacia', 'bush'], pano: 'hanglip', dry: 0.7, rockS: 1, rock: '#B5714E', dirt: ['#C98B5C', 0.32], incl: 0, camUp: 1.8, look: -0.07, teeRz: 3, fogK: 2.4,
+      tee: { x: 0, z: 0 }, cup: { x: 3, z: -360 }, green: { x: 0, z: -356, rx: 22, rz: 27.5, shape: AFRICA, tilt: [0.004, -0.006], bank: 5, bumps: [[-7, -363, 0.14, 5], [6, -345, -0.08, 4]] },
+      bunkers: [[-13.5, -346.5, 4.6, 3.6, 0.9], [19.5, -339, 2.2, 5, 0.9], [-1, -379.5, 9, 2.4, 0.9], [19.5, -368.5, 4, 3, 0.9], [-13, -331, 4, 2.2, 0.8]], /* golfo de Guinea, Madagascar, el Mediterráneo, Arabia y el Atlántico sur */ seaZ: null, fair: [[0, -205, 20], [0, -258, 22], [0, -298, 13]],
       bumps: [[0, 1, 142, 2500, 2700], [-150, -20, 105, 6000, 9000], [155, -10, 115, 6000, 9000], [0, -470, 12, 30000, 2600]], undul: [0.4, 0.3], bounds: [-150, 150, 40, -470],
       scenery: [['acacia', -34, -300, 7], ['acacia', 36, -322, 7], ['rock', -8, -96, 6], ['rock', 12, -110, 7]],
     },

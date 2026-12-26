@@ -129,7 +129,7 @@
       cur: 'Nace con un ojo a cada lado y luego uno se le muda al otro.' },
     { id: 'atun', p: 'mar', name: 'Atún rojo', r: 'l', b: { cuchara: 1, gamba: .3 }, kg: [30, 200], st: 'dash', sh: 'tuna', pat: 'finlets', c: ['#24456E', '#E9EEF2', '#F2C94C', '#3A5E86'], t: 'dia',
       cur: 'Puede nadar a 70 km/h, más rápido que un coche por la ciudad.' },
-    { id: 'mola', p: 'mar', name: 'Pez luna', r: 'l', b: { gamba: .5 }, kg: [60, 300], st: 'calm', sh: 'mola', pat: 'none', c: ['#A9B5BD', '#E7ECEF', '#8E9AA3', '#9AA7B0'], t: 'any',
+    { id: 'mola', fz: .84, p: 'mar', name: 'Pez luna', r: 'l', b: { gamba: .5 }, kg: [60, 300], st: 'calm', sh: 'mola', pat: 'none', c: ['#A9B5BD', '#E7ECEF', '#8E9AA3', '#9AA7B0'], t: 'any',
       cur: 'Es el pez con espinas más pesado del mundo y le encanta tomar el sol.' },
     // —— La laguna tropical
     { id: 'loro', p: 'tropical', name: 'Pez loro', r: 'c', b: { gamba: 4, maiz: 2, lombriz: 2 }, kg: [.5, 4], st: 'calm', sh: 'deep', pat: 'scales', c: ['#2FB7A0', '#BDF0E2', '#F27FB2', '#5FD0E8'], t: 'dia',
@@ -138,7 +138,7 @@
       cur: 'Tiene una cuchilla en la cola, como un bisturí: de ahí su nombre.' },
     { id: 'barracuda', p: 'tropical', name: 'Barracuda', r: 'r', b: { cuchara: 5, gamba: 1 }, kg: [3, 25], st: 'dash', sh: 'long', pat: 'xdots', c: ['#7F96A6', '#EEF3F5', '#3E5566', '#9AB0BE'], t: 'any',
       cur: 'Le atraen las cosas que brillan: por eso la cucharilla le encanta.' },
-    { id: 'vela', p: 'tropical', name: 'Pez vela', r: 'l', b: { cuchara: .8, gamba: .3 }, kg: [25, 90], st: 'jump', sh: 'tuna', pat: 'vstripes', c: ['#244E8F', '#E6EEF5', '#6FB3F0', '#2F65B0'], t: 'dia',
+    { id: 'vela', fz: .7, p: 'tropical', name: 'Pez vela', r: 'l', b: { cuchara: .8, gamba: .3 }, kg: [25, 90], st: 'jump', sh: 'tuna', pat: 'vstripes', c: ['#244E8F', '#E6EEF5', '#6FB3F0', '#2F65B0'], t: 'dia',
       cur: 'Es uno de los peces más rápidos del mar y cambia de color al cazar.' },
     // —— El lago helado
     { id: 'salvelino', p: 'helado', name: 'Salvelino', r: 'c', b: { lombriz: 4, grillo: 3, gamba: 2 }, kg: [.3, 4], st: 'dash', sh: 'fus', pat: 'redspots', c: ['#4F6E7A', '#F6B08A', '#F2E7C8', '#E8704A'], t: 'any',
@@ -278,7 +278,7 @@
   const PL = (s) => PLACES.find((p) => p.id === s.place) || PLACES[0];
   function createState() {
     const d = load();
-    const s = { n: d.n || {}, best: d.best || {}, perf: d.perf || 0, rodId: d.rod || 'bambu', mus: d.mus !== false, menu: true, drag: 0, reelSpin: 0, tut: d.tut || 0, spots: [], px: 0, py: 0, baitSwing: 0, bait: d.bait || 'lombriz', place: d.place || 'lago', tod: typeof d.tod === 'number' ? d.tod : .16,
+    const s = { n: d.n || {}, best: d.best || {}, perf: d.perf || 0, rodId: d.rod || 'bambu', mus: root.TQ_MUS !== undefined ? root.TQ_MUS : d.mus !== false, menu: true, drag: 0, reelSpin: 0, tut: d.tut || 0, spots: [], px: 0, py: 0, baitSwing: 0, bait: d.bait || 'lombriz', place: d.place || 'lago', tod: typeof d.tod === 'number' ? d.tod : .16,
       phase: 'idle', t: 0, pw: 0, holding: false, toasts: [], parts: [], rings: [], book: null, card: null, pops: [],
       rod: { e: .42, ev: 0, yaw: -.04, bend: 0, bx: 0 }, cam: { z: 1, tz: 1, fx: CX, fy: 330 }, shake: 0,
       face: 'calm', faceT: 0, msg: '', msgT: 0, saveT: 0, jumpers: [], shadows: [], birds: [], flies: [], idleT: 0 };
@@ -745,7 +745,7 @@
   function setFace(s, f, t) { s.face = f; s.faceT = t || 0; }
   function toast(s, text, col) { s.toasts.push({ text, col: col || INK, t: 0 }); }
   function say(s, text, t) { s.msg = text; s.msgT = t || 1.6; }
-  function fitTxt(ctx, str, x, y, size, maxW, color, weight, align) { let f = size; ctx.font = `${weight || 600} ${f}px ${FD}`; while (ctx.measureText(str).width > maxW && f > 8.5) { f -= .5; ctx.font = `${weight || 600} ${f}px ${FD}`; } txt(ctx, str, x, y, f, color, weight, align); }
+  function fitTxt(ctx, str, x, y, size, maxW, color, weight, align) { let f = size; ctx.font = `${weight || 600} ${f}px ${FD}`; while (ctx.measureText(str).width > maxW && f > 7) { f -= .5; ctx.font = `${weight || 600} ${f}px ${FD}`; } txt(ctx, str, x, y, f, color, weight, align); }
   function pop(s, text, x, y, col) { s.pops.push({ text, x, y, col: col || '#FFD45C', t: 0 }); }
   function ring(s, X, Z, big) { s.rings.push({ X, Z, r: big ? .25 : .12, a: big ? .9 : .55, v: big ? 1.2 : .6 }); }
   function splash(s, X, Z, n, big) { for (let i = 0; i < n; i++) s.parts.push({ X: X + rnd(-.1, .1), Y: 0, Z: Z + rnd(-.1, .1), vx: rnd(-.8, .8) * (big ? 1.6 : 1), vy: rnd(1.2, 2.8) * (big ? 1.4 : 1), vz: rnd(-.6, .6), life: rnd(.5, .9), t: 0, r: rnd(.02, .05) }); ring(s, X, Z, true); }
@@ -777,7 +777,8 @@
       const h = s.hook; s.phase = 'fight'; SFX.splash(); splash(s, s.bob.X, s.bob.Z, 10, true); setFace(s, 'alert'); vib(perfect ? [60, 30, 60, 30, 120] : [70, 40, 110]);
       if (perfect) { pop(s, TQT('¡Enganche perfecto!'), 180, 240, '#7FE3C8'); SFX.perfect(); }
       const R = RAR[h.f.r], St = STYLE[h.f.st], sizeK = (h.kg - h.f.kg[0]) / (h.f.kg[1] - h.f.kg[0] + 1e-6), rod = ROD(s), over = Math.max(0, h.kg - rod.kg) / rod.kg;
-      s.fight = { T: perfect ? .18 : .4, prog: perfect ? .08 : 0, slack: 0, stam: R.stam * (1 + sizeK * .6) * (1 + over * .4), str: St.str * (.85 + sizeK * .4) * PL(s).str * (h.f.r === 'l' ? 1.15 : 1) * (1 + Math.min(1.5, over) * .5),
+      const FZ = h.f.fz || 1; // V10 (Jose 25 dic): fuerza propia de un pez (pez vela y pez luna, un poco más flojos)
+      s.fight = { T: perfect ? .18 : .4, prog: perfect ? .08 : 0, slack: 0, stam: R.stam * (1 + sizeK * .6) * (1 + over * .4) * FZ, str: St.str * FZ * (.85 + sizeK * .4) * PL(s).str * (h.f.r === 'l' ? 1.15 : 1) * (1 + Math.min(1.5, over) * .5),
         sizeK, burst: 0, kind: null, bt: rnd(.6, 1.6), jump: 0, X: s.bob.X, Z: s.bob.Z, Z0: s.bob.Z, D: .5, side: 0, ph: 0, tick: 0, jy: 0, miss: 0, maxMiss: { c: 3, u: 2, r: 2, l: 1 }[h.f.r], qte: null, qcd: 1.2, vt: 0 };
   }
   function lose(s, why) {
@@ -1220,20 +1221,18 @@
     ctx.restore();
   }
   function bookIcon(ctx, x, y) { ctx.save(); ctx.translate(x, y); rr(ctx, -11, -9, 22, 18, 3); ctx.fillStyle = vgrad(ctx, -9, 9, [[0, '#F6A25A'], [1, '#D9702C']]); ctx.fill(); ctx.fillStyle = '#FFF4E4'; ctx.fillRect(-9, -7, 8, 14); ctx.fillRect(1, -7, 8, 14); ctx.fillStyle = '#E8A770'; for (let i = 0; i < 3; i++) { ctx.fillRect(-7.5, -4 + i * 4, 5, 1); ctx.fillRect(2.5, -4 + i * 4, 5, 1); } ctx.restore(); }
-  function speaker(ctx, x, y, on) { ctx.save(); ctx.translate(x, y); ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(-4, -3); ctx.lineTo(1, -7.5); ctx.lineTo(1, 7.5); ctx.lineTo(-4, 3); ctx.lineTo(-8, 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); if (on) { ctx.arc(2, 0, 5, -.8, .8); ctx.moveTo(2 + Math.cos(-.85) * 8.5, Math.sin(-.85) * 8.5); ctx.arc(2, 0, 8.5, -.85, .85); } else { ctx.moveTo(4, -4); ctx.lineTo(10, 4); ctx.moveTo(10, -4); ctx.lineTo(4, 4); } ctx.stroke(); ctx.restore(); }
   function rodIcon(ctx, rod, x, y, locked) { ctx.save(); ctx.translate(x, y); if (locked) ctx.globalAlpha = .32; ctx.strokeStyle = rod.c; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-12, 10); ctx.quadraticCurveTo(0, -4, 13, -11); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(13, -11); ctx.lineTo(14, 2); ctx.stroke(); ctx.fillStyle = '#5E6874'; ctx.beginPath(); ctx.arc(-6, 8, 3.4, 0, 7); ctx.fill(); if (rod.id === 'maestra') { ctx.strokeStyle = '#E9C25A'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(-1, 2); ctx.lineTo(1, 1); ctx.moveTo(6, -4); ctx.lineTo(8, -5); ctx.stroke(); } ctx.restore(); }
   function music(s, on) { s.mus = on; s.playing = on; save(s); try { if (root.TQ_MUSIC) root.TQ_MUSIC(on); } catch (e) { /* nada */ } tqSend({ ev: 'music', on }); }
   function hud(ctx, s, C, v) {
-    const q = s.safe || v, ty = q.y0 + 10, h = 36; UI.top = [];
+    const q = s.safe || v, ty = q.y0 + 10, h = 38; UI.top = [];
     // 7.3: botón ≡ para volver al menú de la pesca (no a «Tengo ganas»)
-    const mB = { x: 10, y: ty, w: 40, h, k: 'menu' }, pB = { x: 56, y: ty, w: 114, h, k: 'place' }, tB = { x: 176, y: ty, w: 90, h, k: 'time' }, bB = { x: 272, y: ty, w: 40, h, k: 'book' }, sB = { x: 318, y: ty, w: 34, h, k: 'sound' }; UI.top.push(mB, pB, tB, bB, sB);
-    pill(ctx, mB); ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); for (let k = -1; k <= 1; k++) { ctx.moveTo(mB.x + 13, ty + 18 + k * 5.5); ctx.lineTo(mB.x + 27, ty + 18 + k * 5.5); } ctx.stroke();
-    pill(ctx, pB, true); ctx.save(); ctx.translate(pB.x + 16, ty + 18); ctx.strokeStyle = '#17A89A'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); for (let k = 0; k < 2; k++) { ctx.moveTo(-7, -3 + k * 6); ctx.quadraticCurveTo(-3.5, -7 + k * 6, 0, -3 + k * 6); ctx.quadraticCurveTo(3.5, 1 + k * 6, 7, -3 + k * 6); } ctx.stroke(); ctx.restore();
-    ctx.font = `700 13px ${FD}`; const pn = TQT(PL(s).name); const pn2 = ctx.measureText(pn).width > 64 ? pn.replace(/^(El|La) /, '') : pn; fitTxt(ctx, pn2.charAt(0).toUpperCase() + pn2.slice(1), pB.x + 28, ty + 18.5, 13, 66, INK, 700, 'left');
-    ctx.fillStyle = MUTED; ctx.beginPath(); ctx.moveTo(pB.x + pB.w - 15, ty + 15); ctx.lineTo(pB.x + pB.w - 9, ty + 15); ctx.lineTo(pB.x + pB.w - 12, ty + 20); ctx.fill();
-    pill(ctx, tB); todIcon(ctx, tB.x + 17, ty + 18, s.tod); fitTxt(ctx, TQT(todName(s.tod)), tB.x + 31, ty + 18.5, 12.5, tB.w - 37, INK, 600, 'left');
-    pill(ctx, bB); bookIcon(ctx, bB.x + 20, ty + 18); rr(ctx, bB.x + 22, ty - 5, 24, 16, 8); ctx.fillStyle = '#17A89A'; ctx.fill(); txt(ctx, `${species(s)}`, bB.x + 34, ty + 3.5, 10, '#fff', 700);
-    pill(ctx, sB); speaker(ctx, sB.x + 18, ty + 18, !!s.playing);
+    // V10 (Jose 25 dic): el menú y el sonido ya están en la barra de la app (nunca dos veces): lugar y hora se quedan con ese sitio, más grandes
+    const pB = { x: 10, y: ty, w: 172, h, k: 'place' }, tB = { x: 190, y: ty, w: 110, h, k: 'time' }, bB = { x: 308, y: ty, w: 42, h, k: 'book' }; UI.top.push(pB, tB, bB);
+    pill(ctx, pB, true); ctx.save(); ctx.translate(pB.x + 20, ty + 19.5); ctx.strokeStyle = '#17A89A'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); for (let k = 0; k < 2; k++) { ctx.moveTo(-7, -3 + k * 6); ctx.quadraticCurveTo(-3.5, -7 + k * 6, 0, -3 + k * 6); ctx.quadraticCurveTo(3.5, 1 + k * 6, 7, -3 + k * 6); } ctx.stroke(); ctx.restore();
+    ctx.font = `700 15px ${FD}`; const pn = TQT(PL(s).name); const pn2 = ctx.measureText(pn).width > 114 ? pn.replace(/^(El|La) /, '') : pn; fitTxt(ctx, pn2.charAt(0).toUpperCase() + pn2.slice(1), pB.x + 34, ty + 19.5, 15, 114, INK, 700, 'left');
+    ctx.fillStyle = MUTED; ctx.beginPath(); ctx.moveTo(pB.x + pB.w - 20, ty + 16); ctx.lineTo(pB.x + pB.w - 12, ty + 16); ctx.lineTo(pB.x + pB.w - 16, ty + 22); ctx.fill();
+    pill(ctx, tB); todIcon(ctx, tB.x + 20, ty + 19, s.tod); fitTxt(ctx, TQT(todName(s.tod)), tB.x + 37, ty + 19.5, 14, tB.w - 46, INK, 600, 'left');
+    pill(ctx, bB); bookIcon(ctx, bB.x + 20, ty + 19); rr(ctx, bB.x + 22, ty - 5, 24, 16, 8); ctx.fillStyle = '#17A89A'; ctx.fill(); txt(ctx, `${species(s)}`, bB.x + 34, ty + 3.5, 10, '#fff', 700);
     // mensajes / pelea
     const my = ty + 64;
     if (s.phase === 'fight') fightBar(ctx, s, my);
@@ -1445,9 +1444,7 @@
     if (s.pick) { for (const b of s.pickHits || []) if (hit(b, p)) { if (placeOpen(s, b.p)) { if (s.place !== b.p.id) { s.place = b.p.id; initPlace(s); save(s); } if (s.carSel) delete s.carSel.place; /* 9.0 (Jose 8 dic): el menú de inicio sigue al lugar elegido arriba */ s.pick = false; } else { const pf = PLACES.find((q) => q.id === b.p.from); say(s, tf('Se abre con {a}', `${b.p.need} ${TQT('especies de')} ${TQT(pf.name).toLowerCase()}`), 2.4); } return; } s.pick = false; return; }
     if (s.phase === 'card') { if (hit(UI.card, p, 8) && s.card.t > .4) { const c = s.card; s.card = null; s.phase = 'idle'; setFace(s, 'calm'); if (c.isNew) s.book = { place: c.f.p, sel: c.f.id, anim: { id: c.f.id }, t: 0 }; } return; }
     for (const b of UI.top) if (hit(b, p, 2)) { const calm = s.phase === 'idle';
-      if (b.k === 'sound') music(s, !s.playing);
-      else if (b.k === 'menu') { if (s.menu) return; if (calm) { s.menu = true; s.carSel = {}; s.book = null; s.pick = false; } else say(s, 'Termina de pescar para volver al menú', 1.5); }
-      else if (b.k === 'book') { if (calm) s.book = { place: s.place, sel: null, t: 0 }; else say(s, 'Termina de pescar para abrir el libro', 1.5); }
+      if (b.k === 'book') { if (calm) s.book = { place: s.place, sel: null, t: 0 }; else say(s, 'Termina de pescar para abrir el libro', 1.5); }
       else if (b.k === 'place') { if (calm) s.pick = true; else say(s, 'Termina de pescar para cambiar de lugar', 1.5); }
       else say(s, 'El día pasa solo: algunos peces solo salen a ciertas horas', 2.2);
       return; }
@@ -1478,7 +1475,7 @@
   }
   function frame(now) {
     if (!H) return; const dt = Math.min(0.05, Math.max(0, (now - (H.last || now)) / 1000)); H.last = now;
-    if (!root.TQ_PAUSE) update(H.s, dt);
+    if (root.TQ_PAUSE !== true) update(H.s, dt); /* 25 dic: el golf 3D deja una FUNCIÓN con ese nombre; con todo precargado la pesca se quedaba congelada en el móvil */
     const ctx = H.ctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, H.canvas.width, H.canvas.height);
     ctx.setTransform(H.k * H.dpr, 0, 0, H.k * H.dpr, H.ox * H.dpr, H.oy * H.dpr); draw(ctx, H.s);
     H.raf = root.requestAnimationFrame(frame);
@@ -1487,6 +1484,7 @@
     if (H) unmount();
     const canvas = document.createElement('canvas'); canvas.style.display = 'block'; canvas.style.touchAction = 'none'; canvas.setAttribute('aria-label', TQT('Pesca con Tiny'));
     el.appendChild(canvas);
+    root.TQ_SETMUS = (on) => { if (H) music(H.s, on); }; // botón de música de la barra de la app
     H = { container: el, canvas, ctx: canvas.getContext('2d'), s: createState(), raf: 0, last: 0, k: 1, ox: 0, oy: 0, dpr: 1 };
     resize(); canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onUp);
     if (root.ResizeObserver) { H.ro = new root.ResizeObserver(resize); H.ro.observe(el); } else root.addEventListener('resize', resize);
