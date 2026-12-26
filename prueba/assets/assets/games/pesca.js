@@ -797,7 +797,7 @@
     RODS.forEach((r, i) => { if (!or[i] && rodOpen(s, r)) s.card.unlocks.push({ k: 'rod', r }); });
     if (species(s) === FISH.length && isNew) s.card.unlocks.push({ k: 'master' });
     s.fight = null; s.bob = null; save(s); s.drag = 0;
-    tqSend({ game: 'pesca', ev: 'catch', id, kg: Math.round(kg * 1000) / 1000, nuevo: isNew, especies: species(s), total: Object.values(s.n).reduce((a, b) => a + b, 0) });
+    tqSend({ game: 'pesca', ev: 'catch', id, r: f.r, lugar: s.place, kg: Math.round(kg * 1000) / 1000, nuevo: isNew, especies: species(s), total: Object.values(s.n).reduce((a, b) => a + b, 0) });
   }
   function update(s, dt) {
     s.t += dt; { const t0 = s.tod, seg = t0 >= .97 || t0 < .08 ? .11 : t0 < .66 ? .58 : t0 < .8 ? .14 : .17; s.tod = (t0 + dt * seg / 120) % 1; } s.saveT += dt; if (s.saveT > 10) { s.saveT = 0; save(s); }

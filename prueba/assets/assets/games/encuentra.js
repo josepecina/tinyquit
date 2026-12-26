@@ -1783,7 +1783,7 @@
     G.wrong++; G.pen += 3000; G.pops.push({ x: p.x, y: p.y, t: 0, text: '+3 s', col: '#FF6B5A' }); G.shake = .3;
   }
   function found(G) {
-    const sid = SCENES[G.scene || 0].id; G.phase = 'found'; G.ft = 0; G.ms = G.ms + G.pen; const key = sid + ':' + G.diff, rec = !G.hints && (!G.best[key] || G.ms < G.best[key]); G.isRec = rec; if (rec) G.best[key] = G.ms; /* con pista nunca hay récord (Jose 25 dic) */ G.done[key] = true; saveS(G);
+    const sid = SCENES[G.scene || 0].id; G.phase = 'found'; G.ft = 0; G.ms = G.ms + G.pen; const key = sid + ':' + G.diff, rec = G.hints < 2 && (!G.best[key] || G.ms < G.best[key]); G.isRec = rec; if (rec) G.best[key] = G.ms; /* 1 pista: cuenta con su tiempo sumado; 2 o más: nunca hay récord (Jose 26 dic) */ G.done[key] = true; saveS(G);
     const T = tinyOf(G.sc), c = T.c; c.pose = c.water ? c.pose : 'up'; T.P._d = null;
     for (let i = 0; i < 70; i++) G.fx.push({ x: T.x, y: c.y - c.s * .5, vx: (Math.random() - .5) * 220, vy: -Math.random() * 260 - 60, t: 0, c: ['#FF8FB1', '#FFD45C', '#7FD0C4', '#3B8FD0', '#FF9E57'][i % 5], r: Math.random() * 6 });
     /* 9.0 (Jose 7 dic): zoom GRANDE y RECTO hacia Tiny (antes la escala y la posición iban cada una a su ritmo y la cámara
@@ -1899,7 +1899,7 @@
     fitT(ctx, TQT('¡Encontrado!'), 180, y + 40, 24, 250, '#22324F', 700); portraitFit(ctx, G.sc.outfit, 110, y + 56, 140, 100, 4, 80);
     txt(ctx, mmss(G.ms), 180, y + 176, 34, '#17A89A', 700);
     fitT(ctx, `${TQT(DN[G.diff])} · ${G.hints} ${TQT(G.hints === 1 ? 'pista' : 'pistas')} · ${G.wrong} ${TQT(G.wrong === 1 ? 'fallo' : 'fallos')}`, 180, y + 208, 13.5, 268, '#5B6478', 600);
-    const bk = G.best[SCENES[G.scene || 0].id + ':' + G.diff]; fitT(ctx, G.hints && !bk ? TQT('Sin pistas cuenta para el récord') : TQT('Tu récord') + ': ' + mmss(bk), 180, y + 230, 13.5, 256, '#E8833A', 700);
+    const bk = G.best[SCENES[G.scene || 0].id + ':' + G.diff]; fitT(ctx, G.hints > 1 && !bk ? TQT('Con 2 pistas o más no cuenta para el récord') : TQT('Tu récord') + ': ' + mmss(bk), 180, y + 230, 13.5, 256, '#E8833A', 700);
     G.againB = { x: 50, y: y + 266, w: 124, h: 50 }; G.menuB = { x: 186, y: y + 266, w: 124, h: 50 };
     btn(ctx, G.againB, TQT('Otra vez'), '#4FD1C1', '#17A89A', '#0F7F74', 17); btn(ctx, G.menuB, TQT('Menú'), '#F5F7FA', '#E3E8EF', '#C6CED8', 17, '#22324F'); ctx.globalAlpha = 1;
   }
