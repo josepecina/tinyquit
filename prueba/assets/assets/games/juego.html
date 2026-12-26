@@ -57,7 +57,7 @@ var __P=null; try{ if(window.parent!==window && window.parent.__tqCode) __P=wind
   // 9.0: «all» = TODOS los juegos leídos por detrás desde que se abre la app (Jose 30 nov: tienen que abrir al instante)
   window.TQ_PRELOAD=function(game){ if(started) return; if(game==='golf3d'){ g3files(); return; } var c=Promise.resolve(); var L=game==='all'?['encuentra','canicas','pesca','golf','torre','arco','rayos','verdad','reloj']:[game]; L.forEach(function(g){ (FILES[g]||[]).forEach(function(f){ c=c.then(function(){return load(f);}); }); }); if(game==='all') c.then(function(){ return g3files(); }); };
   window.TQ_START=function(game){
-    if(started) return; started=true;
+    if(started) return; started=true; window.__tqGame=game;
     if(game==='golf3d'){
       var el3=document.getElementById('g');
       window.TQ_AGAIN=function(){ try{ window.TQGolf3D.again(); }catch(e){} };
@@ -82,6 +82,11 @@ var __P=null; try{ if(window.parent!==window && window.parent.__tqCode) __P=wind
       window.TQ_MENU=function(){ try{ G.unmount(); }catch(e){} el.innerHTML=''; try{ G.mount(el); }catch(e){} };
     });
   };
+  /* V10 (Jose 26 dic) · FOTO del sitio donde acabas de jugar (sin botones ni marcador): es el fondo de la pantalla final y de la imagen de compartir.
+     Cada juego dibuja su escena con `foto(ctx, escala)`; '' = no tiene (la app pinta su paisaje). */
+  window.TQ_FOTO=function(){ try{ var N={torre:'TQTorre',arco:'TQArco',rayos:'TQRayos',reloj:'TQReloj',golf:'TQGolf',golf3d:'TQGolf3D',canicas:'TQCanicas',encuentra:'TQEncuentra',pesca:'TQPesca'}[window.__tqGame], J=N&&window[N]; if(!J||!J.foto) return '';
+    var e=document.getElementById('g'), w=e.clientWidth, h=e.clientHeight, K=Math.min(1.7, 820/w), c=document.createElement('canvas'); c.width=Math.round(w*K); c.height=Math.round(h*K); var x=c.getContext('2d'); x.fillStyle='#BEE9FF'; x.fillRect(0,0,c.width,c.height);
+    return J.foto(x,K)?c.toDataURL('image/jpeg',.82):''; }catch(e){ return ''; } };
   // la app sabe que la página ya está lista (por si no le llega onPageFinished en algún móvil)
   window.addEventListener('load',function(){ tell('loaded'); });
   // abierto sin la app (navegador): arranca solo (en la app NUNCA: antes, si la app tardaba, arrancaba el Arco por error)

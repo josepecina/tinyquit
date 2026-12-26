@@ -617,7 +617,7 @@
       const settled = s.bodies.every((b) => b.state === 'rest');
       if (s.phase === 'collapse' && ((settled && s.cam.y < 25 && s.phaseT > 1.1) || s.phaseT > 4.5)) {
         s.phase = 'over'; s.overT = 0; s.phaseT = 0;
-        tqSend({ game: 'torre', wait: 1, score: s.score, perfects: s.perfects, bestCombo: s.bestCombo });
+        tqSend({ game: 'torre', score: s.score, perfects: s.perfects, bestCombo: s.bestCombo });
         try { root.localStorage && root.localStorage.setItem(CFG.STORAGE_KEY, String(s.best)); } catch (e) { /* storage unavailable */ }
       }
       if (s.phase === 'over') s.overT += dt;
@@ -1102,11 +1102,12 @@
     drawFx(ctx, s);
     ctx.restore();
     drawClouds(ctx, s, sky, true);
+    if (s.foto) return;
     drawTinyFloating(ctx, s);
     drawWind(ctx, s);
     if (s.phase === 'start') drawStart(ctx, s);
     else drawHud(ctx, s);
-    if (s.phase === 'over') drawOver(ctx, s);
+    if (s.phase === 'over' && !root.TQBridge) drawOver(ctx, s); // V10: en la app, la pantalla final sale directa
     if (s.fade > 0) { const v = s.view; ctx.fillStyle = `rgba(255,255,255,${s.fade})`; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); }
   }
 
@@ -1213,6 +1214,7 @@
   }
 
   root.TQTorre = {
+    foto: (ctx, K) => { if (!H) return false; H.s.foto = 1; try { ctx.setTransform(H.k * K, 0, 0, H.k * K, H.ox * K, H.oy * K); H.s.view = H.view || H.s.view; draw(ctx, H.s); } finally { H.s.foto = 0; } return true; }, 
     mount, unmount,
     again() { if (H) { memBest = Math.max(memBest, H.s.best); restart(); } },
     // Pure functions exposed for tests / tuning simulations

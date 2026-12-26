@@ -534,7 +534,7 @@
   }
   function draw(ctx, s) {
     if (s.phase === 'start' && !s.W) { s.list = [0]; s.i = 0; loadHole(s); s.phase = 'start'; }
-    drawCourse(ctx, s);
+    drawCourse(ctx, s); if (s.foto) return;
     if (s.phase === 'play') {
       drawAim(ctx, s); drawBall(ctx, s);
       const L = hole(s);
@@ -544,7 +544,7 @@
       if (s.i === 0 && s.strokes === 0 && !s.b.moving && !s.aim) { ctx.font = `600 13px ${FD}`; const m = TQT('Arrastra hacia atrás y suelta'), w = ctx.measureText(m).width + 24; ctx.fillStyle = 'rgba(255,255,255,.92)'; rr(ctx, W0 / 2 - w / 2, H0 - 34, w, 26, 13); ctx.fill(); ctx.fillStyle = COL.ink; ctx.textAlign = 'center'; ctx.fillText(m, W0 / 2, H0 - 20.5); }
     }
     if (s.phase === 'start') drawStart(ctx, s);
-    if (s.phase === 'over') drawOver(ctx, s);
+    if (s.phase === 'over' && !root.TQBridge) drawOver(ctx, s);
   }
 
   /* ---------------------------------------------------------------- app */
@@ -607,5 +607,5 @@
     H.raf = root.requestAnimationFrame(frame);
   }
   function unmount() { if (!H) return; if (H.balls && H.balls.parentNode) H.balls.parentNode.removeChild(H.balls); root.cancelAnimationFrame(H.raf); if (H.ro) H.ro.disconnect(); if (H.canvas.parentNode) H.canvas.parentNode.removeChild(H.canvas); H = null; }
-  root.TQGolf = { mount, unmount, again: () => { if (H) startPlay(H.s, H.s.nHoles); }, _debug: { get s() { return H && H.s; }, startPlay: (n) => H && startPlay(H.s, n), loadHole: (k) => { if (H) { H.s.phase = 'play'; H.s.list = [k]; H.s.i = 0; loadHole(H.s); } } } };
+  root.TQGolf = { foto: (ctx, K) => { if (!H) return false; H.s.foto = 1; try { ctx.setTransform(H.k * K, 0, 0, H.k * K, H.ox * K, H.oy * K); H.s.view = H.view || H.s.view; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = H.s.W ? themeOf(H.s.W.L).r1 : COL.rough; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); draw(ctx, H.s); } finally { H.s.foto = 0; } return true; }, mount, unmount, again: () => { if (H) startPlay(H.s, H.s.nHoles); }, _debug: { get s() { return H && H.s; }, startPlay: (n) => H && startPlay(H.s, n), loadHole: (k) => { if (H) { H.s.phase = 'play'; H.s.list = [k]; H.s.i = 0; loadHole(H.s); } } } };
 })(typeof window !== 'undefined' ? window : this);

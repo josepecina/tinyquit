@@ -497,7 +497,7 @@
     if (false && c.id === 'putt' && ex) { const yaw = 0.025 * ex, cs = Math.cos(yaw), sn = Math.sin(yaw), vx = b.vx; b.vx = vx * cs - b.vz * sn; b.vz = vx * sn + b.vz * cs; } // putt: se abre o se cierra
     b.mode = c.id === 'putt' ? 'putt' : 'air'; if (b.mode === 'air') b.y += 0.01;
     if (b.mode === 'putt') { const P = st.puttShot || { v0: puttV0(power), yaw: st.yaw }; b.pt = { sim: P.sim || puttSim(P.v0, P.yaw), t: 0 }; st.puttShot = null; }
-    st.flyT = 0; st.landP = null; st.tvCut = false;
+    st.flyT = 0; st.landP = null; st.tvCut = false; st.cd = null; st.cdF = null;
     if (b.mode === 'air') { const q = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, spin: b.spin, side: b.side, noWind: b.noWind }; for (let i = 0; i < 2400; i++) { airStep(q, 1 / 120); if (i > 4 && q.y <= h(q.x, q.z)) break; }
       const dx = q.x - b.x, dz = q.z - b.z, d = Math.hypot(dx, dz) || 1; st.landP = { x: q.x, z: q.z, y: h(q.x, q.z), ux: dx / d, uz: dz / d, d }; }
     st.last = { x: b.x, z: b.z }; st.ru = null; st.strokes++; st.path = []; b.bounces = 0; st.landed = false; st.y0 = b.y;
@@ -1260,7 +1260,9 @@
     let lo = 40, hi = 900; for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2, [a, b] = at(m); if ((b - a) / 2 > 0.47) lo = m; else hi = m; }
     const [a, b] = at(hi); camPos.copy(cam.position); camLook.copy(t[1]); st.introShift = (1 - (a + b) / 2) / 2 - 0.44;
   }
-  function toAim() { st.phase = 'aimfly'; st.camT = 0; st.camFrom = [camPos.clone(), camLook.clone()]; st.swing = null; refreshClubs(); }
+  function toAim() { st.phase = 'aimfly'; st.camT = 0; st.camFrom = [camPos.clone(), camLook.clone()];
+    if (HOLE.caida) { const t = aimCam(); if (t[0].distanceTo(camPos) > 70) st.camFrom = [t[0].clone().add(new THREE.Vector3(0, 9, 12)), t[1].clone()]; } // del valle a lo alto: corte limpio y baja suave (antes la cámara atravesaba la montaña)
+    st.swing = null; refreshClubs(); }
   function updateCam(dt) {
     if (st.phase === 'splash' || st.phase === 'choice') { cam.position.copy(camPos); cam.lookAt(camLook); return; }
     const b = st.b;
@@ -1276,20 +1278,32 @@
         st.flyT = (st.flyT || 0) + dt;
         const sp = Math.hypot(b.vx, b.vy, b.vz), hv = Math.hypot(b.vx, b.vz) || 1, back = 3 + Math.min(10, sp * 0.22), up = 0.8 + Math.min(3, sp * 0.06);
         const LP = st.landP;
-        if (LP && st.flyT > 0.6 + ({ driver: 0.35, wood: 0.3, i5: 0.25, i7: 0.2, i9: 0.15, wedge: 0.1 }[CLUBS[st.club].id] || 0.2) && LP.d > 35) { // 7.3: corta un poco más tarde (más con los palos largos)
+        if (LP && HOLE.caida && LP.d > 35 && st.y0 - LP.y > 40) {
+          // V10 (Jose 26 dic: «la pondría desde arriba, que se vea la bola cayendo hacia el green»): hoyo de caída enorme. La cámara va detrás y
+          // por ENCIMA de la bola, en la línea bola → sitio donde cae: la bola siempre en medio y el green creciendo debajo. Sin cortes.
+          const gx = LP.x - b.x, gyy = LP.y - b.y, gz = LP.z - b.z, gl = Math.hypot(gx, gyy, gz) || 1;
+          if (gl > 14 || !st.cd) { const hx2 = Math.hypot(gx, gz) || 1, pit = Math.max(0.5, Math.atan2(-gyy, hx2)); st.cd = { x: (gx / hx2) * Math.cos(pit), y: -Math.sin(pit), z: (gz / hx2) * Math.cos(pit) }; }
+          const c2 = st.cd, far = Math.max(11, 34 - gl * 0.75) /* al final se queda arriba: se ve el green entero y dónde bota */, ku = Math.min(1, st.flyT / 1.3), kk = ku * ku * (3 - 2 * ku), T1 = new THREE.Vector3(b.x - c2.x * far, b.y - c2.y * far + 1.2, b.z - c2.z * far), L1 = new THREE.Vector3(b.x + c2.x * 14, b.y + c2.y * 14, b.z + c2.z * 14);
+          if (!st.cdF) { const p0 = st.path && st.path[0] || b; st.cdF = [camPos.x - p0.x, camPos.y - p0.y, camPos.z - p0.z, camLook.x - p0.x, camLook.y - p0.y, camLook.z - p0.z]; }
+          const F0 = new THREE.Vector3(b.x + st.cdF[0], b.y + st.cdF[1], b.z + st.cdF[2]);
+          camPos.copy(F0.lerp(T1, kk)); camLook.set(b.x + st.cdF[3], b.y + st.cdF[4], b.z + st.cdF[5]).lerp(L1, kk); const my = meshH(camPos.x, camPos.z) + 1.2; if (camPos.y < my) camPos.y = my;
+        } else if (LP && st.flyT > 0.6 + ({ driver: 0.35, wood: 0.3, i5: 0.25, i7: 0.2, i9: 0.15, wedge: 0.1 }[CLUBS[st.club].id] || 0.2) && LP.d > 35) { // 7.3: corta un poco más tarde (más con los palos largos)
           // 7.3 (F4): cámara de TV: a un lado de donde va a caer, mirando la bola que llega (se ve avanzar y caer)
           const ux = LP.ux, uz = LP.uz, tx = LP.x + ux * 16 - uz * 9, tz = LP.z + uz * 16 + ux * 9, ty = Math.max(h(tx, tz) + 4.5, LP.y + 3.5);
           if (!st.tvCut) { st.tvCut = true; camPos.set(tx, ty, tz); camLook.set(b.x, b.y, b.z); } // corte limpio de cámara, como en la tele
           else { camPos.lerp(new THREE.Vector3(tx, ty, tz), 1 - Math.exp(-dt * 2.4)); camLook.lerp(new THREE.Vector3(b.x, b.y, b.z), 1 - Math.exp(-dt * 8)); }
         } else { camPos.lerp(new THREE.Vector3(b.x - (b.vx / hv) * back, b.y + up, b.z - (b.vz / hv) * back), 1 - Math.exp(-dt * 7)); camLook.set(b.x, b.y, b.z); }
+      } else if (st.cd && !b.sunk && b.mode !== 'putt') { // tras caer: sigue arriba, con la bola y (si está cerca) el hoyo a la vista
+        const dx = c.x - b.x, dz = c.z - b.z, D = Math.hypot(dx, dz), m = D < 45 ? 0.3 : 0, gyb = b.mode === 'air' ? b.y : h(b.x, b.z), c2 = st.cd, far = 30 + (D < 45 ? D * 0.9 : 0), mx = b.x + dx * m, mz = b.z + dz * m, k1 = 1 - Math.exp(-dt * (3 + Math.hypot(b.vx, b.vy, b.vz) * 0.35));
+        camPos.lerp(new THREE.Vector3(mx - c2.x * far, gyb - c2.y * far, mz - c2.z * far), k1); camLook.lerp(new THREE.Vector3(mx, gyb, mz), k1); const my = meshH(camPos.x, camPos.z) + 1.2; if (camPos.y < my) camPos.y = my;
       } else {
         // bola y hoyo en la misma línea vertical de la pantalla (el móvil es vertical): la cámara se pone detrás
         // de lo que tenga más cerca (la bola o el hoyo), así nunca pasa por encima de la bola de golpe
-        const bx = b.sunk ? c.x : b.x, bz = b.sunk ? c.z : b.z, dx = c.x - bx, dz = c.z - bz, D = Math.max(1.5, Math.hypot(dx, dz)), up = 1.6 + D * 0.42, back = 2.5 + D * 0.55;
-        if (!st.ru) { st.ru = { x: dx / D, z: dz / D }; const pb = Math.hypot(camPos.x - bx, camPos.z - bz), pc = Math.hypot(camPos.x - c.x, camPos.z - c.z); st.rside = pb <= pc ? 'ball' : 'cup'; }
-        else if (D > 2.5) { const k = Math.min(1, dt * 1.2); st.ru.x += (dx / D - st.ru.x) * k; st.ru.z += (dz / D - st.ru.z) * k; const n = Math.hypot(st.ru.x, st.ru.z) || 1; st.ru.x /= n; st.ru.z /= n; }
+        const bx = b.sunk ? c.x : b.x, bz = b.sunk ? c.z : b.z, dx = c.x - bx, dz = c.z - bz, D0 = Math.max(1.5, Math.hypot(dx, dz)), D = HOLE.caida ? Math.min(D0, 34) : D0, kD = D / D0, up = 1.6 + D * 0.42, back = 2.5 + D * 0.55; // hoyo de caída: si queda lejos del hoyo, la cámara se queda con la bola (antes subía 200 m por la montaña)
+        if (!st.ru) { st.ru = { x: dx / D0, z: dz / D0 }; const pb = Math.hypot(camPos.x - bx, camPos.z - bz), pc = Math.hypot(camPos.x - c.x, camPos.z - c.z); st.rside = kD < 1 || pb <= pc ? 'ball' : 'cup'; }
+        else if (D > 2.5) { const k = Math.min(1, dt * 1.2); st.ru.x += (dx / D0 - st.ru.x) * k; st.ru.z += (dz / D0 - st.ru.z) * k; const n = Math.hypot(st.ru.x, st.ru.z) || 1; st.ru.x /= n; st.ru.z /= n; }
         const ux = st.ru.x, uz = st.ru.z, ax = st.rside === 'ball' ? bx - ux * back : c.x + ux * back, az = st.rside === 'ball' ? bz - uz * back : c.z + uz * back;
-        let p = new THREE.Vector3(ax, Math.max(h(bx, bz), cy, h(ax, az)) + up, az), l = new THREE.Vector3(bx + dx * 0.5, (h(bx, bz) + cy) / 2, bz + dz * 0.5);
+        let p = new THREE.Vector3(ax, Math.max(h(bx, bz), cy, h(ax, az)) + up, az), l = new THREE.Vector3(bx + dx * 0.5 * kD, kD < 1 ? h(bx, bz) : (h(bx, bz) + cy) / 2, bz + dz * 0.5 * kD);
         if (!b.sunk && b.mode === 'air') { const gb = h(b.x, b.z); l.lerp(new THREE.Vector3(b.x, b.y, b.z), Math.min(0.7, (b.y - gb) * 0.6)); p.y = Math.max(p.y, b.y + 1.2); } // mientras bota, la bola no se sale de la pantalla
         { const dcu = Math.hypot(b.x - c.x, b.z - c.z), spd = Math.hypot(b.vx || 0, b.vz || 0), will = b.sunk || (b.mode === 'putt' && b.pt && b.pt.sim.end === 'cup') || (b.mode === 'roll' && dcu < 2 && spd < 1.2 && ((c.x - b.x) * b.vx + (c.z - b.z) * b.vz) / ((dcu * spd) || 1) > 0.9);
           const kk = b.sunk ? 1 : will ? Math.max(0, Math.min(1, (3.2 - dcu) / 2.6)) : 0;
@@ -1732,7 +1746,7 @@
     ball.position.set(bx, by, bz);
     { if (st.lbx != null && b.mode !== 'air') { const ddx = bx - st.lbx, ddz = bz - st.lbz, dd = Math.hypot(ddx, ddz); if (dt > 0 && !b.sunk) { st.bvx = ddx / dt; st.bvz = ddz / dt; } if (dd > 1e-6 && dd < 0.5) ball.rotateOnWorldAxis(new THREE.Vector3(ddz / dd, 0, -ddx / dd), dd / BALL_R); } st.lbx = bx; st.lbz = bz; } // 7.3: rueda de verdad (por lo que avanza, también en el putt)
     if (st.phase === 'splash' || st.phase === 'choice') ball.visible = false;
-    const bd = cam.position.distanceTo(ball.position), pxR = (BALL_R / (bd * Math.tan((cam.fov * Math.PI) / 360))) * (Hd / 2), bs = Math.max(1, 3 / Math.max(pxR, 1e-4)); ball.scale.setScalar(bs); st.ballPx = pxR * bs;
+    const bd = cam.position.distanceTo(ball.position), pxR = (BALL_R / (bd * Math.tan((cam.fov * Math.PI) / 360))) * (Hd / 2), bs = Math.max(1, (st.cd && st.phase === 'flight' ? 5 : 3) / Math.max(pxR, 1e-4)); ball.scale.setScalar(bs); st.ballPx = pxR * bs;
     const fk = Math.max(0, camPos.y - h(camPos.x, camPos.z) - 8) * 1.4; groundMat.uniforms.uFogN.value = st.fogN + fk; groundMat.uniforms.uFogF.value = st.fogF + fk;
     if (S.fog) { S.fog.near = st.fogN + fk; S.fog.far = st.fogF + fk + 60; } S.userData.sky.position.copy(cam.position); const pn = S.userData.pano; if (pn) pn.position.set(cam.position.x, cam.position.y + pn.userData.dy, cam.position.z);
     const farT = st.phase === 'intro' || st.phase === 'introfly' ? 2600 : 1000; if (cam.far !== farT) { cam.far = farT; cam.updateProjectionMatrix(); }
@@ -2010,5 +2024,12 @@
     canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
     requestAnimationFrame(frame);
   }
-  window.TQGolf3D = { mount, again: () => showMenu(), _st: st, _dbg: { gk: (x, z) => gk(x, z), toCup: (p) => toCup(p), puttSim: (v0, yaw) => puttSim(v0, yaw), prof: () => { const o = {}; let t = performance.now(); st.gTile = null; greenTile(); o.gTile = performance.now() - t; t = performance.now(); st.slopeHeat = null; slopeHeat(); o.heat = performance.now() - t; t = performance.now(); paintMap(720, 1080); o.map = performance.now() - t; t = performance.now(); drawMap(el.g3mini, false); o.draw = performance.now() - t; return o; }, step: (dt) => { st.t += dt; for (let i = 0; i < 8; i++) physics(dt / 8); if (st.phase === "sunk") st.sinkT += dt; updateCam(dt); }, cam: () => [camPos.toArray().map((v) => +v.toFixed(2)), camLook.toArray().map((v) => +v.toFixed(2))], physics, resetBall, launch, surf, h, pickClub, yawToCup, cupD, predict, setWeather, newRound, W, HOLE, CLUBS, HOLES, loadHole, setHole: (i) => { HI = i; HOLE = HOLES[i]; derive(); st.trees = []; }, hole: () => HOLE, startCharge, release, tempoOf, simPutt, meshH, aimCam: () => aimCam(), flat: (v) => { FLAT = v; }, renderer: () => R, scene: () => S, camera: () => cam, setCam: (p, l) => { camPos.set(...p); camLook.set(...l); st.paused = true; }, h } };
+  // V10: foto del hoyo para la pantalla final: el green con su bandera, visto desde fuera y un poco alto (la misma cámara del boceto)
+  function foto(ctx, K) {
+    const c = HOLE.cup, y = h(c.x, c.z), dx = HOLE.tee.x - c.x, dz = HOLE.tee.z - c.z, l = Math.hypot(dx, dz) || 1, P = camPos.clone(), L = camLook.clone(), ph = st.phase, W2 = ctx.canvas.width, H2 = ctx.canvas.height;
+    const px = c.x + (dx / l) * 26 + (dz / l) * 3, pz = c.z + (dz / l) * 26 - (dx / l) * 3; camPos.set(px, Math.max(y + 9, h(px, pz) + 4), pz); camLook.set(c.x, y + 3.5, c.z); st.phase = 'end';
+    cam.position.copy(camPos); cam.lookAt(camLook); render(0); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(R.domElement, 0, 0, W2, H2);
+    camPos.copy(P); camLook.copy(L); st.phase = ph; return true;
+  }
+  window.TQGolf3D = { mount, again: () => showMenu(), foto, _st: st, _dbg: { gk: (x, z) => gk(x, z), toCup: (p) => toCup(p), puttSim: (v0, yaw) => puttSim(v0, yaw), prof: () => { const o = {}; let t = performance.now(); st.gTile = null; greenTile(); o.gTile = performance.now() - t; t = performance.now(); st.slopeHeat = null; slopeHeat(); o.heat = performance.now() - t; t = performance.now(); paintMap(720, 1080); o.map = performance.now() - t; t = performance.now(); drawMap(el.g3mini, false); o.draw = performance.now() - t; return o; }, step: (dt) => { st.t += dt; for (let i = 0; i < 8; i++) physics(dt / 8); if (st.phase === "sunk") st.sinkT += dt; updateCam(dt); }, cam: () => [camPos.toArray().map((v) => +v.toFixed(2)), camLook.toArray().map((v) => +v.toFixed(2))], physics, resetBall, launch, surf, h, pickClub, yawToCup, cupD, predict, setWeather, newRound, W, HOLE, CLUBS, HOLES, loadHole, setHole: (i) => { HI = i; HOLE = HOLES[i]; derive(); st.trees = []; }, hole: () => HOLE, startCharge, release, tempoOf, simPutt, meshH, aimCam: () => aimCam(), flat: (v) => { FLAT = v; }, renderer: () => R, scene: () => S, camera: () => cam, updateCam: (dt) => updateCam(dt), render: (dt) => { cam.position.copy(camPos); cam.lookAt(camLook); render(dt); }, camPos: () => camPos, setCam: (p, l) => { camPos.set(...p); camLook.set(...l); st.paused = true; }, h } };
 })();

@@ -252,7 +252,7 @@
       s.phase = 'over'; s.overT = 0; s.pressing = false;
       s.newBest = s.score > s.best;
       if (s.newBest) { s.best = s.score; try { root.localStorage.setItem(CFG.STORAGE_KEY, String(s.best)); } catch (e) { /* sin almacenamiento */ } }
-      tqSend({ game: 'rayos', wait: 1, score: s.score, hits: s.hits, hail: s.hail, bigs: s.bigs, rainbows: s.rainbows, combo: s.bestCombo, ms: Date.now() - (s.ms0 || Date.now()) });
+      tqSend({ game: 'rayos', score: s.score, hits: s.hits, hail: s.hail, bigs: s.bigs, rainbows: s.rainbows, combo: s.bestCombo, ms: Date.now() - (s.ms0 || Date.now()) });
     }
   }
 
@@ -422,6 +422,7 @@
     for (const c of s.freed) { ctx.globalAlpha = clamp(c.a, 0, 1); cloud(ctx, c.x, c.y, c.w, '#FFFFFF', '#DCEBFA'); face(ctx, c.x, c.y + c.w * 0.05, c.w / 110, 'happy'); }
     ctx.globalAlpha = 1;
     drawStorms(ctx, s);
+    if (s.foto) { ctx.restore(); return; }
     for (const f of s.foes) drawFoe(ctx, f);
     if (s.umb > 0) { // paraguas gigante sobre el suelo
       const a = Math.min(1, s.umb * 2), y = CFG.GROUND - 70;
@@ -444,7 +445,7 @@
       ctx.fillText(TQT('Mantén el dedo y muévelo a los lados'), CFG.W / 2, 374.5);
     }
     if (s.phase === 'start') drawStart(ctx, s);
-    if (s.phase === 'over') drawOver(ctx, s);
+    if (s.phase === 'over' && !root.TQBridge) drawOver(ctx, s); // V10: en la app, la pantalla final sale directa
   }
 
   /* ============================ 6. APP ============================ */
@@ -522,5 +523,5 @@
     if (H.canvas.parentNode) H.canvas.parentNode.removeChild(H.canvas);
     H = null;
   }
-  root.TQRayos = { mount, unmount, again: () => { if (H) { memBest = Math.max(memBest, H.s.best); startPlay(H.s); } }, _debug: { get s() { return H && H.s; }, startPlay: () => H && startPlay(H.s), CFG } };
+  root.TQRayos = { foto: (ctx, K) => { if (!H) return false; H.s.foto = 1; try { ctx.setTransform(H.k * K, 0, 0, H.k * K, H.ox * K, H.oy * K); H.s.view = H.view || H.s.view; draw(ctx, H.s); } finally { H.s.foto = 0; } return true; }, mount, unmount, again: () => { if (H) { memBest = Math.max(memBest, H.s.best); startPlay(H.s); } }, _debug: { get s() { return H && H.s; }, startPlay: () => H && startPlay(H.s), CFG } };
 })(typeof window !== 'undefined' ? window : this);

@@ -789,9 +789,9 @@
     const f = s.hook.f, kg = s.hook.kg, id = f.id; SFX.splash(); splash(s, s.fight.X, s.fight.Z, 14, true); vib([30, 60, 30, 60, 90]);
     const isNew = !(s.n[id] > 0), rec = !isNew && kg > (s.best[id] || 0);
     const ob = BAITS.map((b) => baitOpen(s, b)), op = PLACES.map((p) => placeOpen(s, p)), or = RODS.map((r) => rodOpen(s, r));
-    s.n[id] = (s.n[id] || 0) + 1; if (kg > (s.best[id] || 0)) s.best[id] = kg;
+    s.prevKg = s.best[id] || 0; s.n[id] = (s.n[id] || 0) + 1; if (kg > (s.best[id] || 0)) s.best[id] = kg;
     s.phase = 'lifted'; s.lift = { t: 0, f, kg, X: s.fight.X, Z: s.fight.Z }; setFace(s, 'happy');
-    s.card = { f, kg, isNew, rec, t: 0, unlocks: [] };
+    s.card = { f, kg, isNew, rec, t: 0, unlocks: [], big: !!root.TQBridge && (isNew || rec), prev: s.prevKg || 0 };
     BAITS.forEach((b, i) => { if (!ob[i] && baitOpen(s, b)) s.card.unlocks.push({ k: 'bait', b }); });
     PLACES.forEach((p, i) => { if (!op[i] && placeOpen(s, p)) s.card.unlocks.push({ k: 'place', p }); });
     RODS.forEach((r, i) => { if (!or[i] && rodOpen(s, r)) s.card.unlocks.push({ k: 'rod', r }); });
@@ -883,7 +883,7 @@
       if (F.burst && Math.random() < dt * 8) ring(s, F.X, F.Z, false);
       if (F.T > .9 && F.vt <= 0) { F.vt = .25; vib(18); }
       if (F.T >= 1) lose(s, 'snap'); else if (F.slack > 2.2) lose(s, 'slack'); else if (F.prog >= 1) caught(s);
-    } else if (s.phase === 'lifted') { s.lift.t += dt; if (s.lift.t > 1.15) { s.phase = 'card'; SFX.win(); } }
+    } else if (s.phase === 'lifted') { s.lift.t += dt; if (s.lift.t > 1.15) { s.phase = 'card'; if (s.card && s.card.big) grande(s); else SFX.win(); } }
     if (s.card && s.phase === 'card') s.card.t += dt;
   }
 
@@ -1269,6 +1269,12 @@
   function stamp(ctx, x, y, text, t, col) { const u = clamp(t / .45, 0, 1), sc = lerp(2.4, 1, easeOut(u)), a = Math.min(1, u * 1.6); ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(-.18); ctx.scale(sc, sc);
     ctx.strokeStyle = col; ctx.lineWidth = 3.4; rr(ctx, -66, -22, 132, 44, 10); ctx.stroke(); ctx.lineWidth = 1.4; rr(ctx, -60, -16, 120, 32, 7); ctx.stroke(); ctx.font = `700 24px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(text, 0, 1.5);
     ctx.fillStyle = 'rgba(255,250,240,.85)'; for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc(((i * 53) % 130) - 65, ((i * 37) % 44) - 22, .8 + (i % 3) * .5, 0, 7); ctx.fill(); } ctx.restore(); } // textura de tinta (sin agujerear la tarjeta)
+  // V10 (Jose 26 dic): especie nueva o tu mejor pieza → la pantalla final de la app, con el pez en grande (los repetidos siguen con su tarjeta rápida)
+  const abre = (u) => u.k === 'bait' ? tf('¡Nuevo cebo: {a}!', TQT(u.b.name)) : u.k === 'place' ? tf('¡Nuevo lugar: {a}!', TQT(u.p.name)) : u.k === 'rod' ? tf('¡Nueva caña: {a}!', TQT(u.r.name)) : TQT('¡Libro completo! Eres maestro pescador');
+  function grande(s) {
+    const c = s.card, f = c.f, cv = root.document.createElement('canvas'); cv.width = 720; cv.height = 390; const g = cv.getContext('2d'); g.scale(2.6, 2.6); drawFish(g, f, 138 + (f.sh === 'eel' ? 0 : 7), 76, fitLen(f, 236, 124), 1, 0, 'full');
+    tqSend({ game: 'pesca', ev: 'pez', name: TQT(f.name), kg: fmtKg(c.kg), prev: c.prev ? fmtKg(c.prev) : '', cm: Math.round(lenM(f, c.kg) * 100), r: f.r, rn: TQT(RAR[f.r].name), nuevo: c.isNew, rec: c.rec, esp: species(s), tot: FISH.length, abre: c.unlocks.map(abre), img: cv.toDataURL('image/png') });
+  }
   function cardDraw(ctx, s, v) {
     const c = s.card, f = c.f, a = Math.min(1, c.t * 3), y0 = 110 + (1 - easeOut(a)) * 40;
     ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,22,42,.5)'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
@@ -1420,6 +1426,7 @@
     const nA = clamp((.85 - C.L) * .42, 0, .3); if (nA > 0) { ctx.fillStyle = `rgba(10,22,58,${nA})`; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); }
     fireflies(ctx, s, C);
     if (s.phase === 'bite') { const k = 1 + Math.sin(s.t * 20) * .08; ctx.save(); ctx.translate(92, 380); ctx.scale(k, k); rr(ctx, -16, -16, 32, 32, 16); ctx.fillStyle = vgrad(ctx, -16, 16, [[0, '#FF9A72'], [1, '#F2643F']]); ctx.fill(); txt(ctx, '!', 0, 1, 24, '#fff', 700); ctx.restore(); }
+    if (s.foto) return;
     hud(ctx, s, C, v);
     if (s.phase === 'fight' && s.fight.qte) { const Q = s.fight.qte, u = Q.t / Q.win, cx = 180, cy = 330, pop2 = 1 + Math.max(0, .12 - Q.t) * 3; ctx.save(); ctx.translate(cx, cy); ctx.scale(pop2, pop2);
       ctx.fillStyle = 'rgba(20,34,60,.28)'; ctx.beginPath(); ctx.arc(0, 0, 54, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 54, 0, 7); ctx.stroke();
@@ -1430,18 +1437,20 @@
       ctx.restore(); }
     if (s.menu) menuDraw(ctx, s, v);
     if (s.tutStep != null) tutDraw(ctx, s, v);
-    if (s.phase === 'card' && s.card) cardDraw(ctx, s, v);
+    if (s.phase === 'card' && s.card && !s.card.big) cardDraw(ctx, s, v);
     if (s.pick) pickerDraw(ctx, s, v);
     if (s.book) bookDraw(ctx, s, v);
   }
   function fireflies(ctx, s, C) { const n = clamp((.6 - C.L) / .3, 0, 1); if (n <= 0 || s.place === 'mar') return; for (const f of s.flies) { const x = f.x + Math.sin(s.t * f.sp + f.ph) * 14, y = f.y + Math.cos(s.t * f.sp * 1.3 + f.ph) * 8, a = n * (.5 + .5 * Math.sin(s.t * 3 * f.sp + f.ph)); const g = ctx.createRadialGradient(x, y, 0, x, y, 7); g.addColorStop(0, `rgba(250,255,170,${a})`); g.addColorStop(1, 'rgba(250,255,170,0)'); ctx.fillStyle = g; ctx.fillRect(x - 7, y - 7, 14, 14); } }
   function toL(e) { const r = H.canvas.getBoundingClientRect(); return { x: (e.clientX - r.left - H.ox) / H.k, y: (e.clientY - r.top - H.oy) / H.k }; }
   const hit = (b, p, pad) => b && p.x >= b.x - (pad || 4) && p.x <= b.x + b.w + (pad || 4) && p.y >= b.y - (pad || 4) && p.y <= b.y + b.h + (pad || 4);
+  function seguir(s) { const c = s.card; s.card = null; s.phase = 'idle'; setFace(s, 'calm'); if (c && c.isNew) s.book = { place: c.f.p, sel: c.f.id, anim: { id: c.f.id }, t: 0 }; }
   function onDown(e) {
     if (!H) return; e.preventDefault(); ac(); const s = H.s, p = toL(e);
     try { H.canvas.setPointerCapture(e.pointerId); } catch (er) { /* nada */ }
     if (s.book) { const bk = s.book; if (hit(bk.close, p, 8)) { s.book = null; return; } for (const t of bk.tabs) if (hit(t, p)) { bk.place = t.p.id; bk.sel = null; bk.anim = null; return; } for (const c of bk.cells) if (hit(c, p, 2)) { bk.sel = c.f.id; return; } return; }
     if (s.pick) { for (const b of s.pickHits || []) if (hit(b, p)) { if (placeOpen(s, b.p)) { if (s.place !== b.p.id) { s.place = b.p.id; initPlace(s); save(s); } if (s.carSel) delete s.carSel.place; /* 9.0 (Jose 8 dic): el menú de inicio sigue al lugar elegido arriba */ s.pick = false; } else { const pf = PLACES.find((q) => q.id === b.p.from); say(s, tf('Se abre con {a}', `${b.p.need} ${TQT('especies de')} ${TQT(pf.name).toLowerCase()}`), 2.4); } return; } s.pick = false; return; }
+    if (s.phase === 'card' && s.card && s.card.big) return; // la pantalla final de la app está encima
     if (s.phase === 'card') { if (hit(UI.card, p, 8) && s.card.t > .4) { const c = s.card; s.card = null; s.phase = 'idle'; setFace(s, 'calm'); if (c.isNew) s.book = { place: c.f.p, sel: c.f.id, anim: { id: c.f.id }, t: 0 }; } return; }
     for (const b of UI.top) if (hit(b, p, 2)) { const calm = s.phase === 'idle';
       if (b.k === 'book') { if (calm) s.book = { place: s.place, sel: null, t: 0 }; else say(s, 'Termina de pescar para abrir el libro', 1.5); }
@@ -1496,6 +1505,7 @@
     if (H.ro) H.ro.disconnect(); else root.removeEventListener('resize', resize);
     if (H.canvas.parentNode) H.canvas.parentNode.removeChild(H.canvas); H = null;
   }
-  root.TQPesca = { mount, unmount, again: () => { if (H) { H.s.phase = 'idle'; H.s.card = null; H.s.book = null; } }, FISH, BAITS, PLACES, drawFish, fitLen,
+  root.TQPesca = { mount, unmount, again: () => { if (!H) return; const s = H.s; if (s.phase === 'card' && s.card && s.card.big) { seguir(s); return; } s.phase = 'idle'; s.card = null; s.book = null; },
+    foto: (ctx, K) => { if (!H) return false; H.s.foto = 1; try { ctx.setTransform(H.k * K, 0, 0, H.k * K, H.ox * K, H.oy * K); draw(ctx, H.s); } finally { H.s.foto = 0; } return true; }, FISH, BAITS, PLACES, drawFish, fitLen,
     RODS, paisaje, _debug: { get s() { return H && H.s; }, setTod: (t) => { if (H) H.s.tod = t; }, step: (dt) => H && update(H.s, dt), tap: () => H && tapDuringWait(H.s), release: () => H && release(H.s) } };
 })(typeof window !== 'undefined' ? window : this);

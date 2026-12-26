@@ -159,7 +159,7 @@
   function card(ctx, y, h) { rr(ctx, 26, y + 6, 278, h, 30, 'rgba(120,70,40,.10)'); rr(ctx, 26, y, 278, h, 30, 'rgba(255,255,255,.94)'); }
   function draw(ctx, s) {
     const v = s.view || { x0: 0, y0: 0, x1: CFG.W, y1: CFG.H };
-    drawBg(ctx, s, v);
+    drawBg(ctx, s, v); if (s.foto) return;
     const cx = CFG.W / 2;
     if (s.phase === 'start') {
       card(ctx, 50, 460);
@@ -262,5 +262,5 @@
     if (H.ro) H.ro.disconnect(); else root.removeEventListener('resize', resize);
     if (H.canvas.parentNode) H.canvas.parentNode.removeChild(H.canvas); H = null;
   }
-  root.TQReloj = { mount, unmount, again: () => { if (H) begin(H.s); }, _debug: { get s() { return H && H.s; }, tap: () => H && tap(H.s), begin: () => H && begin(H.s) } };
+  root.TQReloj = { foto: (ctx, K) => { if (!H) return false; H.s.foto = 1; try { ctx.setTransform(H.k * K, 0, 0, H.k * K, H.ox * K, H.oy * K); H.s.view = H.view || H.s.view; draw(ctx, H.s); } finally { H.s.foto = 0; } return true; }, mount, unmount, again: () => { if (H) begin(H.s); }, _debug: { get s() { return H && H.s; }, tap: () => H && tap(H.s), begin: () => H && begin(H.s) } };
 })(typeof window !== 'undefined' ? window : this);

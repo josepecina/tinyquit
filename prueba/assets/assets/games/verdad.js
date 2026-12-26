@@ -140,7 +140,7 @@
     if (s.newBest) { s.best = s.ok; s.bestMs = s.ms; }
     s.round++;
     save({ best: s.best, bestMs: s.bestMs, round: s.round });
-    tqSend({ game: 'verdad', wait: 1, score: s.ok, ms: Math.round(s.ms) });
+    tqSend({ game: 'verdad', score: s.ok, ms: Math.round(s.ms) });
   }
   function update(s, dt) {
     s.t += dt;
@@ -243,7 +243,7 @@
     const v = s.view || { x0: 0, y0: 0, x1: CFG.W, y1: CFG.H };
     drawBg(ctx, v);
     if (s.phase === 'start') return drawStart(ctx, s);
-    if (s.phase === 'over') return drawOver(ctx, s);
+    if (s.phase === 'over') return root.TQBridge ? null : drawOver(ctx, s); // V10: en la app, la pantalla final sale directa
     drawHud(ctx, s);
     drawCard(ctx, s);
     if (s.answer) button(ctx, BTN_NEXT, s.i >= CFG.N - 1 ? TQT('Ver resultado') : TQT('Siguiente'), COL.purpleHi, COL.purple, COL.purpleEdge, s.ui.pressed === 'next', 21);

@@ -1517,6 +1517,7 @@
 
     inst = {
       canvas, st,
+      foto(c2, K) { c2.setTransform(scale * K, 0, 0, scale * K, offX * K, offY * K); drawWorld(c2, st); drawVignette(c2, st); return true; }, // V10: fondo de la pantalla final
       destroy() {
         global.cancelAnimationFrame(raf);
         canvas.removeEventListener('pointerdown', pd);
@@ -1537,6 +1538,7 @@
   global.TQArco = {
     mount, unmount,
     again() { if (inst) newGame(inst.st); },
+    foto(ctx, K) { return inst ? inst.foto(ctx, K) : false; },
     // Exposed for tests / porting reference (pure functions + constants).
     _pure: { CFG, project, unproject, planShot, shotPos, groundTime, classifyPlaneHit, swayOffset, swayAmp, sightFromDrag, powerFromDrag, rollWind, starsFor },
     _debug: () => (inst ? inst.st : null),

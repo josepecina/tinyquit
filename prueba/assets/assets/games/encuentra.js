@@ -1783,14 +1783,14 @@
     G.wrong++; G.pen += 3000; G.pops.push({ x: p.x, y: p.y, t: 0, text: '+3 s', col: '#FF6B5A' }); G.shake = .3;
   }
   function found(G) {
-    const sid = SCENES[G.scene || 0].id; G.phase = 'found'; G.ft = 0; G.ms = G.ms + G.pen; const key = sid + ':' + G.diff, rec = G.hints < 2 && (!G.best[key] || G.ms < G.best[key]); G.isRec = rec; if (rec) G.best[key] = G.ms; /* 1 pista: cuenta con su tiempo sumado; 2 o más: nunca hay récord (Jose 26 dic) */ G.done[key] = true; saveS(G);
+    const sid = SCENES[G.scene || 0].id; G.phase = 'found'; G.ft = 0; G.ms = G.ms + G.pen; const key = sid + ':' + G.diff, rec = G.hints < 2 && (!G.best[key] || G.ms < G.best[key]); G.isRec = rec; const prev = G.best[key] || 0; if (rec) G.best[key] = G.ms; /* 1 pista: cuenta con su tiempo sumado; 2 o más: nunca hay récord (Jose 26 dic) */ G.done[key] = true; saveS(G);
     const T = tinyOf(G.sc), c = T.c; c.pose = c.water ? c.pose : 'up'; T.P._d = null;
     for (let i = 0; i < 70; i++) G.fx.push({ x: T.x, y: c.y - c.s * .5, vx: (Math.random() - .5) * 220, vy: -Math.random() * 260 - 60, t: 0, c: ['#FF8FB1', '#FFD45C', '#7FD0C4', '#3B8FD0', '#FF9E57'][i % 5], r: Math.random() * 6 });
     /* 9.0 (Jose 7 dic): zoom GRANDE y RECTO hacia Tiny (antes la escala y la posición iban cada una a su ritmo y la cámara
        «se perdía y volvía»): Tiny va en línea recta de donde está al centro mientras la escala crece, con curva suave. */
     { const A = viewArea(G); flyTo(G, T.x, c.y - c.s * .4, Math.max(G.cam.s, (A.x1 - A.x0) / SW * 3.2), 1.15); }
     send({ ev: 'vib', p: [30, 40, 90] });
-    send({ game: 'encuentra', ev: 'found', scene: sid, diff: G.diff, ms: G.ms, hints: G.hints, wrong: G.wrong, record: rec });
+    send({ game: 'encuentra', ev: 'found', scene: sid, diff: G.diff, ms: G.ms, hints: G.hints, wrong: G.wrong, record: rec, name: SCENES[G.scene || 0].name, dn: DN[G.diff], prev, best: G.best[key] || 0 });
   }
   /* V10 (Jose 25 dic): cada pista va DENTRO de la anterior (mitad → cuarto → círculo dentro del cuarto → círculo más pequeño dentro
      del otro) y Tiny ENTERO está siempre dentro: si pisa la línea que parte el mapa, la línea se aparta. Barrera: pistas_ok.py */
@@ -1858,6 +1858,7 @@
     if (G.hint && G.phase === 'play') { const h = G.hint, pulse = 1 + Math.sin(G.t * 4) * .04, a = h.t < 5 ? 1 : Math.max(0, 1 - (h.t - 5) / 5); ctx.save(); ctx.fillStyle = `rgba(20,30,50,${.38 * a})`; ctx.beginPath(); ctx.rect(-2000, -2000, (sc.W || SW) + 4000, sc.H + 4000); if (h.rect) { ctx.rect(h.x1, h.y0, h.x0 - h.x1, h.y1 - h.y0); } else hintPath(ctx, h, h.r * pulse, true); ctx.fill('evenodd'); ctx.strokeStyle = `rgba(255,212,92,${.95 * a})`; ctx.lineWidth = 3 / c.s; ctx.setLineDash([10 / c.s, 7 / c.s]); ctx.beginPath(); if (h.rect) ctx.rect(h.x0 + 2, h.y0 + 2, h.x1 - h.x0 - 4, h.y1 - h.y0 - 4); else hintPath(ctx, h, h.r * pulse); ctx.stroke(); ctx.restore(); }
     if (G.phase === 'found') { const T0 = tinyOf(sc), t = { x: T0.x, y: T0.y, s: T0.s }; const u = Math.min(1, G.ft * 2); ctx.strokeStyle = '#FFD45C'; ctx.lineWidth = 4 / c.s; ctx.beginPath(); ctx.arc(t.x, t.y - t.s * .45, t.s * (.9 + .15 * Math.sin(G.t * 6)) * u, 0, 7); ctx.stroke(); for (const f of G.fx) { ctx.fillStyle = f.c; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.t * 8 + f.r); ctx.fillRect(-2.5, -1.5, 5, 3); ctx.restore(); } }
     ctx.restore();
+    if (G.foto) return;
     // barra de arriba: tarjeta de Tiny + tiempo
     const o = sc.outfit, qs = G.safe || v, ty = qs.y0 + 4, TH = 70; G.topB = [{ x: 10, y: ty, w: 226, h: TH + 4 }, { x: 246, y: ty, w: 104, h: TH + 4 }];
     for (const b of G.topB) { rr(ctx, b.x, ty + 4, b.w, TH, 21); ctx.fillStyle = 'rgba(30,50,80,.18)'; ctx.fill(); rr(ctx, b.x, ty, b.w, TH, 21); ctx.fillStyle = '#FFFFFF'; ctx.fill(); }
@@ -1876,7 +1877,7 @@
     G.zoomB = { x: 266, y: by + 14, w: 76, h: 44 }; soft(266, by + 14, 76, 44); ctx.strokeStyle = '#22324F'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(285, by + 34.5, 7.2, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(290.4, by + 39.9); ctx.lineTo(295, by + 44.5); ctx.stroke();
     { const zs = (G.fz ? G.fz.b.s : c.s) / ((A.x1 - A.x0) / SW), k = zs > 2.2 ? '−' : '+'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(282, by + 34.5); ctx.lineTo(288, by + 34.5); if (k === '+') { ctx.moveTo(285, by + 31.5); ctx.lineTo(285, by + 37.5); } ctx.stroke(); fitT(ctx, zs.toFixed(1).replace('.0', '').replace('.', root.TQ_DEC || ',') + '×', 317, by + 36.5, 14, 36, '#22324F', 700); }
     for (const p of G.pops) { const a = 1 - p.t / 1.2; ctx.globalAlpha = a; ctx.font = `700 20px ${FD}`; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(34,50,79,.6)'; ctx.textAlign = 'center'; ctx.strokeText(p.text, p.x, p.y - p.t * 40); txt(ctx, p.text, p.x, p.y - p.t * 40, 20, p.col, 700); ctx.globalAlpha = 1; }
-    if (G.phase === 'brief') briefDraw(ctx, G); if (G.res) resDraw(ctx, G);
+    if (G.phase === 'brief') briefDraw(ctx, G); if (G.res && !root.TQBridge) resDraw(ctx, G);
   }
   function card(ctx, y, h, a) { const v = GH.G.view; ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,22,42,.5)'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); rr(ctx, 30, y + 6, 300, h, 28); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fill(); rr(ctx, 30, y, 300, h, 28); ctx.fillStyle = vg(ctx, y, y + h, '#FFFFFF', '#FFF6E9'); ctx.fill(); }
   /* parte un texto en las líneas que hagan falta (como mucho n), equilibradas; si aun así una palabra no cabe, baja la letra */
@@ -1958,6 +1959,7 @@
     if (P.moved && performance.now() - P.tl < 90) { if (G.phase === 'menu') G.mvel = clamp(P.vy, -2600, 2600); else if (G.phase === 'play' || G.phase === 'found') G.cvel = { x: clamp(P.vx, -2400, 2400), y: clamp(P.vy, -2400, 2400) }; }
     if (P.moved || performance.now() - P.t0 > 450 || performance.now() - (GH.lastGesture || 0) < 300) return;
     if (G.phase === 'menu') { for (const b of G.menuHits || []) if (inB(b, p)) { if (b.d) { if (diffOpen(G, SCENES[G.scene || 0].id, b.d)) { G.diff = b.d; saveS(G); } } else if (b.sc != null && sceneOpen(G, b.sc)) { G.scene = b.sc; saveS(G); } return; } if (inB(G.playB, p)) { newGame(G); if (G.mus) music(G, true); } return; }
+    if (G.res && root.TQBridge) return;
     if (G.res) { if (inB(G.againB, p)) { G.res = null; newGame(G); } else if (inB(G.menuB, p)) { G.res = null; G.phase = 'menu'; } return; }
     if (G.phase === 'brief') { if (inB(G.goB, p)) G.phase = 'play'; return; }
     if (G.phase !== 'play') return;
@@ -1990,5 +1992,5 @@
   function unmount() { if (!GH) return; root.cancelAnimationFrame(GH.raf); if (GH.ro) GH.ro.disconnect(); else root.removeEventListener('resize', resize); if (GH.canvas.parentNode) GH.canvas.parentNode.removeChild(GH.canvas); GH = null; }
   // V10 (24 dic): los escenarios 9-20 viven en encuentra_mundos.js y usan estas piezas (KIT). EXT = ropa y cosas en la mano nuevas.
   root.TQEncKit = { RNG, clamp, lerp, mix, dark, light, gr, grx, rr, ell, rgbaF, INK, TINT, CAPC, FCOL, gshadow, pattern, grains, skyClouds, gulls, city, strokePath, cloudChar, rider, DRAW, SC, SCENES, EXT };
-  root.TQEncuentra = { SW, build, draw, visible, placeTiny, dressTiny, cloudChar, RNG, newRound, tinyOutfit, mount, unmount, again: () => { if (GH) newGame(GH.G); }, _debug: { get G() { return GH && GH.G; }, found: () => GH && found(GH.G), hint: () => GH && useHint(GH.G), hintArea, HINT_S, canvas: () => GH.canvas, smooth: (on) => { if (on === null) { GH.force = undefined; GH.slow = false; return; } GH.force = on; GH.slow = on; }, frame: () => { const ctx = GH.ctx; ctx.setTransform(GH.k * GH.dpr, 0, 0, GH.k * GH.dpr, GH.ox * GH.dpr, GH.oy * GH.dpr); gDraw(ctx, GH.G); }, play: () => { if (GH) { newGame(GH.G); GH.G.phase = 'play'; } } } };
+  root.TQEncuentra = { SW, build, draw, visible, placeTiny, dressTiny, cloudChar, RNG, newRound, tinyOutfit, mount, unmount, again: () => { if (GH) { GH.G.res = null; newGame(GH.G); } }, foto: (ctx, K) => { if (!GH) return false; const G = GH.G, dp = GH.dpr, cv = GH.canvas; G.foto = 1; try { GH.dpr = K; GH.canvas = ctx.canvas; ctx.setTransform(GH.k * K, 0, 0, GH.k * K, GH.ox * K, GH.oy * K); const sl = GH.slow; GH.slow = false; gDraw(ctx, G); GH.slow = sl; } finally { G.foto = 0; GH.dpr = dp; GH.canvas = cv; } return true; }, _debug: { get G() { return GH && GH.G; }, found: () => GH && found(GH.G), hint: () => GH && useHint(GH.G), hintArea, HINT_S, canvas: () => GH.canvas, smooth: (on) => { if (on === null) { GH.force = undefined; GH.slow = false; return; } GH.force = on; GH.slow = on; }, frame: () => { const ctx = GH.ctx; ctx.setTransform(GH.k * GH.dpr, 0, 0, GH.k * GH.dpr, GH.ox * GH.dpr, GH.oy * GH.dpr); gDraw(ctx, GH.G); }, play: () => { if (GH) { newGame(GH.G); GH.G.phase = 'play'; } } } };
 })(typeof window !== 'undefined' ? window : this);
