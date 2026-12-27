@@ -1317,6 +1317,8 @@
       const gy = h(camPos.x, camPos.z) + 0.4; if (camPos.y < gy) camPos.y = gy;
     }
     cam.position.copy(camPos); cam.lookAt(camLook);
+    if (st.phase === 'flight' && !b.sunk) { // V10 (27 dic): la bola NUNCA se sale de la pantalla (en botes fuertes hacia un lado se iba medio segundo): si se va, la cámara gira lo justo
+      const B = new THREE.Vector3(b.x, b.mode === 'air' ? b.y : h(b.x, b.z), b.z); for (let i = 0; i < 10; i++) { cam.updateMatrixWorld(); const q = B.clone().project(cam); if (q.z < 1 && Math.abs(q.x) < 0.86 && Math.abs(q.y) < 0.86) break; camLook.lerp(B, 0.22); cam.lookAt(camLook); } }
   }
   /* ------------------------------------------------------------------ 8. sonidos (suaves, como en el minigolf) */
   let AC = null, OUT = null;
