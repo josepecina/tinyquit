@@ -358,7 +358,7 @@
   function fillRR(ctx, x, y, w, h, r, c) { rr(ctx, x, y, w, h, r); ctx.fillStyle = c; ctx.fill(); }
   function vgrad(ctx, y0, y1, stops) { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
   function txt(ctx, s, x, y, size, color, weight, align) { ctx.font = `${weight || 600} ${size}px ${FD}`; ctx.fillStyle = color; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
-  function wrap(ctx, text, maxW) { const w = String(text).split(' '), l = []; let line = ''; for (const x of w) { const t = line ? line + ' ' + x : x; if (ctx.measureText(t).width > maxW && line) { l.push(line); line = x; } else line = t; } if (line) l.push(line); return l; }
+  function wrap(ctx, text, maxW) { const w = window.TQW(text), l = []; let line = ''; for (const x of w) { const t = line ? line + ' ' + x : x; if (ctx.measureText(t).width > maxW && line) { l.push(line); line = x; } else line = t; } if (line) l.push(line); return l; }
   function para(ctx, s, x, y, maxW, size, color, weight, lh) { ctx.font = `${weight || 500} ${size}px ${FD}`; const L = wrap(ctx, s, maxW); L.forEach((ln, i) => txt(ctx, ln, x, y + i * size * (lh || 1.3), size, color, weight || 500)); return L.length * size * (lh || 1.3); }
   const fmtKg = (kg) => (kg < 1 ? Math.round(kg * 1000) + ' g' : (kg < 10 ? kg.toFixed(2) : kg.toFixed(1)).replace('.', root.TQ_DEC || ',') + ' kg');
   // botón con degradado y canto (como en los otros juegos)

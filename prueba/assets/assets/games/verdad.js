@@ -38,7 +38,7 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
   }
   function wrap(ctx, text, maxW) {
-    const words = String(text).split(' '), lines = []; let line = '';
+    const words = window.TQW(text), lines = []; let line = '';
     for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
     if (line) lines.push(line);
     return lines;

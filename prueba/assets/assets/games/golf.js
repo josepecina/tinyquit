@@ -34,7 +34,7 @@
   }
   /** texto centrado en varias líneas (para que nunca se salga de la tarjeta, en ningún idioma) */
   function wrap(ctx, txt, x, y, maxW, lh) {
-    const words = String(txt).split(' '), out = []; let cur = '';
+    const words = window.TQW(txt), out = []; let cur = '';
     for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }
     if (cur) out.push(cur);
     out.forEach((l, k) => ctx.fillText(l, x, y + (k - (out.length - 1) / 2) * lh));

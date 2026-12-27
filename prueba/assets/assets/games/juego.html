@@ -8,6 +8,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BEE9FF;-webkit-user-s
 </style></head>
 <body><div id="g"></div>
 <script>
+/* 27 dic: chino, japones y tailandes no separan las palabras con espacios y las instrucciones salian en UNA linea, fuera de la pantalla. TQW(texto) da los
+   trozos por donde SI se puede cortar; los pegados llevan la marca U+2060 y al medir o pintar se quita junto con el espacio (barrera: qa_textos_lienzo.py) */
+(function(){ var C=CanvasRenderingContext2D.prototype, R=/[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff]/, F=/^[\u3001\u3002\uff0c\uff01\uff1f\uff1a\uff1b\uff09\u300d\u300f\u201d\u2026\u30fc\u3005\u3063\u3083\u3085\u3087\u30c3\u30e3\u30e5\u30e7\u0e46.,!?:;)%\u00bb]/, A=/[\u300c\u300e\uff08\u201c(\u00ab]$/, S=null;
+  try{ S=new Intl.Segmenter(undefined,{granularity:'word'}); }catch(e){}
+  window.TQW=function(t){ t=String(t); if(!R.test(t)) return t.split(' '); var o=[];
+    t.split(' ').forEach(function(w){ if(!R.test(w)){ o.push(w); return; }
+      var q=S?Array.from(S.segment(w),function(x){return x.segment;}):Array.from(w), l=[];
+      q.forEach(function(x){ if(l.length&&(F.test(x)||A.test(l[l.length-1]))) l[l.length-1]+=x; else l.push(x); });
+      l.forEach(function(x,i){ o.push(i<l.length-1?x+'\u2060':x); }); }); return o; };
+  ['fillText','strokeText','measureText'].forEach(function(n){ var f=C[n]; C[n]=function(s){ if(typeof s==='string'&&s.indexOf('\u2060')>=0) arguments[0]=s.replace(/\u2060 ?/g,''); return f.apply(this,arguments); }; }); })();
 /* 9.0 F8 (Jose 22 dic: «el temporizador sale mas abajo que arriba»): textBaseline 'middle' NO es lo mismo en iPhone/iPad
    (WebKit: 0,37 de la letra) que en Android y Chrome (0,305): por eso los numeros salian bajos solo en Apple. Aqui se
    pinta siempre igual, con la medida de cada letra (barrera: _comun/qa/qa_lienzo.py). */

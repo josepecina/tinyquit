@@ -964,7 +964,7 @@
   }
 
   function wrapLines(ctx, text, maxW) {
-    const words = text.split(' '), lines = []; let line = '';
+    const words = window.TQW(text), lines = []; let line = '';
     for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
     if (line) lines.push(line);
     return lines;

@@ -29,7 +29,7 @@
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
   }
-  function wrap(ctx, text, maxW) { const w = String(text).split(' '), l = []; let line = ''; for (const x of w) { const t = line ? line + ' ' + x : x; if (ctx.measureText(t).width > maxW && line) { l.push(line); line = x; } else line = t; } if (line) l.push(line); return l; }
+  function wrap(ctx, text, maxW) { const w = window.TQW(text), l = []; let line = ''; for (const x of w) { const t = line ? line + ' ' + x : x; if (ctx.measureText(t).width > maxW && line) { l.push(line); line = x; } else line = t; } if (line) l.push(line); return l; }
   function para(ctx, text, cx, top, maxW, maxH, size, weight, fam, color, lh) {
     let s = size, lines; for (;;) { ctx.font = `${weight} ${s}px ${fam}`; lines = wrap(ctx, text, maxW); if (lines.length * s * lh <= maxH || s <= 11) break; s -= 1; }
     ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

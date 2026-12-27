@@ -563,7 +563,7 @@
     ctx.fillStyle = fill; ctx.fillText(text, x, y);
   }
   function wrapText(ctx, text, maxW) {
-    const words = text.split(' '), lines = []; let cur = '';
+    const words = window.TQW(text), lines = []; let cur = '';
     for (const w of words) {
       const t = cur ? cur + ' ' + w : w;
       if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
