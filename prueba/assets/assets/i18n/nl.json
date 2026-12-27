@@ -5471,5 +5471,8 @@
 "Especies": "Soort",
 "Victorias": "Wint",
 "Podios": "Podiumplaatsen",
-"Guardando…": "Besparing…"
+"Guardando…": "Besparing…",
+"{0} paquetes": "{0} pakjes",
+"{0} paquetes menos": "{0} pakjes minder",
+"{0} paquetes: {1} cartones menos": "{0} pakjes: {1} sloffen minder"
 }

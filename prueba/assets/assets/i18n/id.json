@@ -5471,5 +5471,8 @@
 "Especies": "Jenis",
 "Victorias": "Menang",
 "Podios": "Podium",
-"Guardando…": "Penghematan…"
+"Guardando…": "Penghematan…",
+"{0} paquetes": "{0} bungkus",
+"{0} paquetes menos": "{0} bungkus lebih sedikit",
+"{0} paquetes: {1} cartones menos": "{0} bungkus: {1} slop lebih sedikit"
 }

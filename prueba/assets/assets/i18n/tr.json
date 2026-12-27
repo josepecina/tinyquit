@@ -5471,5 +5471,8 @@
 "Especies": "Türler",
 "Victorias": "Galibiyet",
 "Podios": "Podyumlar",
-"Guardando…": "Kaydediliyor…"
+"Guardando…": "Kaydediliyor…",
+"{0} paquetes": "{0} paket",
+"{0} paquetes menos": "{0} paket daha az",
+"{0} paquetes: {1} cartones menos": "{0} paket: {1} karton daha az"
 }

@@ -5471,5 +5471,8 @@
 "Especies": "प्रजातियाँ",
 "Victorias": "जीत",
 "Podios": "पोडियम",
-"Guardando…": "सहेजा जा रहा है..."
+"Guardando…": "सहेजा जा रहा है...",
+"{0} paquetes": "{0} पैकेट",
+"{0} paquetes menos": "{0} पैकेट कम",
+"{0} paquetes: {1} cartones menos": "{0} पैकेट: {1} कार्टन कम"
 }

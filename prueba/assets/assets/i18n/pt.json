@@ -5471,5 +5471,8 @@
 "Especies": "Espécies",
 "Victorias": "Vitórias",
 "Podios": "Pódios",
-"Guardando…": "Salvando…"
+"Guardando…": "Salvando…",
+"{0} paquetes": "{0} maços",
+"{0} paquetes menos": "menos {0} maços",
+"{0} paquetes: {1} cartones menos": "{0} maços: menos {1} volumes"
 }

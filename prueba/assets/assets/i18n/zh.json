@@ -5471,5 +5471,8 @@
 "Especies": "物种",
 "Victorias": "胜利",
 "Podios": "领奖台",
-"Guardando…": "保存…"
+"Guardando…": "保存…",
+"{0} paquetes": "{0} 包",
+"{0} paquetes menos": "少抽 {0} 包",
+"{0} paquetes: {1} cartones menos": "{0} 包：少抽 {1} 条"
 }

@@ -5471,5 +5471,8 @@
 "Especies": "Specie",
 "Victorias": "Vittorie",
 "Podios": "Podi",
-"Guardando…": "Risparmio…"
+"Guardando…": "Risparmio…",
+"{0} paquetes": "{0} pacchetti",
+"{0} paquetes menos": "{0} pacchetti in meno",
+"{0} paquetes: {1} cartones menos": "{0} pacchetti: {1} stecche in meno"
 }

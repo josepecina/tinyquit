@@ -5471,5 +5471,8 @@
 "Especies": "Gatunek",
 "Victorias": "Wygrywa",
 "Podios": "Podium",
-"Guardando…": "Oszczędność…"
+"Guardando…": "Oszczędność…",
+"{0} paquetes": "{0} paczek",
+"{0} paquetes menos": "{0} paczek mniej",
+"{0} paquetes: {1} cartones menos": "{0} paczek: {1} kartonów mniej"
 }

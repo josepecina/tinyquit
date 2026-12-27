@@ -5471,5 +5471,8 @@
 "Especies": "種",
 "Victorias": "勝利",
 "Podios": "表彰台",
-"Guardando…": "保存中…"
+"Guardando…": "保存中…",
+"{0} paquetes": "{0}箱",
+"{0} paquetes menos": "{0}箱減",
+"{0} paquetes: {1} cartones menos": "{0}箱:{1}カートン減"
 }

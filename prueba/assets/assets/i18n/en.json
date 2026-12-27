@@ -5471,5 +5471,8 @@
 "Especies": "Species",
 "Victorias": "Wins",
 "Podios": "Podiums",
-"Guardando…": "Saving…"
+"Guardando…": "Saving…",
+"{0} paquetes": "{0} packs",
+"{0} paquetes menos": "{0} packs fewer",
+"{0} paquetes: {1} cartones menos": "{0} packs: {1} cartons fewer"
 }

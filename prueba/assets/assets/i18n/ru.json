@@ -5471,5 +5471,8 @@
 "Especies": "Разновидность",
 "Victorias": "Победы",
 "Podios": "Подиумы",
-"Guardando…": "Сохранение…"
+"Guardando…": "Сохранение…",
+"{0} paquetes": "{0} пачек",
+"{0} paquetes menos": "На {0} пачек меньше",
+"{0} paquetes: {1} cartones menos": "{0} пачек: на {1} блоков меньше"
 }
