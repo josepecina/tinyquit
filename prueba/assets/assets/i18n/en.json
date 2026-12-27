@@ -5474,5 +5474,20 @@
 "Guardando…": "Saving…",
 "{0} paquetes": "{0} packs",
 "{0} paquetes menos": "{0} packs fewer",
-"{0} paquetes: {1} cartones menos": "{0} packs: {1} cartons fewer"
+"{0} paquetes: {1} cartones menos": "{0} packs: {1} cartons fewer",
+"Tres de cada par, al azar": "Three of each par, at random",
+"Va en bancos enormes que persiguen a los pececillos por la costa de Noruega.": "It swims in huge shoals that chase small fish along the coast of Norway.",
+"Puede bloquear la espina de su lomo para quedarse encajado en una grieta.": "It can lock the spine on its back to wedge itself into a crevice.",
+"Tiene un bigote en la barbilla que le sirve para buscar comida en el fondo.": "It has a whisker on its chin that helps it find food on the bottom.",
+"Puede nadar a 70 km/h, más rápido que un coche por la ciudad.": "It can swim at 70 km/h, faster than a car in town.",
+"Inspirado en el 5 del recorrido Oeste de Royal Melbourne: cruzas un valle hasta un green en la loma de enfrente. Si te quedas corto, la bola vuelve cuesta abajo; si te pasas, el putt de vuelta da miedo.": "Inspired by the 5th on the West Course at Royal Melbourne: you cross a valley to a green on the hill opposite. Come up short and the ball rolls back down; go long and the return putt is scary.",
+"Portrush · Irlanda del Norte": "Portrush · Northern Ireland",
+"Melbourne · Australia": "Melbourne · Australia",
+"Tucker's Town · Bermudas": "Tucker's Town · Bermuda",
+"Hawke's Bay · Nueva Zelanda": "Hawke's Bay · New Zealand",
+"Inspirado en el Extreme 19th de Legend Golf & Safari: el par 3 más loco del mundo. Se sale desde lo alto de una montaña a la que solo se llega en helicóptero. ¡Mira cómo cae! Y abajo, un green con la forma de África.": "Inspired by the Extreme 19th at Legend Golf & Safari: the craziest par 3 in the world. You tee off from the top of a mountain that can only be reached by helicopter. Watch it drop! And down below, a green shaped like Africa.",
+"HOYO DE LEYENDA · SANDBELT": "LEGEND HOLE · SANDBELT",
+"HOYO DE LEYENDA · PGA TOUR": "LEGEND HOLE · PGA TOUR",
+"HOYO DE LEYENDA · BERMUDAS": "LEGEND HOLE · BERMUDA",
+"HOYO DE LEYENDA · JAPÓN": "LEGEND HOLE · JAPAN"
 }

@@ -17,7 +17,7 @@
   'use strict';
   const THREE = window.THREE;
   // textos: la app pasa el idioma (TQ_LANG) y las traducciones van en golf3d_tr.js (G3_TR[idioma][texto en español])
-  const T = (s) => { const L = window.TQ_LANG, d = L && L !== 'es' && window.G3_TR && window.G3_TR[L]; return (d && d[s]) || s; };
+  const T = (s) => { const L = window.TQ_LANG, d = L && L !== 'es' && window.G3_TR && window.G3_TR[L]; return (d && d[s]) || (window.TQ_TR && window.TQ_TR[s]) || (d && window.G3_TR.en && window.G3_TR.en[s]) || s; }; // 27 dic: también lo que manda la app (los 19 hoyos nuevos salían en español en TODOS los idiomas)
   const TF = (s, o) => T(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
   function trDom(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const ns = []; while (w.nextNode()) ns.push(w.currentNode); for (const n of ns) { const t = n.nodeValue.trim(); if (t && T(t) !== t) n.nodeValue = n.nodeValue.replace(t, T(t)); } root.querySelectorAll('[aria-label]').forEach((e) => e.setAttribute('aria-label', T(e.getAttribute('aria-label')))); }
   /* ------------------------------------------------------------------ 1. el hoyo (datos; los otros hoyos usarán el mismo formato) */
