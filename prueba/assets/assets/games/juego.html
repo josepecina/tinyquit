@@ -38,6 +38,9 @@ var __P=null; try{ if(window.parent!==window && window.parent.__tqCode) __P=wind
   try{ if(__P && __P.__tqFont && window.FontFace){ [['Fredoka',__P.__tqFont.f,'300 700'],['Nunito',__P.__tqFont.n,'200 1000']].forEach(function(x){ if(x[1]){ var ff=new FontFace(x[0],x[1],{weight:x[2]}); document.fonts.add(ff); ff.load(); } }); if(__P.__tqFont.b) ['Fredoka','Nunito'].forEach(function(n){ var ff=new FontFace(n,__P.__tqFont.b,{weight:'400 800',unicodeRange:'U+0900-097F,U+200C-200D,U+20B9,U+25CC'}); document.fonts.add(ff); }); done=true; } }catch(e){}
   if(!done){ var st=document.createElement('style'); st.textContent="@font-face{font-family:'Fredoka';src:url('../fonts/Fredoka.ttf') format('truetype');font-weight:300 700}@font-face{font-family:'Nunito';src:url('../fonts/Nunito.ttf') format('truetype');font-weight:200 1000}@font-face{font-family:'Fredoka';src:url('../fonts/Baloo2.ttf') format('truetype');font-weight:400 800;unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}@font-face{font-family:'Nunito';src:url('../fonts/Baloo2.ttf') format('truetype');font-weight:400 800;unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}"; document.head.appendChild(st); }
 })();
+// V10: letras de los idiomas nuevos (solo se cargan si el texto las usa)
+(function(){ var R=[['BalooAr','U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'],['BalooBn','U+0980-09FF'],['BalooPa','U+0A00-0A7F'],['MitrTh','U+0E00-0E7F'],['RoundEl','U+0370-03FF']], st=document.createElement('style');
+  st.textContent=R.map(function(r){ return ['Fredoka','Nunito'].map(function(n){ return "@font-face{font-family:'"+n+"';src:url('../fonts/"+r[0]+".ttf') format('truetype');font-weight:200 1000;unicode-range:"+r[1]+"}"; }).join(''); }).join(''); document.head.appendChild(st); })();
 (function(){
   var started=false;
   // 7.3: en la web app el juego va dentro de la app (iframe): el puente con la app es la página de arriba
