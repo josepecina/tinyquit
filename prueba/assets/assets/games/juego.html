@@ -8,6 +8,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BEE9FF;-webkit-user-s
 </style></head>
 <body><div id="g"></div>
 <script>
+/* 27 dic: arabe (de derecha a izquierda) en los juegos: cada texto en arabe se pinta y se maqueta con su direccion (si no, los signos y las cifras salen en el lado malo). El juego no se da la vuelta. */
+(function(){ var C=CanvasRenderingContext2D.prototype, A=/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+  ['fillText','strokeText'].forEach(function(n){ var f=C[n]; C[n]=function(s){ if(!A.test(s)) return f.apply(this,arguments); var d=this.direction, t=this.textAlign; this.direction='rtl'; if(t==='start') this.textAlign='left'; else if(t==='end') this.textAlign='right';
+    try{ return f.apply(this,arguments); } finally { this.direction=d||'ltr'; this.textAlign=t; } }; });
+  window.TQ_RTL=function(){ if(!/^(ar|fa|ur|he)/.test(window.TQ_LANG||'')||document.documentElement.classList.contains('rtl')) return; document.documentElement.classList.add('rtl'); var s=document.createElement('style');
+    s.textContent='.rtl body *{unicode-bidi:plaintext;letter-spacing:0!important}.rtl .g3-holes button,.rtl .g3-mcards button,.rtl .g3-lhead,.rtl .g3-scg b{direction:rtl;text-align:right}'; document.head.appendChild(s); }; })();
 /* 27 dic: chino, japones y tailandes no separan las palabras con espacios y las instrucciones salian en UNA linea, fuera de la pantalla. TQW(texto) da los
    trozos por donde SI se puede cortar; los pegados llevan la marca U+2060 y al medir o pintar se quita junto con el espacio (barrera: qa_textos_lienzo.py) */
 (function(){ var C=CanvasRenderingContext2D.prototype, R=/[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff]/, F=/^[\u3001\u3002\uff0c\uff01\uff1f\uff1a\uff1b\uff09\u300d\u300f\u201d\u2026\u30fc\u3005\u3063\u3083\u3085\u3087\u30c3\u30e3\u30e5\u30e7\u0e46.,!?:;)%\u00bb]/, A=/[\u300c\u300e\uff08\u201c(\u00ab]$/, S=null;
@@ -70,7 +76,7 @@ var __P=null; try{ if(window.parent!==window && window.parent.__tqCode) __P=wind
   // 9.0: «all» = TODOS los juegos leídos por detrás desde que se abre la app (Jose 30 nov: tienen que abrir al instante)
   window.TQ_PRELOAD=function(game){ if(started) return; if(game==='golf3d'){ g3files(); return; } var c=Promise.resolve(); var L=game==='all'?['encuentra','canicas','pesca','golf','torre','arco','rayos','verdad','reloj']:[game]; L.forEach(function(g){ (FILES[g]||[]).forEach(function(f){ c=c.then(function(){return load(f);}); }); }); if(game==='all') c.then(function(){ return g3files(); }); };
   window.TQ_START=function(game){
-    if(started) return; started=true; window.__tqGame=game;
+    if(started) return; started=true; window.__tqGame=game; window.TQ_RTL();
     if(game==='golf3d'){
       var el3=document.getElementById('g');
       window.TQ_AGAIN=function(){ try{ window.TQGolf3D.again(); }catch(e){} };

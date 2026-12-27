@@ -497,7 +497,7 @@
     if (false && c.id === 'putt' && ex) { const yaw = 0.025 * ex, cs = Math.cos(yaw), sn = Math.sin(yaw), vx = b.vx; b.vx = vx * cs - b.vz * sn; b.vz = vx * sn + b.vz * cs; } // putt: se abre o se cierra
     b.mode = c.id === 'putt' ? 'putt' : 'air'; if (b.mode === 'air') b.y += 0.01;
     if (b.mode === 'putt') { const P = st.puttShot || { v0: puttV0(power), yaw: st.yaw }; b.pt = { sim: P.sim || puttSim(P.v0, P.yaw), t: 0 }; st.puttShot = null; }
-    st.flyT = 0; st.landP = null; st.tvCut = false; st.cd = null; st.cdF = null;
+    st.flyT = 0; st.landP = null; st.tvCut = false; st.cfar = 0; st.cd = null; st.cdF = null; st.cfar = 0;
     if (b.mode === 'air') { const q = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, spin: b.spin, side: b.side, noWind: b.noWind }; for (let i = 0; i < 2400; i++) { airStep(q, 1 / 120); if (i > 4 && q.y <= h(q.x, q.z)) break; }
       const dx = q.x - b.x, dz = q.z - b.z, d = Math.hypot(dx, dz) || 1; st.landP = { x: q.x, z: q.z, y: h(q.x, q.z), ux: dx / d, uz: dz / d, d }; }
     st.last = { x: b.x, z: b.z }; st.ru = null; st.strokes++; st.path = []; b.bounces = 0; st.landed = false; st.y0 = b.y;
@@ -1151,7 +1151,8 @@
     { // suelo de fuera (más allá del terreno), para que desde arriba no se vea el borde
       const [bx0, bx1, bz0, bz1] = HOLE.bounds, ring = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), groundMat);
       const ry = HOLE.land ? -HOLE.land.drop - 12 : HOLE.ocean || HOLE.seaZ != null ? -40 : HOLE.seaZ == null ? Math.min(h(bx0 + 1, bz1 + 1), h(bx1 - 1, bz1 + 1), h(bx0 + 1, bz0 - 1), h(bx1 - 1, bz0 - 1)) - 1.5 : Math.min(h(bx0 + 1, bz0 - 1), h(bx1 - 1, bz0 - 1), 0.5) - 1.5;
-      ring.rotation.x = -Math.PI / 2; ring.position.set((bx0 + bx1) / 2, ry, (bz0 + bz1) / 2); S.add(ring); }
+      let lo = Infinity; for (let i = 0; i < pos.count; i++) lo = Math.min(lo, pos.getY(i)); // V10 (27 dic): este plano SIEMPRE por debajo de todo el terreno. En el hoyo de África (esquinas en la montaña) quedaba 4 m por ENCIMA del green y tapaba bola, bandera y hoyo
+      ring.rotation.x = -Math.PI / 2; ring.position.set((bx0 + bx1) / 2, Math.min(ry, lo - 1), (bz0 + bz1) / 2); S.add(ring); }
     seaMat = null; buildWater(); buildPano();
     // árboles, arbustos y rocas en 3D (los que pueden tocar la bola cuentan para el choque)
     const T = {}; Object.keys(KIT).forEach((k) => (T[k] = []));
@@ -1294,7 +1295,7 @@
           else { camPos.lerp(new THREE.Vector3(tx, ty, tz), 1 - Math.exp(-dt * 2.4)); camLook.lerp(new THREE.Vector3(b.x, b.y, b.z), 1 - Math.exp(-dt * 8)); }
         } else { camPos.lerp(new THREE.Vector3(b.x - (b.vx / hv) * back, b.y + up, b.z - (b.vz / hv) * back), 1 - Math.exp(-dt * 7)); camLook.set(b.x, b.y, b.z); }
       } else if (st.cd && !b.sunk && b.mode !== 'putt') { // tras caer: sigue arriba, con la bola y (si está cerca) el hoyo a la vista
-        const dx = c.x - b.x, dz = c.z - b.z, D = Math.hypot(dx, dz), m = D < 45 ? 0.3 : 0, gyb = b.mode === 'air' ? b.y : h(b.x, b.z), c2 = st.cd, far = 30 + (D < 45 ? D * 0.9 : 0), mx = b.x + dx * m, mz = b.z + dz * m, k1 = 1 - Math.exp(-dt * (3 + Math.hypot(b.vx, b.vy, b.vz) * 0.35));
+        const dx = c.x - b.x, dz = c.z - b.z, D = Math.hypot(dx, dz), wn = Math.max(0, Math.min(1, (60 - D) / 20)), m = Math.min(0.5 * wn, (0.14 * (st.cfar || 30)) / Math.max(1, D)) /* la bola nunca toca el borde */, gyb = b.mode === 'air' ? b.y : h(b.x, b.z), c2 = st.cd, far = st.cfar = (st.cfar || 30) + (30 + (Math.max(30, D * 2.7) - 30) * wn - (st.cfar || 30)) * (1 - Math.exp(-dt * 1.1)) /* bola Y bandera dentro de la pantalla, estén donde estén */, mx = b.x + dx * m, mz = b.z + dz * m, k1 = 1 - Math.exp(-dt * (3 + Math.hypot(b.vx, b.vy, b.vz) * 0.35));
         camPos.lerp(new THREE.Vector3(mx - c2.x * far, gyb - c2.y * far, mz - c2.z * far), k1); camLook.lerp(new THREE.Vector3(mx, gyb, mz), k1); const my = meshH(camPos.x, camPos.z) + 1.2; if (camPos.y < my) camPos.y = my;
       } else {
         // bola y hoyo en la misma línea vertical de la pantalla (el móvil es vertical): la cámara se pone detrás
@@ -1753,7 +1754,8 @@
     const off = st.phase === 'intro' ? 1 : st.phase === 'introfly' ? 1 - Math.min(1, st.camT * 1.6) : 0; if (off > 0) cam.setViewOffset(Wd, Hd, 0, (st.introShift || 0) * Hd * off, Wd, Hd); else if (cam.view && cam.view.enabled) cam.clearViewOffset();
     const gy = meshH(b.x, b.z); ballShadow.position.set(b.x, gy + 0.004, b.z); ballShadow.visible = !b.sunk; ballShadow.material.opacity = Math.max(0.06, 0.35 - (b.y - gy) * 0.02); ballShadow.scale.setScalar(Math.min(bs, 3) * (1 + Math.min(2, (b.y - gy) * 0.05)));
     const fp = flagMesh.geometry.attributes.position, wk = 0.4 + Math.min(1.2, W.kmh / 20); for (let i = 0; i < fp.count; i++) { const x = fp.getX(i), y2 = fp.getY(i); fp.setZ(i, (Math.sin(x * 7 - st.t * (4 + wk * 3)) * 0.07 + Math.sin(x * 13 + y2 * 4 - st.t * (6 + wk * 4)) * 0.02) * wk * x); } flagMesh.geometry.computeVertexNormals(); fp.needsUpdate = true;
-    const cy = h(HOLE.cup.x, HOLE.cup.z); flagPin.position.y = cy + 1.1; flagMesh.position.y = cy + 1.95; flagMesh.rotation.y = -Math.atan2(W.z, W.x || 1);
+    const cy = h(HOLE.cup.x, HOLE.cup.z); let fs = 1; if (HOLE.caida) { const fd = Math.hypot(cam.position.x - HOLE.cup.x, cam.position.y - cy, cam.position.z - HOLE.cup.z), px = (2.2 / (fd * Math.tan((cam.fov * Math.PI) / 360))) * (Hd / 2); fs = Math.max(1, Math.min(14, 34 / Math.max(px, 0.1))); } flagPin.scale.set(fs, fs, fs); flagMesh.scale.set(fs, fs, fs); flagPin.position.y = cy + 1.1 * fs; flagMesh.position.y = cy + 1.95 * fs; // caída enorme: de lejos la bandera crece para verse siempre (≥ 34 px)
+     flagMesh.rotation.y = -Math.atan2(W.z, W.x || 1);
     if (Math.floor(st.t * 8) !== st.tufF) { st.tufF = Math.floor(st.t * 8); S.userData.tufts.forEach((s) => (s.visible = Math.abs(s.position.x - camPos.x) + Math.abs(s.position.z - camPos.z) > 3.2)); }
     R.render(S, cam);
     const g = fxg, k = pr; g.clearRect(0, 0, fx.width, fx.height);
